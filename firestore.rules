@@ -45,6 +45,15 @@ service cloud.firestore {
         allow read, delete: if isTeacher();
       }
     }
+    // An anonymous count of the free trial's level tests: who it was for and the level, nothing else.
+    match /tests/{tid} {
+      allow create: if request.resource.data.keys().hasAll(['who', 'level', 'at'])
+        && request.resource.data.keys().hasOnly(['who', 'level', 'at'])
+        && request.resource.data.who in ['child', 'adult']
+        && request.resource.data.level in ['starter', 'elem', 'inter']
+        && request.resource.data.at is string && request.resource.data.at.size() <= 40;
+      allow read, delete: if isTeacher();
+    }
     match /data/users/{uid}/{rest=**} {
       allow read, write: if isTeacher() && request.auth.uid == uid;
     }

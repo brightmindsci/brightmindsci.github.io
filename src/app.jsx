@@ -206,6 +206,7 @@ const STR = {
     lvlTxt_elem: "The basics are there: we build sentences and confidence.",
     lvlTxt_inter: "A good level: we work on conversation, reading and grammar.",
     testUse: "Book a trial class at this level",
+    testAnon: "Anonymous: only the result is counted, with no name or number.",
     trialBack: "Back to the app", trialPrices: "Classes and prices", trialWrite: "Message the teacher",
     trialWaMsg: "Hello! I tried the Bright Minds app and I'd like to know more about the English classes.",
     sampleTag: "Sample", sampleProgress: "An example of what a family sees: after each class, the teacher ticks what the student can now do in English.",
@@ -334,6 +335,7 @@ const STR = {
     lvlTxt_elem: "Les bases sont là : on construit des phrases et la confiance.",
     lvlTxt_inter: "Un bon niveau : on travaille la conversation, la lecture et la grammaire.",
     testUse: "Réserver un cours d'essai à ce niveau",
+    testAnon: "Anonyme : seul le résultat est compté, sans nom ni numéro.",
     trialBack: "Retour à l'application", trialPrices: "Cours et prix", trialWrite: "Écrire au professeur",
     trialWaMsg: "Bonjour ! J'ai essayé l'application Bright Minds et je voudrais en savoir plus sur les cours d'anglais.",
     sampleTag: "Exemple", sampleProgress: "Voici un exemple de ce que voit une famille : après chaque cours, le professeur coche ce que l'élève sait maintenant faire en anglais.",
@@ -4272,7 +4274,7 @@ function BusinessTeacher({ bizH, db, userId, flash, pay, downloads, roster, sche
         : !bizH.ready && mode !== "join" ? <p className="empty" role="status">Loading...</p>
         : mode === "schools" ? <SchoolsSection biz={bizH.biz} saveBiz={bizH.save} db={db} userId={userId} flash={flash} pay={pay} downloads={downloads} />
         : mode === "income" ? <IncomeSection db={db} userId={userId} roster={roster} schedule={schedule} changes={changes} places={bizH.biz.places} />
-        : mode === "join" ? <JoinSettings join={join} saveJoin={saveJoin} groups={groups} roster={roster} pay={pay} flash={flash} />
+        : mode === "join" ? <><TrialTestStats /><JoinSettings join={join} saveJoin={saveJoin} groups={groups} roster={roster} pay={pay} flash={flash} /></>
         : <BizSettings biz={bizH.biz} saveBiz={bizH.save} schedule={schedule} pay={pay} flash={flash} />}
     </section>
   );
@@ -4411,7 +4413,52 @@ const ADULT_TEST = [
   { q: "If I ___ more time, I would travel more.", opts: ["have", "will have", "had"], ans: 2 },
   { q: "Could you tell me where the station ___?", opts: ["is", "does", "be"], ans: 0 },
 ];
+/* The teacher sees how many level tests are taken: one anonymous record per finished test (child or adult, and the level),
+   at most once a day per phone. The rules accept only those three fields. */
+function countTest(r) {
+  try {
+    if (!FB || !FB.db || ls.get("bm:testCounted", "") === todayISO()) return;
+    FB.db.collection("tests").doc().set({ who: r.who, level: r.level, at: new Date().toISOString() })
+      .then(() => ls.set("bm:testCounted", todayISO()), () => {});
+  } catch (e) { /* counting is optional */ }
+}
 const savedLevel = () => { const r = ls.get("bm:trialLevel", null); return r && ["starter", "elem", "inter"].includes(r.level) ? r : null; };
+
+function useTestCounts(on) {
+  const [list, setList] = useState(null);
+  useEffect(() => {
+    if (!on || !FB || !FB.db) return undefined;
+    let un = () => {};
+    try { un = FB.db.collection("tests").onSnapshot((qs) => setList(qs.docs.map((d) => d.data())), () => setList([])); } catch (e) { setList([]); }
+    return () => un();
+  }, [on]);
+  return list;
+}
+function TrialTestStats() {
+  const list = useTestCounts(true);
+  if (list === null) return <p className="empty" role="status">Loading the level tests...</p>;
+  const now = new Date();
+  const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
+  const month = monthKey(now);
+  const when = (x) => new Date(x.at || 0);
+  const week = list.filter((x) => when(x) >= monday).length;
+  const inMonth = list.filter((x) => String(x.at || "").slice(0, 7) === month).length;
+  const n = (k, v) => list.filter((x) => x[k] === v).length;
+  return (
+    <div className="test-stats">
+      <p className="sub-h" style={{ marginTop: 0 }}>Level tests in the free trial</p>
+      <div className="stat-tiles">
+        <div><strong>{week}</strong><span>This week</span></div>
+        <div><strong>{inMonth}</strong><span>{monthLabel(month)}</span></div>
+        <div><strong>{list.length}</strong><span>In all</span></div>
+      </div>
+      {list.length > 0 && (
+        <p className="test-split">Children {n("who", "child")} · Adults {n("who", "adult")}<br />Beginner {n("level", "starter")} · Elementary {n("level", "elem")} · Intermediate {n("level", "inter")}</p>
+      )}
+      <p className="hint">Counted without names, at most once a day per phone. To know who, they send you the sign-up form on WhatsApp.</p>
+    </div>
+  );
+}
 
 /* Classes and prices, and groups with open spots: shared by the free trial and the #join page. */
 function JoinOffers({ join, schedule, counts = {} }) {
@@ -4564,7 +4611,7 @@ function TrialDiscover({ join, pay, schedule, counts, onTab, onSignup, onTest })
 }
 
 /* A short placement test: pictures and sound for children, sentences for adults. The result stays on the phone. */
-function LevelTest({ onUse, onCancel }) {
+function LevelTest({ onUse, onCancel, onFinish }) {
   const { t } = useT();
   const [who, setWho] = useState(null);
   const [i, setI] = useState(0);
@@ -4585,6 +4632,7 @@ function LevelTest({ onUse, onCancel }) {
       const cut = who === "child" ? [3, 5] : [4, 7];
       const r = { who, level: total >= cut[1] ? "inter" : total >= cut[0] ? "elem" : "starter", score: total, total: list.length };
       setScore(total); setDone(r); ls.set("bm:trialLevel", r);
+      if (onFinish) onFinish(r);
     }, 650);
   };
   if (!who) {
@@ -4595,6 +4643,7 @@ function LevelTest({ onUse, onCancel }) {
           <button className="btn" onClick={() => setWho("child")}>{t("suChild")}</button>
           <button className="btn" onClick={() => setWho("adult")}>{t("suMe")}</button>
         </div>
+        <p className="hint lt-anon">{t("testAnon")}</p>
         <button className="link small" onClick={onCancel}>{t("cancel")}</button>
       </div>
     );
@@ -4632,7 +4681,7 @@ function LevelTest({ onUse, onCancel }) {
   );
 }
 
-function TrialSignup({ join, pay, schedule, counts, startTest = false }) {
+function TrialSignup({ join, pay, schedule, counts, startTest = false, onTestDone = null }) {
   const { t, lang } = useT();
   const contact = join.contact || pay.whatsapp;
   const [testing, setTesting] = useState(startTest);
@@ -4662,7 +4711,7 @@ function TrialSignup({ join, pay, schedule, counts, startTest = false }) {
     return (
       <section>
         <h2 className="h">{t("discTest")}</h2>
-        <LevelTest onCancel={() => setTesting(false)} onUse={(r) => { setLvl(r); setForm((f) => ({ ...f, who: r.who, level: r.level })); setTesting(false); window.scrollTo(0, 0); }} />
+        <LevelTest onFinish={onTestDone} onCancel={() => setTesting(false)} onUse={(r) => { setLvl(r); setForm((f) => ({ ...f, who: r.who, level: r.level })); setTesting(false); window.scrollTo(0, 0); }} />
       </section>
     );
   }
@@ -5673,7 +5722,7 @@ function App() {
       else if (current === "words") screen = <TrialWords decks={view.decks} me={meR} />;
       else if (current === "homework") screen = <HomeworkStudent lessons={[trialLesson(lang), ...view.lessons]} me={meR} done={done} onToggle={toggleDone} prog={null} />;
       else if (current === "progress") screen = <ProgressStudent me={meR} prog={trialProgress()} sample />;
-      else screen = <TrialSignup key={signupStart || "form"} startTest={signupStart === "test"} join={view.join} pay={view.pay} schedule={view.schedule} counts={view.groupCounts} />;
+      else screen = <TrialSignup key={signupStart || "form"} startTest={signupStart === "test"} onTestDone={canTeach ? null : countTest} join={view.join} pay={view.pay} schedule={view.schedule} counts={view.groupCounts} />;
     }
     else if (current === "words") screen = <WordsStudent decks={view.decks} me={meR} />;
     else if (current === "homework") screen = <HomeworkStudent lessons={view.lessons} me={meR} done={done} onToggle={toggleDone} prog={progDoc} voiceSent={voiceSent} onVoiceSent={addVoiceSent} />;

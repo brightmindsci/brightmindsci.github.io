@@ -242,6 +242,7 @@ var __rest = (this && this.__rest) || function (s, e) {
             lvlTxt_elem: "The basics are there: we build sentences and confidence.",
             lvlTxt_inter: "A good level: we work on conversation, reading and grammar.",
             testUse: "Book a trial class at this level",
+            testAnon: "Anonymous: only the result is counted, with no name or number.",
             trialBack: "Back to the app", trialPrices: "Classes and prices", trialWrite: "Message the teacher",
             trialWaMsg: "Hello! I tried the Bright Minds app and I'd like to know more about the English classes.",
             sampleTag: "Sample", sampleProgress: "An example of what a family sees: after each class, the teacher ticks what the student can now do in English.",
@@ -370,6 +371,7 @@ var __rest = (this && this.__rest) || function (s, e) {
             lvlTxt_elem: "Les bases sont là : on construit des phrases et la confiance.",
             lvlTxt_inter: "Un bon niveau : on travaille la conversation, la lecture et la grammaire.",
             testUse: "Réserver un cours d'essai à ce niveau",
+            testAnon: "Anonyme : seul le résultat est compté, sans nom ni numéro.",
             trialBack: "Retour à l'application", trialPrices: "Cours et prix", trialWrite: "Écrire au professeur",
             trialWaMsg: "Bonjour ! J'ai essayé l'application Bright Minds et je voudrais en savoir plus sur les cours d'anglais.",
             sampleTag: "Exemple", sampleProgress: "Voici un exemple de ce que voit une famille : après chaque cours, le professeur coche ce que l'élève sait maintenant faire en anglais.",
@@ -4509,7 +4511,9 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
                 : !bizH.ready && mode !== "join" ? React.createElement("p", { className: "empty", role: "status" }, "Loading...")
                     : mode === "schools" ? React.createElement(SchoolsSection, { biz: bizH.biz, saveBiz: bizH.save, db: db, userId: userId, flash: flash, pay: pay, downloads: downloads })
                         : mode === "income" ? React.createElement(IncomeSection, { db: db, userId: userId, roster: roster, schedule: schedule, changes: changes, places: bizH.biz.places })
-                            : mode === "join" ? React.createElement(JoinSettings, { join: join, saveJoin: saveJoin, groups: groups, roster: roster, pay: pay, flash: flash })
+                            : mode === "join" ? React.createElement(React.Fragment, null,
+                                React.createElement(TrialTestStats, null),
+                                React.createElement(JoinSettings, { join: join, saveJoin: saveJoin, groups: groups, roster: roster, pay: pay, flash: flash }))
                                 : React.createElement(BizSettings, { biz: bizH.biz, saveBiz: bizH.save, schedule: schedule, pay: pay, flash: flash })));
     }
     /* The teacher's header: Business opens as its own section; Student view and Sign out sit in a small menu. */
@@ -4645,7 +4649,71 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
         { q: "If I ___ more time, I would travel more.", opts: ["have", "will have", "had"], ans: 2 },
         { q: "Could you tell me where the station ___?", opts: ["is", "does", "be"], ans: 0 },
     ];
+    /* The teacher sees how many level tests are taken: one anonymous record per finished test (child or adult, and the level),
+       at most once a day per phone. The rules accept only those three fields. */
+    function countTest(r) {
+        try {
+            if (!FB || !FB.db || ls.get("bm:testCounted", "") === todayISO())
+                return;
+            FB.db.collection("tests").doc().set({ who: r.who, level: r.level, at: new Date().toISOString() })
+                .then(() => ls.set("bm:testCounted", todayISO()), () => { });
+        }
+        catch (e) { /* counting is optional */ }
+    }
     const savedLevel = () => { const r = ls.get("bm:trialLevel", null); return r && ["starter", "elem", "inter"].includes(r.level) ? r : null; };
+    function useTestCounts(on) {
+        const [list, setList] = useState(null);
+        useEffect(() => {
+            if (!on || !FB || !FB.db)
+                return undefined;
+            let un = () => { };
+            try {
+                un = FB.db.collection("tests").onSnapshot((qs) => setList(qs.docs.map((d) => d.data())), () => setList([]));
+            }
+            catch (e) {
+                setList([]);
+            }
+            return () => un();
+        }, [on]);
+        return list;
+    }
+    function TrialTestStats() {
+        const list = useTestCounts(true);
+        if (list === null)
+            return React.createElement("p", { className: "empty", role: "status" }, "Loading the level tests...");
+        const now = new Date();
+        const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
+        const month = monthKey(now);
+        const when = (x) => new Date(x.at || 0);
+        const week = list.filter((x) => when(x) >= monday).length;
+        const inMonth = list.filter((x) => String(x.at || "").slice(0, 7) === month).length;
+        const n = (k, v) => list.filter((x) => x[k] === v).length;
+        return (React.createElement("div", { className: "test-stats" },
+            React.createElement("p", { className: "sub-h", style: { marginTop: 0 } }, "Level tests in the free trial"),
+            React.createElement("div", { className: "stat-tiles" },
+                React.createElement("div", null,
+                    React.createElement("strong", null, week),
+                    React.createElement("span", null, "This week")),
+                React.createElement("div", null,
+                    React.createElement("strong", null, inMonth),
+                    React.createElement("span", null, monthLabel(month))),
+                React.createElement("div", null,
+                    React.createElement("strong", null, list.length),
+                    React.createElement("span", null, "In all"))),
+            list.length > 0 && (React.createElement("p", { className: "test-split" },
+                "Children ",
+                n("who", "child"),
+                " \u00B7 Adults ",
+                n("who", "adult"),
+                React.createElement("br", null),
+                "Beginner ",
+                n("level", "starter"),
+                " \u00B7 Elementary ",
+                n("level", "elem"),
+                " \u00B7 Intermediate ",
+                n("level", "inter"))),
+            React.createElement("p", { className: "hint" }, "Counted without names, at most once a day per phone. To know who, they send you the sign-up form on WhatsApp.")));
+    }
     /* Classes and prices, and groups with open spots: shared by the free trial and the #join page. */
     function JoinOffers({ join, schedule, counts = {} }) {
         const { t, lang } = useT();
@@ -4761,7 +4829,7 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
                         t("trialWrite"))))));
     }
     /* A short placement test: pictures and sound for children, sentences for adults. The result stays on the phone. */
-    function LevelTest({ onUse, onCancel }) {
+    function LevelTest({ onUse, onCancel, onFinish }) {
         const { t } = useT();
         const [who, setWho] = useState(null);
         const [i, setI] = useState(0);
@@ -4790,6 +4858,8 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
                 setScore(total);
                 setDone(r);
                 ls.set("bm:trialLevel", r);
+                if (onFinish)
+                    onFinish(r);
             }, 650);
         };
         if (!who) {
@@ -4798,6 +4868,7 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
                 React.createElement("div", { className: "lt-who" },
                     React.createElement("button", { className: "btn", onClick: () => setWho("child") }, t("suChild")),
                     React.createElement("button", { className: "btn", onClick: () => setWho("adult") }, t("suMe"))),
+                React.createElement("p", { className: "hint lt-anon" }, t("testAnon")),
                 React.createElement("button", { className: "link small", onClick: onCancel }, t("cancel"))));
         }
         if (done) {
@@ -4822,7 +4893,7 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
                 t("testListen")),
             React.createElement("div", { className: "lt-opts" + (q.pics ? " pics" : "") }, q.opts.map((o, k) => (React.createElement("button", { key: k, type: "button", lang: "en", className: "lt-opt" + (picked !== null && k === q.ans ? " is-right" : "") + (picked === k && k !== q.ans ? " is-wrong" : ""), onClick: () => choose(k) }, o))))));
     }
-    function TrialSignup({ join, pay, schedule, counts, startTest = false }) {
+    function TrialSignup({ join, pay, schedule, counts, startTest = false, onTestDone = null }) {
         const { t, lang } = useT();
         const contact = join.contact || pay.whatsapp;
         const [testing, setTesting] = useState(startTest);
@@ -4858,7 +4929,7 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
         if (testing) {
             return (React.createElement("section", null,
                 React.createElement("h2", { className: "h" }, t("discTest")),
-                React.createElement(LevelTest, { onCancel: () => setTesting(false), onUse: (r) => { setLvl(r); setForm((f) => (Object.assign(Object.assign({}, f), { who: r.who, level: r.level }))); setTesting(false); window.scrollTo(0, 0); } })));
+                React.createElement(LevelTest, { onFinish: onTestDone, onCancel: () => setTesting(false), onUse: (r) => { setLvl(r); setForm((f) => (Object.assign(Object.assign({}, f), { who: r.who, level: r.level }))); setTesting(false); window.scrollTo(0, 0); } })));
         }
         return (React.createElement("section", null,
             React.createElement("h2", { className: "h" }, t("signupH")),
@@ -5873,7 +5944,7 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
                 else if (current === "progress")
                     screen = React.createElement(ProgressStudent, { me: meR, prog: trialProgress(), sample: true });
                 else
-                    screen = React.createElement(TrialSignup, { key: signupStart || "form", startTest: signupStart === "test", join: view.join, pay: view.pay, schedule: view.schedule, counts: view.groupCounts });
+                    screen = React.createElement(TrialSignup, { key: signupStart || "form", startTest: signupStart === "test", onTestDone: canTeach ? null : countTest, join: view.join, pay: view.pay, schedule: view.schedule, counts: view.groupCounts });
             }
             else if (current === "words")
                 screen = React.createElement(WordsStudent, { decks: view.decks, me: meR });

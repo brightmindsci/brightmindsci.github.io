@@ -572,3 +572,12 @@ a.btn{text-decoration:none}
 .lt-opt.is-wrong{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
 .lt-level{font-family:var(--font-head);font-weight:700;font-size:34px;color:var(--accent);line-height:1.2}
 .lt-txt{margin:10px 0 16px}
+
+/* level test counts (Business → Join page) */
+.test-stats{padding:14px 16px;margin-bottom:18px;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:var(--shadow)}
+.stat-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 10px}
+.stat-tiles div{display:flex;flex-direction:column;align-items:flex-start;padding:10px 12px;border-radius:14px;background:var(--accent-soft);min-width:0}
+.stat-tiles strong{font-family:var(--font-head);font-size:28px;line-height:1.1;color:var(--accent)}
+.stat-tiles span{font-size:13px;color:var(--ink-soft)}
+.test-split{font-size:15px;font-weight:700;margin-bottom:6px}
+.lt-anon{margin:0 0 10px}
