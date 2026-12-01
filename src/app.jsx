@@ -161,6 +161,51 @@ const STR = {
     yourLevel: (l) => `Your level: ${l}`, changesTitle: "Changes to classes", makeupLabel: "Make-up class",
     cancelledOn: (d, t) => `${d} at ${t}: cancelled`, makeupOn: (d, t) => `Make-up class on ${d} at ${t}`,
     trialBadge: "Free trial", trialBanner: "You're trying Bright Minds for free. Students get their own lessons, homework and progress.",
+    tabDiscover: "Discover", tabSignup: "Sign up", trialTagline: "English classes that keep going at home.",
+    discKicker: "English classes in Grand-Bassam", discTest: "Test the level",
+    hl1: "American teacher, fluent in French", hl2: "Children from age 3, and adults", hl3: "Small groups or one to one", hl4: "The app is included",
+    discTeacherH: "Your teacher",
+    discTeacher: "Your teacher is American and speaks fluent French. Classes are in English, with explanations in French when needed, so everyone feels at ease from day one. Children from age 3, and adults of every level.",
+    discClassesH: "The classes",
+    audLittle: "Little ones (3 to 5)", audLittleTxt: "Songs, colours, animals and games to discover English.",
+    audKids: "Children", audKidsTxt: "Speaking, words and reading, step by step, with homework in the app.",
+    audAdults: "Adults", audAdultsTxt: "Everyday English, for work and travel, at your own pace.",
+    priceAsk: "Prices on WhatsApp",
+    discHowH: "How it works",
+    discHow1: "A free trial class, to meet and see the level.",
+    discHow2: "Classes in small groups or one to one: conversation, games and songs.",
+    discHow3: "After each class, the lesson, the words and the homework are in the app.",
+    discHow4: "Parents follow the progress: homework, the teacher's replies and what the child can now do.",
+    discProgH: "What students learn", discProgSub: "Examples from the programme. After each class, the teacher ticks what each student can now do.",
+    progLittle: "Little ones", progKids: "Children", progAdults: "Adults", progMore: (n) => `and ${n} more`,
+    discAppH: "The app, included", discTry: "Try it",
+    appWords: "Words with pictures and sound", appGames: "Games: listen and tap, memory", appHw: "Homework, even by voice note", appProgress: "Progress that parents can see",
+    discReviewsH: "What families say", discFaqH: "Your questions",
+    faq1q: "From what age?", faq1a: "From age 3 for the little ones, and adults of any age and level.",
+    faq2q: "My child doesn't speak any English.", faq2a: "No problem: we start with the basics, with games, songs and pictures. The teacher explains in French when needed.",
+    faq3q: "How many students in a class?", faq3a: "Small groups, so everyone speaks in every class. One-to-one classes are possible too.",
+    faq4q: "Where are the classes?", faq4a: "In Grand-Bassam, at home or at school, and online too. Write to me for the details.",
+    faq5q: "What if my child misses a class?", faq5a: "The lesson and the homework stay in the app, so they can catch up.",
+    faq6q: "How do I pay?", faq6a: (m) => (m ? `By ${m}.` : "You get the payment details when you sign up."),
+    faq7q: "Does the app cost extra?", faq7a: "No, it's included with the classes. What you see here is the free trial.",
+    faq8q: "How do I follow the progress?", faq8a: "In the app: the homework, the teacher's replies and the \"What I can do\" page, updated after classes.",
+    discFinal: "Ready to start?",
+    signupH: "Sign up", signupIntro: "Fill this in and send it on WhatsApp. The teacher replies with the times and books your free trial class.",
+    suFor: "Who is it for?", suChild: "My child", suMe: "Me", suName: "First name", suAge: "Age", suLevel: "Level",
+    lvl_starter: "Beginner", lvl_elem: "Elementary", lvl_inter: "Intermediate", lvl_unknown: "I don't know",
+    suDays: "Best days", suTime: "Best time", tMorning: "Morning", tAfternoon: "Afternoon", tEvening: "Evening",
+    suMsg: "Message (optional)", suSend: "Send on WhatsApp", suNeedName: "Write the first name first.",
+    suNoContact: "Copy this message and send it to the teacher on WhatsApp.", suPreview: "Your message",
+    waHello: "Hello! I found Bright Minds and I'd like a free trial class.", waStudent: "Student", waYears: (n) => `${n} years old`,
+    waLevel: "Level", waFromTest: "(app test)", waWhen: "Best times", waChild: "my child", waMe: "me",
+    testCardH: "Not sure of the level?", testCardTxt: "Take the 2-minute test in the app.", testStart: "Take the test", testAgain: "Take it again",
+    testSaved: (l) => `Test result: ${l}`,
+    testFor: "Who is the test for?", testQ: (n, all) => `Question ${n} of ${all}`, testTap: "Listen, then tap the right picture.", testChoose: "Choose the right answer.",
+    testListen: "Listen again", testResultH: "Your result", testScore: (s, all) => `${s} right out of ${all}`,
+    lvlTxt_starter: "A great place to start: we begin from the basics, with lots of games and speaking.",
+    lvlTxt_elem: "The basics are there: we build sentences and confidence.",
+    lvlTxt_inter: "A good level: we work on conversation, reading and grammar.",
+    testUse: "Book a trial class at this level",
     trialBack: "Back to the app", trialPrices: "Classes and prices", trialWrite: "Message the teacher",
     trialWaMsg: "Hello! I tried the Bright Minds app and I'd like to know more about the English classes.",
     sampleTag: "Sample", sampleProgress: "An example of what a family sees: after each class, the teacher ticks what the student can now do in English.",
@@ -244,6 +289,51 @@ const STR = {
     yourLevel: (l) => `Votre niveau : ${l}`, changesTitle: "Changements", makeupLabel: "Rattrapage",
     cancelledOn: (d, t) => `${cap(d)} à ${t} : annulé`, makeupOn: (d, t) => `Cours de rattrapage le ${d} à ${t}`,
     trialBadge: "Essai gratuit", trialBanner: "Vous essayez Bright Minds gratuitement. Les élèves ont leurs propres leçons, devoirs et progrès.",
+    tabDiscover: "Découvrir", tabSignup: "S'inscrire", trialTagline: "Des cours d'anglais qui continuent à la maison.",
+    discKicker: "Cours d'anglais à Grand-Bassam", discTest: "Tester le niveau",
+    hl1: "Professeur américain, bilingue français", hl2: "Enfants dès 3 ans, et adultes", hl3: "Petits groupes ou cours particuliers", hl4: "L'appli est incluse",
+    discTeacherH: "Votre professeur",
+    discTeacher: "Votre professeur est américain et parle couramment français. Les cours se font en anglais, avec des explications en français quand il le faut : chacun est à l'aise dès le premier jour. Enfants dès 3 ans, et adultes de tous niveaux.",
+    discClassesH: "Les cours",
+    audLittle: "Les petits (3 à 5 ans)", audLittleTxt: "Chansons, couleurs, animaux et jeux pour découvrir l'anglais.",
+    audKids: "Les enfants", audKidsTxt: "Parler, les mots et la lecture, pas à pas, avec des devoirs dans l'appli.",
+    audAdults: "Les adultes", audAdultsTxt: "L'anglais de tous les jours, pour le travail et les voyages, à votre rythme.",
+    priceAsk: "Prix sur WhatsApp",
+    discHowH: "Comment ça marche",
+    discHow1: "Un cours d'essai gratuit, pour se rencontrer et voir le niveau.",
+    discHow2: "Des cours en petits groupes ou en particulier : conversation, jeux et chansons.",
+    discHow3: "Après chaque cours, la leçon, les mots et les devoirs sont dans l'appli.",
+    discHow4: "Les parents suivent les progrès : les devoirs, les réponses du professeur et ce que l'enfant sait faire.",
+    discProgH: "Ce qu'on apprend", discProgSub: "Des exemples du programme. Après chaque cours, le professeur coche ce que chaque élève sait faire.",
+    progLittle: "Les petits", progKids: "Les enfants", progAdults: "Les adultes", progMore: (n) => (n === 1 ? "et 1 autre" : `et ${n} autres`),
+    discAppH: "L'appli, incluse", discTry: "Essayer",
+    appWords: "Des mots en images et en sons", appGames: "Des jeux : écoute et touche, mémoire", appHw: "Les devoirs, même par message vocal", appProgress: "Des progrès visibles par les parents",
+    discReviewsH: "L'avis des familles", discFaqH: "Vos questions",
+    faq1q: "À partir de quel âge ?", faq1a: "Dès 3 ans pour les petits, et pour les adultes de tout âge et tout niveau.",
+    faq2q: "Mon enfant ne parle pas du tout anglais.", faq2a: "Aucun problème : on commence par les bases, avec des jeux, des chansons et des images. Le professeur explique en français quand il le faut.",
+    faq3q: "Combien d'élèves par cours ?", faq3a: "De petits groupes, pour que chacun parle à chaque cours. Les cours particuliers sont aussi possibles.",
+    faq4q: "Où ont lieu les cours ?", faq4a: "À Grand-Bassam, à domicile ou à l'école, et aussi en ligne. Écrivez-moi pour les détails.",
+    faq5q: "Et si mon enfant manque un cours ?", faq5a: "La leçon et les devoirs restent dans l'appli, pour rattraper sans prendre de retard.",
+    faq6q: "Comment payer ?", faq6a: (m) => (m ? `Par ${m}.` : "Les moyens de paiement vous sont donnés à l'inscription."),
+    faq7q: "L'appli est-elle payante ?", faq7a: "Non, elle est incluse dans les cours. Ce que vous voyez ici est la version d'essai.",
+    faq8q: "Comment suivre les progrès ?", faq8a: "Dans l'appli : les devoirs, les réponses du professeur et la page « Ce que je sais faire », mise à jour après les cours.",
+    discFinal: "Prêt à commencer ?",
+    signupH: "S'inscrire", signupIntro: "Remplissez ces quelques lignes et envoyez-les sur WhatsApp. Le professeur répond avec les horaires et réserve votre cours d'essai gratuit.",
+    suFor: "Pour qui ?", suChild: "Mon enfant", suMe: "Moi-même", suName: "Prénom", suAge: "Âge", suLevel: "Niveau",
+    lvl_starter: "Débutant", lvl_elem: "Élémentaire", lvl_inter: "Intermédiaire", lvl_unknown: "Je ne sais pas",
+    suDays: "Jours qui vous arrangent", suTime: "Moment de la journée", tMorning: "Matin", tAfternoon: "Après-midi", tEvening: "Soir",
+    suMsg: "Message (facultatif)", suSend: "Envoyer sur WhatsApp", suNeedName: "Écrivez d'abord le prénom.",
+    suNoContact: "Copiez ce message et envoyez-le au professeur sur WhatsApp.", suPreview: "Votre message",
+    waHello: "Bonjour ! J'ai découvert Bright Minds et je voudrais un cours d'essai gratuit.", waStudent: "Élève", waYears: (n) => `${n} ans`,
+    waLevel: "Niveau", waFromTest: "(test de l'appli)", waWhen: "Disponibilités", waChild: "mon enfant", waMe: "moi-même",
+    testCardH: "Pas sûr du niveau ?", testCardTxt: "Faites le test de 2 minutes dans l'appli.", testStart: "Faire le test", testAgain: "Refaire le test",
+    testSaved: (l) => `Résultat du test : ${l}`,
+    testFor: "Le test est pour qui ?", testQ: (n, all) => `Question ${n} sur ${all}`, testTap: "Écoute, puis touche la bonne image.", testChoose: "Choisis la bonne réponse.",
+    testListen: "Réécouter", testResultH: "Votre résultat", testScore: (s, all) => `${s} bonnes réponses sur ${all}`,
+    lvlTxt_starter: "Parfait pour commencer : on part des bases, avec beaucoup de jeux et de conversation.",
+    lvlTxt_elem: "Les bases sont là : on construit des phrases et la confiance.",
+    lvlTxt_inter: "Un bon niveau : on travaille la conversation, la lecture et la grammaire.",
+    testUse: "Réserver un cours d'essai à ce niveau",
     trialBack: "Retour à l'application", trialPrices: "Cours et prix", trialWrite: "Écrire au professeur",
     trialWaMsg: "Bonjour ! J'ai essayé l'application Bright Minds et je voudrais en savoir plus sur les cours d'anglais.",
     sampleTag: "Exemple", sampleProgress: "Voici un exemple de ce que voit une famille : après chaque cours, le professeur coche ce que l'élève sait maintenant faire en anglais.",
@@ -292,7 +382,10 @@ function normalize(d) {
 }
 function normJoin(j) {
   j = j && typeof j === "object" ? j : {};
-  return { intro: String(j.intro || ""), contact: String(j.contact || ""), offers: arr(j.offers), groups: arr(j.groups) };
+  return { intro: String(j.intro || ""), contact: String(j.contact || ""), offers: arr(j.offers), groups: arr(j.groups),
+    about: String(j.about || ""), place: String(j.place || ""),
+    highlights: arr(j.highlights).map((x) => String(x || "").trim()).filter(Boolean).slice(0, 4),
+    reviews: arr(j.reviews).filter((r) => r && String(r.text || "").trim()) };
 }
 function normPay(p) {
   p = p && typeof p === "object" ? p : {};
@@ -701,6 +794,7 @@ const ICONS = {
   stop: <rect width="12" height="12" x="6" y="6" rx="2" />,
   play: <path d="M7 4.5v15l12-7.5z" />,
   award: <><circle cx="12" cy="8" r="6" /><path d="M15.5 12.9 17 22l-5-3-5 3 1.5-9.1" /></>,
+  home: <><path d="M3 10.5 12 3l9 7.5" /><path d="M5 9.5V21h14V9.5" /><path d="M10 21v-6h4v6" /></>,
   more: <><circle cx="5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /></>,
   sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></>,
   report: <><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M10 9H8M16 13H8M16 17H8" /></>,
@@ -4062,7 +4156,8 @@ const DEFAULT_OFFERS = [
 ];
 function JoinSettings({ join, saveJoin, groups, roster, pay, flash }) {
   const [form, setForm] = useState(() => ({
-    intro: join.intro, contact: join.contact,
+    intro: join.intro, contact: join.contact, about: join.about, place: join.place, highlights: join.highlights.join("\n"),
+    reviews: join.reviews.map((r) => ({ id: r.id || uid(), text: r.text, who: r.who || "" })),
     offers: (join.offers.length ? join.offers : DEFAULT_OFFERS).map((o) => ({ id: o.id || uid(), title: o.title, price: String(o.price || ""), per: o.per || "month", note: o.note || "" })),
     groups: groups.filter((g) => g !== EVERYONE).map((g) => { const j = join.groups.find((x) => x.group === g); return { group: g, show: !!j, capacity: j ? String(j.capacity) : "4" }; }),
   }));
@@ -4073,7 +4168,9 @@ function JoinSettings({ join, saveJoin, groups, roster, pay, flash }) {
     if (form.contact.trim() && !waDigits(form.contact)) { setErr("That WhatsApp number looks too short. Use the full number."); return; }
     setErr("");
     saveJoin({
-      intro: form.intro.trim(), contact: form.contact.trim(),
+      intro: form.intro.trim(), contact: form.contact.trim(), about: form.about.trim(), place: form.place.trim(),
+      highlights: form.highlights.split("\n").map((x) => x.trim()).filter(Boolean).slice(0, 4),
+      reviews: form.reviews.filter((r) => r.text.trim()).map((r) => ({ id: r.id, text: r.text.trim(), who: r.who.trim() })),
       offers: form.offers.filter((o) => o.title.trim()).map((o) => ({ id: o.id, title: o.title.trim(), price: Number(o.price) || 0, per: o.per, note: o.note.trim() })),
       groups: form.groups.filter((g) => g.show).map((g) => ({ group: g.group, capacity: Math.max(1, Number(g.capacity) || 1) })),
     });
@@ -4085,6 +4182,21 @@ function JoinSettings({ join, saveJoin, groups, roster, pay, flash }) {
       <Field label="Welcome message"><textarea id="join-intro" className="inp" value={form.intro} placeholder={STR.fr.joinTagline} onChange={(e) => setForm({ ...form, intro: e.target.value })} /></Field>
       <Field label="WhatsApp for trial bookings"><input id="join-contact" className="inp" type="tel" inputMode="tel" placeholder={pay.whatsapp || "07 00 00 00 00"} value={form.contact} onChange={(e) => setForm({ ...form, contact: e.target.value })} /></Field>
       <p className="hint">Leave it empty to use the number from How students pay.</p>
+      <p className="sub-h" style={{ marginTop: 14 }}>For the free trial's Discover page</p>
+      <p className="hint" style={{ marginTop: 0 }}>Leave any of these empty to use the ready-made text. Visitors see your words as you write them, so write in French.</p>
+      <Field label="About you"><textarea id="join-about" className="inp" value={form.about} placeholder={STR.fr.discTeacher} onChange={(e) => setForm({ ...form, about: e.target.value })} /></Field>
+      <Field label="Highlights (one per line, up to 4)"><textarea id="join-hl" className="inp" value={form.highlights} placeholder={[STR.fr.hl1, STR.fr.hl2, STR.fr.hl3, STR.fr.hl4].join("\n")} onChange={(e) => setForm({ ...form, highlights: e.target.value })} /></Field>
+      <Field label="Where classes happen"><input id="join-place" className="inp" value={form.place} placeholder={STR.fr.faq4a} onChange={(e) => setForm({ ...form, place: e.target.value })} /></Field>
+      <p className="sub-h" style={{ marginTop: 14 }}>What families say</p>
+      <p className="hint" style={{ marginTop: 0 }}>Short quotes from parents or students, with their OK. Use a first name or "Maman de Awa", never a full name.</p>
+      {form.reviews.map((r) => (
+        <div key={r.id} className="method-edit">
+          <Field label="Quote"><textarea id={"rv-text-" + r.id} className="inp" value={r.text} onChange={(e) => setForm({ ...form, reviews: form.reviews.map((x) => (x.id === r.id ? { ...x, text: e.target.value } : x)) })} /></Field>
+          <Field label="Who said it"><input id={"rv-who-" + r.id} className="inp" value={r.who} placeholder="Maman de Awa, 7 ans" onChange={(e) => setForm({ ...form, reviews: form.reviews.map((x) => (x.id === r.id ? { ...x, who: e.target.value } : x)) })} /></Field>
+          <button className="btn ghost sm danger" onClick={() => setForm({ ...form, reviews: form.reviews.filter((x) => x.id !== r.id) })}><Icon name="trash" size={15} />Remove</button>
+        </div>
+      ))}
+      <button className="btn ghost sm" style={{ marginBottom: 16 }} onClick={() => setForm({ ...form, reviews: [...form.reviews, { id: uid(), text: "", who: "" }] })}><Icon name="plus" size={16} />Add a quote</button>
       <p className="sub-h" style={{ marginTop: 14 }}>Classes and prices</p>
       {form.offers.map((o) => (
         <div key={o.id} className="method-edit">
@@ -4119,14 +4231,8 @@ function JoinSettings({ join, saveJoin, groups, roster, pay, flash }) {
 }
 
 function JoinPage({ join, pay, schedule, counts = {}, onBack, onLang, backLabel }) {
-  const { t, lang } = useT();
+  const { t } = useT();
   const contact = join.contact || pay.whatsapp;
-  const per = { month: t("perMonth"), class: t("perClass"), hour: t("perHour") };
-  const groups = join.groups.map((g) => {
-    const slots = schedule.filter((s) => s.group === g.group).sort((a, b) => a.day - b.day);
-    const left = Math.max(0, (Number(g.capacity) || 0) - (Number(counts[g.group]) || 0));
-    return { ...g, slots, left };
-  });
   return (
     <div className="welcome">
       <div className="welcome-lang between">
@@ -4137,32 +4243,10 @@ function JoinPage({ join, pay, schedule, counts = {}, onBack, onLang, backLabel 
         <h1 className="welcome-title">Bright Minds</h1>
         <p className="welcome-sub">{join.intro || t("joinTagline")}</p>
       </div>
-      {join.offers.length > 0 && (
-        <>
-          <h2 className="h">{t("classesPrices")}</h2>
-          <ul className="rows" style={{ marginBottom: 20 }}>
-            {join.offers.map((o) => (
-              <li key={o.id} className="offer">
-                <div className="row-main"><span className="row-title">{o.title}</span>{o.note && <span className="row-sub">{o.note}</span>}</div>
-                <span className="offer-price"><strong>{fcfa(o.price)}</strong><span className="muted small">{per[o.per] || ""}</span></span>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-      {groups.length > 0 && (
-        <>
-          <h2 className="h">{t("openGroups")}</h2>
-          <ul className="rows" style={{ marginBottom: 20 }}>
-            {groups.map((g) => (
-              <li key={g.group} className="offer">
-                <div className="row-main"><span className="row-title">{g.group}</span><span className="row-sub">{g.slots.map((s) => `${cap(DAYS[lang][s.day])} ${s.start}`).join(", ")}</span></div>
-                <span className={"pill " + (g.left > 0 ? "paid" : "unpaid")}>{g.left > 0 ? t("spotsLeft", g.left) : t("full")}</span>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
+      {join.about && <><h2 className="h">{t("discTeacherH")}</h2><p className="disc-p">{join.about}</p></>}
+      {(join.offers.length > 0 || join.groups.length > 0) && <h2 className="h">{t("classesPrices")}</h2>}
+      <JoinOffers join={join} schedule={schedule} counts={counts} />
+      <TrialReviews reviews={join.reviews} />
       {contact && (
         <div className="join-cta">
           <a className="btn" href={waLink(contact, t("trialMsg"))} target="_blank" rel="noopener noreferrer"><Icon name="chat" size={18} />{t("bookTrial")}</a>
@@ -4300,21 +4384,343 @@ function TrialBanner({ contact, onJoin }) {
     <div className="trial-banner" role="region" aria-label={t("trialBadge")}>
       <p><strong>{t("trialBadge")}.</strong> {t("trialBanner")}</p>
       <div className="trial-actions">
-        <button className="btn sm" onClick={onJoin}>{t("trialPrices")}</button>
+        <button className="btn sm" onClick={onJoin}>{t("bookTrial")}</button>
         {contact && <a className="btn ghost sm" href={waLink(contact, t("trialWaMsg"))} target="_blank" rel="noopener noreferrer"><Icon name="chat" size={16} />{t("trialWrite")}</a>}
       </div>
     </div>
   );
 }
-function TrialClasses({ onJoin }) {
+/* ---------- the free trial's showcase for new families: Découvrir (what a new client wants to know) and S'inscrire
+   (a level test and a sign-up that becomes a WhatsApp message). Nothing here writes to the database. ---------- */
+const TRIAL_PROGRAMMES = [["preschool", "progLittle"], ["kids-20", "progKids"], ["adults-10", "progAdults"]];
+const KIDS_TEST = [
+  { say: "cat", opts: ["🐶", "🐱", "🐔", "🐟"], ans: 1, pics: true },
+  { say: "red", opts: ["🔵", "🟢", "🔴", "🟡"], ans: 2, pics: true },
+  { say: "three", opts: ["1", "2", "3", "4"], ans: 2, pics: true },
+  { q: "What's your name?", opts: ["It's blue.", "My name is Awa.", "I'm six."], ans: 1 },
+  { q: "How old are you?", opts: ["I'm seven.", "Good morning!", "I like rice."], ans: 0 },
+  { q: "She ___ a big sister.", opts: ["have", "has", "is"], ans: 1 },
+];
+const ADULT_TEST = [
+  { q: "Hello! How ___ you?", opts: ["is", "are", "am"], ans: 1 },
+  { q: "I ___ from Côte d'Ivoire.", opts: ["am", "is", "are"], ans: 0 },
+  { q: "She ___ to the market every day.", opts: ["go", "going", "goes"], ans: 2 },
+  { q: "There ___ two banks on this street.", opts: ["is", "are", "be"], ans: 1 },
+  { q: "Yesterday I ___ to Abidjan.", opts: ["went", "go", "gone"], ans: 0 },
+  { q: "I have lived here ___ 2019.", opts: ["for", "since", "from"], ans: 1 },
+  { q: "If I ___ more time, I would travel more.", opts: ["have", "will have", "had"], ans: 2 },
+  { q: "Could you tell me where the station ___?", opts: ["is", "does", "be"], ans: 0 },
+];
+const savedLevel = () => { const r = ls.get("bm:trialLevel", null); return r && ["starter", "elem", "inter"].includes(r.level) ? r : null; };
+
+/* Classes and prices, and groups with open spots: shared by the free trial and the #join page. */
+function JoinOffers({ join, schedule, counts = {} }) {
+  const { t, lang } = useT();
+  const per = { month: t("perMonth"), class: t("perClass"), hour: t("perHour") };
+  const groups = join.groups.map((g) => {
+    const slots = schedule.filter((s) => s.group === g.group).sort((a, b) => a.day - b.day);
+    const left = Math.max(0, (Number(g.capacity) || 0) - (Number(counts[g.group]) || 0));
+    return { ...g, slots, left };
+  });
+  return (
+    <>
+      {join.offers.length > 0 && (
+        <ul className="rows" style={{ marginBottom: 20 }}>
+          {join.offers.map((o) => (
+            <li key={o.id} className="offer">
+              <div className="row-main"><span className="row-title">{o.title}</span>{o.note && <span className="row-sub">{o.note}</span>}</div>
+              <span className="offer-price"><strong>{fcfa(o.price)}</strong><span className="muted small">{per[o.per] || ""}</span></span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {groups.length > 0 && (
+        <>
+          <h3 className="today-h">{t("openGroups")}</h3>
+          <ul className="rows" style={{ marginBottom: 20 }}>
+            {groups.map((g) => (
+              <li key={g.group} className="offer">
+                <div className="row-main"><span className="row-title">{g.group}</span><span className="row-sub">{g.slots.map((s) => `${cap(DAYS[lang][s.day])} ${s.start}`).join(", ")}</span></div>
+                <span className={"pill " + (g.left > 0 ? "paid" : "unpaid")}>{g.left > 0 ? t("spotsLeft", g.left) : t("full")}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </>
+  );
+}
+
+function TrialReviews({ reviews }) {
   const { t } = useT();
+  if (!reviews.length) return null;
+  return (
+    <>
+      <h2 className="h">{t("discReviewsH")}</h2>
+      <ul className="reviews">
+        {reviews.map((r) => (
+          <li key={r.id || r.text}><p className="review-text">“{r.text}”</p>{r.who && <p className="muted small">{r.who}</p>}</li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+function TrialDiscover({ join, pay, schedule, counts, onTab, onSignup, onTest }) {
+  const { t, lang } = useT();
+  const { data } = useCourses();
+  const [prog, setProg] = useState("kids-20");
+  const contact = join.contact || pay.whatsapp;
+  const highlights = join.highlights.length ? join.highlights : [t("hl1"), t("hl2"), t("hl3"), t("hl4")];
+  const methods = pay.methods.map((m) => m.label || m.kind).filter(Boolean);
+  const or = lang === "fr" ? " ou " : " or ";
+  const methodText = methods.length > 1 ? methods.slice(0, -1).join(", ") + or + methods[methods.length - 1] : methods.join("");
+  const course = data ? data.courses.find((c) => c.id === prog) : null;
+  const units = [];
+  arr(course && course.skills).forEach((s) => {
+    const name = (lang === "fr" ? s.unitFr : s.unit) || s.unit || "";
+    let u = units.find((x) => x.name === name);
+    if (!u) { u = { name, items: [] }; units.push(u); }
+    u.items.push(lang === "fr" ? s.fr : s.en);
+  });
+  const faqs = [
+    [t("faq1q"), t("faq1a")], [t("faq2q"), t("faq2a")], [t("faq3q"), t("faq3a")],
+    [t("faq4q"), join.place || t("faq4a")], [t("faq5q"), t("faq5a")], [t("faq6q"), t("faq6a", methodText)],
+    [t("faq7q"), t("faq7a")], [t("faq8q"), t("faq8a")],
+  ];
+  const feats = [["words", "book", "appWords"], ["words", "spark", "appGames"], ["homework", "mic", "appHw"], ["progress", "award", "appProgress"]];
+  return (
+    <section className="disc">
+      <div className="panel rings welcome-page disc-hero">
+        <p className="disc-kicker">{t("discKicker")}</p>
+        <h1 className="welcome-title">Bright Minds</h1>
+        <p className="welcome-sub">{join.intro || t("trialTagline")}</p>
+        <ul className="disc-hl">{highlights.map((h) => <li key={h}><Icon name="check" size={16} />{h}</li>)}</ul>
+        <div className="disc-cta">
+          <button className="btn" onClick={onSignup}>{t("bookTrial")}</button>
+          <button className="btn ghost" onClick={onTest}>{t("discTest")}</button>
+        </div>
+      </div>
+
+      <h2 className="h">{t("discTeacherH")}</h2>
+      <p className="disc-p">{join.about || t("discTeacher")}</p>
+
+      <h2 className="h">{t("discClassesH")}</h2>
+      {join.offers.length > 0 || join.groups.length > 0 ? <JoinOffers join={join} schedule={schedule} counts={counts} /> : (
+        <ul className="aud-cards">
+          {[["audLittle", "audLittleTxt"], ["audKids", "audKidsTxt"], ["audAdults", "audAdultsTxt"]].map(([h, x]) => (
+            <li key={h}><p className="aud-h">{t(h)}</p><p className="row-sub">{t(x)}</p><p className="aud-price">{t("priceAsk")}</p></li>
+          ))}
+        </ul>
+      )}
+
+      <h2 className="h">{t("discHowH")}</h2>
+      <ol className="disc-steps">
+        {[1, 2, 3, 4].map((k) => <li key={k}><span className="step-n">{k}</span><span>{t("discHow" + k)}</span></li>)}
+      </ol>
+
+      <h2 className="h">{t("discProgH")}</h2>
+      <p className="hint" style={{ marginTop: -6 }}>{t("discProgSub")}</p>
+      <div className="chip-pick" role="group" aria-label={t("discProgH")}>
+        {TRIAL_PROGRAMMES.map(([id, key]) => <button key={id} type="button" aria-pressed={prog === id} onClick={() => setProg(id)}>{t(key)}</button>)}
+      </div>
+      <div className="prog">
+        {units.map((u) => (
+          <div key={u.name} className="prog-unit">
+            <p className="prog-unit-h">{u.name}</p>
+            <ul className="prog-list">{u.items.slice(0, 3).map((x) => <li key={x}><Icon name="check" size={16} /><span>{x}</span></li>)}</ul>
+            {u.items.length > 3 && <p className="muted small prog-more">{t("progMore", u.items.length - 3)}</p>}
+          </div>
+        ))}
+      </div>
+
+      <h2 className="h">{t("discAppH")}</h2>
+      <ul className="app-feats">
+        {feats.map(([tab, icon, key]) => (
+          <li key={key}>
+            <span className="app-feat-ic"><Icon name={icon} size={20} /></span>
+            <span className="app-feat-t">{t(key)}</span>
+            <button className="btn ghost sm" onClick={() => onTab(tab)}>{t("discTry")}</button>
+          </li>
+        ))}
+      </ul>
+
+      <TrialReviews reviews={join.reviews} />
+
+      <h2 className="h">{t("discFaqH")}</h2>
+      <div className="faq">
+        {faqs.map(([q, ans]) => <details key={q}><summary>{q}</summary><p>{ans}</p></details>)}
+      </div>
+
+      <div className="panel rings disc-final">
+        <p className="disc-final-t">{t("discFinal")}</p>
+        <div className="disc-cta">
+          <button className="btn" onClick={onSignup}>{t("bookTrial")}</button>
+          {contact && <a className="btn ghost" href={waLink(contact, t("trialWaMsg"))} target="_blank" rel="noopener noreferrer"><Icon name="chat" size={16} />{t("trialWrite")}</a>}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* A short placement test: pictures and sound for children, sentences for adults. The result stays on the phone. */
+function LevelTest({ onUse, onCancel }) {
+  const { t } = useT();
+  const [who, setWho] = useState(null);
+  const [i, setI] = useState(0);
+  const [score, setScore] = useState(0);
+  const [picked, setPicked] = useState(null);
+  const [done, setDone] = useState(null);
+  const list = who === "child" ? KIDS_TEST : ADULT_TEST;
+  const q = who && !done ? list[i] : null;
+  useEffect(() => { if (q && q.say) speak(q.say); }, [who, i]);
+  const reset = () => { setWho(null); setI(0); setScore(0); setPicked(null); setDone(null); };
+  const choose = (k) => {
+    if (picked !== null) return;
+    setPicked(k);
+    const total = score + (k === q.ans ? 1 : 0);
+    setTimeout(() => {
+      setPicked(null);
+      if (i + 1 < list.length) { setScore(total); setI(i + 1); return; }
+      const cut = who === "child" ? [3, 5] : [4, 7];
+      const r = { who, level: total >= cut[1] ? "inter" : total >= cut[0] ? "elem" : "starter", score: total, total: list.length };
+      setScore(total); setDone(r); ls.set("bm:trialLevel", r);
+    }, 650);
+  };
+  if (!who) {
+    return (
+      <div className="panel lt">
+        <p className="lt-h">{t("testFor")}</p>
+        <div className="lt-who">
+          <button className="btn" onClick={() => setWho("child")}>{t("suChild")}</button>
+          <button className="btn" onClick={() => setWho("adult")}>{t("suMe")}</button>
+        </div>
+        <button className="link small" onClick={onCancel}>{t("cancel")}</button>
+      </div>
+    );
+  }
+  if (done) {
+    return (
+      <div className="panel rings lt lt-done">
+        <p className="muted small">{t("testResultH")}</p>
+        <p className="lt-level">{t("lvl_" + done.level)}</p>
+        <p className="muted">{t("testScore", done.score, done.total)}</p>
+        <p className="lt-txt">{t("lvlTxt_" + done.level)}</p>
+        <div className="disc-cta">
+          <button className="btn" onClick={() => onUse(done)}>{t("testUse")}</button>
+          <button className="btn ghost" onClick={reset}>{t("testAgain")}</button>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="panel lt">
+      <p className="muted small">{t("testQ", i + 1, list.length)}</p>
+      <div className="bar lt-bar" aria-hidden="true"><i style={{ width: `${(i / list.length) * 100}%` }} /></div>
+      <p className="lt-prompt">{q.pics ? t("testTap") : t("testChoose")}</p>
+      {q.q && <p className="lt-q" lang="en">{q.q}</p>}
+      {q.pics && <p className="lt-word" lang="en">{q.say}</p>}
+      <button className="btn ghost sm" onClick={() => speak(q.say || q.q.replace("___", "blank"))}><Icon name="volume" size={16} />{t("testListen")}</button>
+      <div className={"lt-opts" + (q.pics ? " pics" : "")}>
+        {q.opts.map((o, k) => (
+          <button key={k} type="button" lang="en"
+            className={"lt-opt" + (picked !== null && k === q.ans ? " is-right" : "") + (picked === k && k !== q.ans ? " is-wrong" : "")}
+            onClick={() => choose(k)}>{o}</button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function TrialSignup({ join, pay, schedule, counts, startTest = false }) {
+  const { t, lang } = useT();
+  const contact = join.contact || pay.whatsapp;
+  const [testing, setTesting] = useState(startTest);
+  const [lvl, setLvl] = useState(savedLevel);
+  const [form, setForm] = useState(() => {
+    const r = savedLevel();
+    return { who: r && r.who === "adult" ? "adult" : "child", name: "", age: "", level: r ? r.level : "", days: [], time: [], msg: "" };
+  });
+  const [err, setErr] = useState("");
+  const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
+  const flip = (k, v) => setForm((f) => ({ ...f, [k]: f[k].includes(v) ? f[k].filter((x) => x !== v) : [...f[k], v] }));
+  const dayName = (k) => cap(DAYS[lang][k]);
+  const times = [["m", t("tMorning")], ["a", t("tAfternoon")], ["e", t("tEvening")]];
+  const lines = [t("waHello")];
+  if (form.name.trim()) {
+    const bits = [form.name.trim()];
+    if (form.age) bits.push(t("waYears", form.age));
+    lines.push(`${t("waStudent")}${lang === "fr" ? " : " : ": "}${bits.join(", ")} (${form.who === "adult" ? t("waMe") : t("waChild")})`);
+  }
+  if (form.level) lines.push(`${t("waLevel")}${lang === "fr" ? " : " : ": "}${t("lvl_" + form.level)}${lvl && lvl.level === form.level ? " " + t("waFromTest") : ""}`);
+  const when = [form.days.slice().sort((x, y) => x - y).map((k) => (lang === "fr" ? DAYS.fr[k].toLowerCase() : dayName(k))).join(", "), times.filter(([k]) => form.time.includes(k)).map(([, l]) => l.toLowerCase()).join(", ")].filter(Boolean).join(" · ");
+  if (when) lines.push(`${t("waWhen")}${lang === "fr" ? " : " : ": "}${when}`);
+  if (form.msg.trim()) lines.push(form.msg.trim());
+  const text = lines.join("\n");
+  const send = (e) => { if (!form.name.trim()) { e.preventDefault(); setErr(t("suNeedName")); } };
+  if (testing) {
+    return (
+      <section>
+        <h2 className="h">{t("discTest")}</h2>
+        <LevelTest onCancel={() => setTesting(false)} onUse={(r) => { setLvl(r); setForm((f) => ({ ...f, who: r.who, level: r.level })); setTesting(false); window.scrollTo(0, 0); }} />
+      </section>
+    );
+  }
   return (
     <section>
-      <h2 className="h">{t("trialClassesTitle")}</h2>
-      <div className="panel rings next">
-        <p>{t("trialClasses")}</p>
-        <button className="btn join" onClick={onJoin}>{t("trialPrices")}</button>
+      <h2 className="h">{t("signupH")}</h2>
+      <p className="hint" style={{ marginTop: -6 }}>{t("signupIntro")}</p>
+      <div className="test-card">
+        <div className="row-main">
+          <span className="row-title">{lvl ? t("testSaved", t("lvl_" + lvl.level)) : t("testCardH")}</span>
+          {!lvl && <span className="row-sub">{t("testCardTxt")}</span>}
+        </div>
+        <button className="btn ghost sm" onClick={() => setTesting(true)}>{lvl ? t("testAgain") : t("testStart")}</button>
       </div>
+      <div className="form su-form">
+        <div className="field">
+          <span id="su-for">{t("suFor")}</span>
+          <div className="chip-pick" role="group" aria-labelledby="su-for">
+            <button type="button" aria-pressed={form.who === "child"} onClick={() => set("who", "child")}>{t("suChild")}</button>
+            <button type="button" aria-pressed={form.who === "adult"} onClick={() => set("who", "adult")}>{t("suMe")}</button>
+          </div>
+        </div>
+        <div className="grid2">
+          <Field label={t("suName")}><input id="su-name" className="inp" value={form.name} autoComplete="given-name" onChange={(e) => { set("name", e.target.value); setErr(""); }} /></Field>
+          <Field label={t("suAge")}><input id="su-age" className="inp" type="number" inputMode="numeric" min="2" max="99" value={form.age} onChange={(e) => set("age", e.target.value.replace(/\D/g, "").slice(0, 2))} /></Field>
+        </div>
+        <div className="field">
+          <span id="su-level">{t("suLevel")}</span>
+          <div className="chip-pick" role="group" aria-labelledby="su-level">
+            {["starter", "elem", "inter", ""].map((l) => <button key={l || "x"} type="button" aria-pressed={form.level === l} onClick={() => set("level", l)}>{t(l ? "lvl_" + l : "lvl_unknown")}</button>)}
+          </div>
+        </div>
+        <div className="field">
+          <span id="su-days">{t("suDays")}</span>
+          <div className="chip-pick" role="group" aria-labelledby="su-days">
+            {[0, 1, 2, 3, 4, 5, 6].map((k) => <button key={k} type="button" aria-pressed={form.days.includes(k)} onClick={() => flip("days", k)}>{dayName(k)}</button>)}
+          </div>
+        </div>
+        <div className="field">
+          <span id="su-time">{t("suTime")}</span>
+          <div className="chip-pick" role="group" aria-labelledby="su-time">
+            {times.map(([k, l]) => <button key={k} type="button" aria-pressed={form.time.includes(k)} onClick={() => flip("time", k)}>{l}</button>)}
+          </div>
+        </div>
+        <Field label={t("suMsg")}><textarea id="su-msg" className="inp" value={form.msg} onChange={(e) => set("msg", e.target.value)} /></Field>
+        <p className="muted small su-preview-h">{t("suPreview")}</p>
+        <p className="su-preview">{text}</p>
+        {err && <p className="err" role="alert">{err}</p>}
+        {contact
+          ? <a className="btn su-send" href={waLink(contact, text)} target="_blank" rel="noopener noreferrer" onClick={send}><Icon name="chat" size={18} />{t("suSend")}</a>
+          : <><p className="hint">{t("suNoContact")}</p><CopyButton text={text} label={t("suSend")} caption={t("copy")} /></>}
+      </div>
+      {(join.offers.length > 0 || join.groups.length > 0) && (
+        <>
+          <h2 className="h">{t("classesPrices")}</h2>
+          <JoinOffers join={join} schedule={schedule} counts={counts} />
+        </>
+      )}
     </section>
   );
 }
@@ -5061,6 +5467,7 @@ function App() {
   const [jump, setJump] = useState(null); // where a link from Today or a student's page opens another tab
   const [fileOf, setFileOf] = useState(null); // the student whose page is open
   const [bizOpen, setBizOpen] = useState(false); // Business is its own section, opened from the header
+  const [signupStart, setSignupStart] = useState(null); // the trial's sign-up page opens on the level test when asked
   const [openDeck, setOpenDeck] = useState(null);
   const [toast, setToast] = useState("");
   const toastTimer = useRef(null);
@@ -5100,7 +5507,7 @@ function App() {
     if (ls.get("bm:role") === "teacher") return;
     const cur = ls.get("bm:me");
     if (cur && cur.id !== "guest") return;
-    setMe(GUEST); ls.set("bm:me", GUEST); setRole("student"); ls.set("bm:role", "student"); setTab("words");
+    setMe(GUEST); ls.set("bm:me", GUEST); setRole("student"); ls.set("bm:role", "student"); setTab("discover");
   };
   useEffect(() => { openTrialFromLink(); }, []);
   useEffect(() => {
@@ -5153,7 +5560,7 @@ function App() {
     const f = moneyNow.fees[r.id] || {};
     return { ...r, phone: f.phone || "", lang: f.lang === "fr" ? "fr" : "en" };
   }).sort((x, y) => String(x.name).localeCompare(String(y.name))), [roster, moneyNow.fees]);
-  const goTab = (id, extra = null) => { setFileOf(null); setBizOpen(false); setJump(extra); setTab(id); window.scrollTo(0, 0); };
+  const goTab = (id, extra = null) => { setFileOf(null); setBizOpen(false); setSignupStart(null); setJump(extra); setTab(id); window.scrollTo(0, 0); };
   const openFile = (id) => { setBizOpen(false); setFileOf(id); window.scrollTo(0, 0); };
   const openBusiness = () => { setFileOf(null); setBizOpen(true); window.scrollTo(0, 0); };
 
@@ -5172,7 +5579,7 @@ function App() {
   };
   const chooseStudent = (s) => {
     const m = s ? { id: s.id, name: s.name, group: s.group, code: s.code } : GUEST;
-    setMe(m); ls.set("bm:me", m); setRole("student"); ls.set("bm:role", "student"); setTab("words");
+    setMe(m); ls.set("bm:me", m); setRole("student"); ls.set("bm:role", "student"); setTab(s ? "words" : "discover"); window.scrollTo(0, 0);
   };
   const toTeacher = () => { setRole("teacher"); ls.set("bm:role", "teacher"); setTab("today"); setFileOf(null); setJump(null); window.scrollTo(0, 0); };
   const toStudentView = () => { setRole("student"); ls.set("bm:role", "student"); setTab(null); };
@@ -5191,8 +5598,10 @@ function App() {
     ? [{ id: "today", label: "Today", icon: "sun" }, { id: "classes", label: "Classes", icon: "calendar" }, { id: "lessons", label: "Lessons", icon: "clipboard" }, { id: "students", label: "Students", icon: "users" }]
     : [{ id: "words", label: T("tabWords"), icon: "book" }, { id: "homework", label: T("tabHomework"), icon: "clipboard" },
       { id: "progress", label: T("tabProgress"), icon: "award" },
-      { id: "classes", label: T("tabClasses"), icon: "calendar" },
-      ...(me && me.id === "guest" ? [] : [{ id: "pay", label: T("tabPay"), icon: "wallet" }])];
+      ...(me && me.id === "guest"
+        ? [{ id: "signup", label: T("tabSignup"), icon: "pencil" }]
+        : [{ id: "classes", label: T("tabClasses"), icon: "calendar" }, { id: "pay", label: T("tabPay"), icon: "wallet" }])];
+  if (!isTeacher && me && me.id === "guest") tabs.unshift({ id: "discover", label: T("tabDiscover"), icon: "home" });
   const current = tabs.some((t) => t.id === tab) ? tab : tabs[0].id;
 
   if (!FB) return <Notice text={CONFIGURED ? "Bright Minds could not load. Check your internet connection, then open the page again." : "This app isn't connected to its database yet."} />;
@@ -5259,10 +5668,12 @@ function App() {
   } else {
     const st = view.settings.showStatus ? meR.st : null;
     if (trialOn) {
-      if (current === "words") screen = <TrialWords decks={view.decks} me={meR} />;
+      const goTrial = (id, start = null) => { setSignupStart(start); setTab(id); window.scrollTo(0, 0); };
+      if (current === "discover") screen = <TrialDiscover join={view.join} pay={view.pay} schedule={view.schedule} counts={view.groupCounts} onTab={(id) => goTrial(id)} onSignup={() => goTrial("signup")} onTest={() => goTrial("signup", "test")} />;
+      else if (current === "words") screen = <TrialWords decks={view.decks} me={meR} />;
       else if (current === "homework") screen = <HomeworkStudent lessons={[trialLesson(lang), ...view.lessons]} me={meR} done={done} onToggle={toggleDone} prog={null} />;
       else if (current === "progress") screen = <ProgressStudent me={meR} prog={trialProgress()} sample />;
-      else screen = <TrialClasses onJoin={openJoin} />;
+      else screen = <TrialSignup key={signupStart || "form"} startTest={signupStart === "test"} join={view.join} pay={view.pay} schedule={view.schedule} counts={view.groupCounts} />;
     }
     else if (current === "words") screen = <WordsStudent decks={view.decks} me={meR} />;
     else if (current === "homework") screen = <HomeworkStudent lessons={view.lessons} me={meR} done={done} onToggle={toggleDone} prog={progDoc} voiceSent={voiceSent} onVoiceSent={addVoiceSent} />;
@@ -5296,7 +5707,7 @@ function App() {
         </header>
         <main>
           {fresh && <p className="note">Welcome to your own Bright Minds. To bring in everything from the Claude version, tap Business at the top, then Settings, and use Move in.</p>}
-          {trialOn && <TrialBanner contact={view.join.contact || view.pay.whatsapp} onJoin={openJoin} />}
+          {trialOn && !["discover", "signup"].includes(current) && <TrialBanner contact={view.join.contact || view.pay.whatsapp} onJoin={() => { setSignupStart(null); setTab("signup"); window.scrollTo(0, 0); }} />}
           {!isTeacher && !trialOn && !installHidden && current === tabs[0].id && <InstallCard onHide={() => { setInstallHidden(true); ls.set("bm:installHidden", true); }} />}
           {!isTeacher && <StudentNotices notices={view.notices} me={meR} />}
           {screen}
