@@ -180,7 +180,7 @@ const STR = {
     progLittle: "Little ones", progKids: "Children", progAdults: "Adults", progMore: (n) => `and ${n} more`,
     discAppH: "The app, included", discTry: "Try it",
     appWords: "Words with pictures and sound", appGames: "Games: listen and tap, memory", appHw: "Homework, even by voice note", appProgress: "Progress that parents can see",
-    discReviewsH: "What families say", discFaqH: "Your questions",
+    discReviewsH: "What families say", discFaqH: "Your questions", discMoreH: "Want to know more?",
     faq1q: "From what age?", faq1a: "From age 3 for the little ones, and adults of any age and level.",
     faq2q: "My child doesn't speak any English.", faq2a: "No problem: we start with the basics, with games, songs and pictures. The teacher explains in French when needed.",
     faq3q: "How many students in a class?", faq3a: "Small groups, so everyone speaks in every class. One-to-one classes are possible too.",
@@ -309,7 +309,7 @@ const STR = {
     progLittle: "Les petits", progKids: "Les enfants", progAdults: "Les adultes", progMore: (n) => (n === 1 ? "et 1 autre" : `et ${n} autres`),
     discAppH: "L'appli, incluse", discTry: "Essayer",
     appWords: "Des mots en images et en sons", appGames: "Des jeux : écoute et touche, mémoire", appHw: "Les devoirs, même par message vocal", appProgress: "Des progrès visibles par les parents",
-    discReviewsH: "L'avis des familles", discFaqH: "Vos questions",
+    discReviewsH: "L'avis des familles", discFaqH: "Vos questions", discMoreH: "En savoir plus",
     faq1q: "À partir de quel âge ?", faq1a: "Dès 3 ans pour les petits, et pour les adultes de tout âge et tout niveau.",
     faq2q: "Mon enfant ne parle pas du tout anglais.", faq2a: "Aucun problème : on commence par les bases, avec des jeux, des chansons et des images. Le professeur explique en français quand il le faut.",
     faq3q: "Combien d'élèves par cours ?", faq3a: "De petits groupes, pour que chacun parle à chaque cours. Les cours particuliers sont aussi possibles.",
@@ -4549,9 +4549,6 @@ function TrialDiscover({ join, pay, schedule, counts, onTab, onSignup, onTest })
         </div>
       </div>
 
-      <h2 className="h">{t("discTeacherH")}</h2>
-      <p className="disc-p">{join.about || t("discTeacher")}</p>
-
       <h2 className="h">{t("discClassesH")}</h2>
       {join.offers.length > 0 || join.groups.length > 0 ? <JoinOffers join={join} schedule={schedule} counts={counts} /> : (
         <ul className="aud-cards">
@@ -4561,42 +4558,55 @@ function TrialDiscover({ join, pay, schedule, counts, onTab, onSignup, onTest })
         </ul>
       )}
 
-      <h2 className="h">{t("discHowH")}</h2>
-      <ol className="disc-steps">
-        {[1, 2, 3, 4].map((k) => <li key={k}><span className="step-n">{k}</span><span>{t("discHow" + k)}</span></li>)}
-      </ol>
+      <TrialReviews reviews={join.reviews.slice(0, 2)} />
 
-      <h2 className="h">{t("discProgH")}</h2>
-      <p className="hint" style={{ marginTop: -6 }}>{t("discProgSub")}</p>
-      <div className="chip-pick" role="group" aria-label={t("discProgH")}>
-        {TRIAL_PROGRAMMES.map(([id, key]) => <button key={id} type="button" aria-pressed={prog === id} onClick={() => setProg(id)}>{t(key)}</button>)}
-      </div>
-      <div className="prog">
-        {units.map((u) => (
-          <div key={u.name} className="prog-unit">
-            <p className="prog-unit-h">{u.name}</p>
-            <ul className="prog-list">{u.items.slice(0, 3).map((x) => <li key={x}><Icon name="check" size={16} /><span>{x}</span></li>)}</ul>
-            {u.items.length > 3 && <p className="muted small prog-more">{t("progMore", u.items.length - 3)}</p>}
+      {/* Everything else stays one tap away, so the page reads in a few seconds. */}
+      <h2 className="h">{t("discMoreH")}</h2>
+      <div className="faq disc-more">
+        <details>
+          <summary><Icon name="star" />{t("discTeacherH")}</summary>
+          <p className="disc-p">{join.about || t("discTeacher")}</p>
+        </details>
+        <details>
+          <summary><Icon name="calendar" />{t("discHowH")}</summary>
+          <ol className="disc-steps">
+            {[1, 2, 3, 4].map((k) => <li key={k}><span className="step-n">{k}</span><span>{t("discHow" + k)}</span></li>)}
+          </ol>
+        </details>
+        <details>
+          <summary><Icon name="award" />{t("discProgH")}</summary>
+          <p className="hint">{t("discProgSub")}</p>
+          <div className="chip-pick" role="group" aria-label={t("discProgH")}>
+            {TRIAL_PROGRAMMES.map(([id, key]) => <button key={id} type="button" aria-pressed={prog === id} onClick={() => setProg(id)}>{t(key)}</button>)}
           </div>
-        ))}
-      </div>
-
-      <h2 className="h">{t("discAppH")}</h2>
-      <ul className="app-feats">
-        {feats.map(([tab, icon, key]) => (
-          <li key={key}>
-            <span className="app-feat-ic"><Icon name={icon} size={20} /></span>
-            <span className="app-feat-t">{t(key)}</span>
-            <button className="btn ghost sm" onClick={() => onTab(tab)}>{t("discTry")}</button>
-          </li>
-        ))}
-      </ul>
-
-      <TrialReviews reviews={join.reviews} />
-
-      <h2 className="h">{t("discFaqH")}</h2>
-      <div className="faq">
-        {faqs.map(([q, ans]) => <details key={q}><summary>{q}</summary><p>{ans}</p></details>)}
+          <div className="prog">
+            {units.map((u) => (
+              <div key={u.name} className="prog-unit">
+                <p className="prog-unit-h">{u.name}</p>
+                <ul className="prog-list">{u.items.slice(0, 3).map((x) => <li key={x}><Icon name="check" size={16} /><span>{x}</span></li>)}</ul>
+                {u.items.length > 3 && <p className="muted small prog-more">{t("progMore", u.items.length - 3)}</p>}
+              </div>
+            ))}
+          </div>
+        </details>
+        <details>
+          <summary><Icon name="spark" />{t("discAppH")}</summary>
+          <ul className="app-feats">
+            {feats.map(([tab, icon, key]) => (
+              <li key={key}>
+                <span className="app-feat-ic"><Icon name={icon} size={20} /></span>
+                <span className="app-feat-t">{t(key)}</span>
+                <button className="btn ghost sm" onClick={() => onTab(tab)}>{t("discTry")}</button>
+              </li>
+            ))}
+          </ul>
+        </details>
+        <details>
+          <summary><Icon name="chat" />{t("discFaqH")}</summary>
+          <dl className="faq-list">
+            {faqs.map(([q, ans]) => <div key={q}><dt>{q}</dt><dd>{ans}</dd></div>)}
+          </dl>
+        </details>
       </div>
 
       <div className="panel rings disc-final">

@@ -548,7 +548,18 @@ a.btn{text-decoration:none}
 .faq summary::-webkit-details-marker{display:none}
 .faq summary::after{content:"+";position:absolute;right:4px;top:10px;font-size:22px;line-height:1;color:var(--accent)}
 .faq details[open] summary::after{content:"–"}
-.faq details p{padding:0 0 14px;color:var(--ink-soft)}
+.faq details > p{padding:0 0 14px;color:var(--ink-soft)}
+.disc-more{border:1px solid var(--line);border-radius:18px;background:var(--surface);padding:0 16px}
+.disc-more details:last-child{border-bottom:0}
+.disc-more summary{display:flex;align-items:center;gap:12px;min-height:56px;font-size:16px}
+.disc-more summary svg{flex:none;color:var(--accent)}
+.disc-more summary::after{top:50%;transform:translateY(-50%)}
+.disc-more details[open]{padding-bottom:16px}
+.disc-more details > p{padding:0;color:var(--ink)}
+.disc-more .hint{margin-bottom:8px}
+.faq-list{display:grid;gap:14px}
+.faq-list dt{font-weight:700}
+.faq-list dd{margin:2px 0 0;color:var(--ink-soft)}
 .disc-final{margin:28px 0 8px;padding:28px 20px 22px}
 .disc-final-t{font-family:var(--font-head);font-weight:700;font-size:22px;margin-bottom:12px}
 .test-card{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:6px 0 16px;border:1px dashed var(--rule-strong);border-radius:16px;background:var(--surface)}
