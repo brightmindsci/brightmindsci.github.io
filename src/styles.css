@@ -478,6 +478,17 @@ a.btn{text-decoration:none}
 .visit-main{min-width:0;overflow-wrap:anywhere}
 .absent-tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 10px;border-radius:999px;background:var(--bad-bg);color:var(--bad)}
 .file-open{margin-bottom:12px}
+.start-chip{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:700;background:var(--accent-soft);color:var(--accent);vertical-align:1px}
+.pack-box .err{flex-basis:100%;margin:0;font-size:14px}
+.earlier{flex-basis:100%;margin-top:6px;border-top:1px solid var(--line);padding-top:6px}
+.earlier summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--accent);min-height:36px;display:flex;align-items:center}
+.earlier-h{margin-top:6px}
+.start-row{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.start-row .field{flex:1;min-width:160px;margin-bottom:8px}
+.start-row .btn{margin-bottom:8px}
+.pay-line{font-weight:700;margin-bottom:8px}
+.pay-line.paid{color:var(--ok)}
+.pay-line.unpaid{color:var(--bad)}
 .taken-note{display:block;font-size:14px;color:var(--ink-soft);overflow-wrap:anywhere}
 .absent-line{font-size:14px;font-weight:700;color:var(--bad);margin-top:8px}
 .report-notes{margin-bottom:12px}
