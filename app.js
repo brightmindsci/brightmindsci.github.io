@@ -570,8 +570,31 @@ var __rest = (this && this.__rest) || function (s, e) {
             d.st = r.st;
         return d;
     }
-    const groupCountsOf = (roster) => { const c = {}; roster.forEach((r) => { if (r.group)
-        c[r.group] = (c[r.group] || 0) + 1; }); return c; };
+    /* One-to-one students are each their own "group", named after them (the default when Group is left empty).
+       They are kept apart from real groups: never offered as a group with open spots, never counted in the public
+       site content, and listed under "One to one" wherever the teacher picks who something is for. */
+    const lowName = (x) => String(x || "").trim().toLowerCase();
+    const soloGroupsOf = (roster) => new Set(roster.filter((r) => r.group && lowName(r.group) === lowName(r.name)).map((r) => r.group));
+    const SoloCtx = createContext(new Set());
+    const groupCountsOf = (roster) => {
+        const solo = soloGroupsOf(roster);
+        const c = {};
+        roster.forEach((r) => { if (r.group && !solo.has(r.group))
+            c[r.group] = (c[r.group] || 0) + 1; });
+        return c;
+    };
+    /* <option>s for a group <select>: real groups first, then one-to-one students under their own heading */
+    function GroupOptions({ groups, extra = null }) {
+        const solo = useContext(SoloCtx);
+        const list = extra && !groups.includes(extra) ? [...groups, extra] : groups;
+        const opt = (g) => React.createElement("option", { key: g, value: g }, g);
+        const one = list.filter((g) => solo.has(g));
+        if (!one.length)
+            return list.map(opt);
+        return React.createElement(React.Fragment, null,
+            React.createElement("optgroup", { label: "Groups" }, list.filter((g) => !solo.has(g)).map(opt)),
+            React.createElement("optgroup", { label: "One to one" }, one.map(opt)));
+    }
     function saveRosterDocs(prev, next) {
         const db = FB.db;
         const batch = db.batch();
@@ -1839,7 +1862,8 @@ var __rest = (this && this.__rest) || function (s, e) {
             React.createElement(Field, { label: "List name" },
                 React.createElement("input", { id: "deck-title", className: "inp", value: title, onChange: (e) => setTitle(e.target.value), onBlur: saveTitle })),
             React.createElement(Field, { label: "Who sees it" },
-                React.createElement("select", { id: "deck-group", className: "inp", value: current, onChange: (e) => onChange(Object.assign(Object.assign({}, deck), { group: e.target.value })) }, opts.map((g) => React.createElement("option", { key: g, value: g }, g)))),
+                React.createElement("select", { id: "deck-group", className: "inp", value: current, onChange: (e) => onChange(Object.assign(Object.assign({}, deck), { group: e.target.value })) },
+                    React.createElement(GroupOptions, { groups: opts }))),
             React.createElement("div", { className: "form-actions", style: { marginBottom: 20 } },
                 React.createElement("button", { className: "btn", onClick: onPractice, disabled: !deck.cards.length }, "Practice this list"),
                 React.createElement(ConfirmButton, { label: "Delete list", onConfirm: onDelete })),
@@ -1971,6 +1995,16 @@ var __rest = (this && this.__rest) || function (s, e) {
     function GroupPicker({ id, groups, value, onChange, roster = [] }) {
         const all = [...new Set([...groups, ...value])];
         const who = (g) => roster.filter((r) => r.group === g).map((r) => r.name);
+        const solo = useContext(SoloCtx);
+        const chip = (g) => {
+            const names = who(g);
+            const sub = g === EVERYONE ? "all students" : names.length && !(names.length === 1 && names[0] === g) ? names.join(", ") : "";
+            const on = value.includes(g);
+            return (React.createElement("button", { key: g, type: "button", "aria-pressed": on, onClick: () => toggle(g) },
+                on && React.createElement(Icon, { name: "check", size: 15 }),
+                React.createElement("span", null, g),
+                sub && React.createElement("span", { className: "chip-sub" }, sub)));
+        };
         const toggle = (g) => {
             if (g === EVERYONE) {
                 onChange(value.includes(EVERYONE) ? [] : [EVERYONE]);
@@ -1981,15 +2015,11 @@ var __rest = (this && this.__rest) || function (s, e) {
         };
         return (React.createElement("div", { className: "field" },
             React.createElement("span", { id: id + "-label" }, "For"),
-            React.createElement("div", { className: "chip-pick", role: "group", "aria-labelledby": id + "-label", id: id }, all.map((g) => {
-                const names = who(g);
-                const sub = g === EVERYONE ? "all students" : names.length && !(names.length === 1 && names[0] === g) ? names.join(", ") : "";
-                const on = value.includes(g);
-                return (React.createElement("button", { key: g, type: "button", "aria-pressed": on, onClick: () => toggle(g) },
-                    on && React.createElement(Icon, { name: "check", size: 15 }),
-                    React.createElement("span", null, g),
-                    sub && React.createElement("span", { className: "chip-sub" }, sub)));
-            })),
+            React.createElement("div", { id: id },
+                React.createElement("div", { className: "chip-pick", role: "group", "aria-labelledby": id + "-label" }, all.filter((g) => !solo.has(g)).map(chip)),
+                all.some((g) => solo.has(g)) && (React.createElement(React.Fragment, null,
+                    React.createElement("span", { className: "chip-pick-h" }, "One to one"),
+                    React.createElement("div", { className: "chip-pick", role: "group", "aria-label": "One-to-one students" }, all.filter((g) => solo.has(g)).map(chip))))),
             React.createElement("span", { className: "hint" }, value.length ? "Tap every student or group that gets this." : "Pick at least one student or group.")));
     }
     function LessonsTeacher({ lessons, groups, saveLessons, flash, sample, db, userId, decks = [], saveDecks, roster = [], voiceNotes = {}, progressMap = {}, plansH, hw, people = roster, start = null, openDeck = null, setOpenDeck = () => { } }) {
@@ -2288,7 +2318,8 @@ var __rest = (this && this.__rest) || function (s, e) {
                     React.createElement("textarea", { id: "notice-text", className: "inp", value: form.text, placeholder: "No class on Wednesday. See you Saturday!", onChange: upd("text") })),
                 React.createElement("div", { className: "grid2" },
                     React.createElement(Field, { label: "For" },
-                        React.createElement("select", { id: "notice-group", className: "inp", value: form.group, onChange: upd("group") }, groups.map((g) => React.createElement("option", { key: g, value: g }, g)))),
+                        React.createElement("select", { id: "notice-group", className: "inp", value: form.group, onChange: upd("group") },
+                            React.createElement(GroupOptions, { groups: groups }))),
                     React.createElement(Field, { label: "Show until (optional)" },
                         React.createElement("input", { id: "notice-until", className: "inp", type: "date", min: today, value: form.until, onChange: upd("until") }))),
                 React.createElement("p", { className: "hint" }, "Students see it at the top of the app until that date, or until you delete it."),
@@ -2422,7 +2453,7 @@ var __rest = (this && this.__rest) || function (s, e) {
             form && (React.createElement("div", { className: "form" },
                 React.createElement(Field, { label: "Group" },
                     React.createElement("select", { id: "class-group", className: "inp", value: form.group, onChange: upd("group") },
-                        (groups.includes(form.group) || form.group === NEW_GROUP ? groups : [...groups, form.group]).map((g) => React.createElement("option", { key: g, value: g }, g)),
+                        React.createElement(GroupOptions, { groups: groups, extra: form.group === NEW_GROUP ? null : form.group }),
                         React.createElement("option", { value: NEW_GROUP }, "+ New group\u2026"))),
                 form.group === NEW_GROUP && (React.createElement(Field, { label: "Name of the new group" },
                     React.createElement("input", { id: "class-new-group", className: "inp", maxLength: 40, placeholder: "Adultes du samedi", value: form.newGroup || "", onChange: (e) => { setFormErr(""); setForm(Object.assign(Object.assign({}, form), { newGroup: e.target.value })); } }))),
@@ -2815,7 +2846,8 @@ var __rest = (this && this.__rest) || function (s, e) {
         const moneyOn = money.enabled && !money.failed && records.on;
         const ready = money.ready && records.ready;
         const saveFailed = (e) => flash(e && e.code === "quota_exceeded" ? "Your private storage is full. Delete some old records, then try again." : "That didn't save. Check your connection and try again.");
-        const groupNames = [...new Set([...roster.map((r) => r.group), ...schedule.map((c) => c.group)].filter((g) => g && g !== EVERYONE))];
+        const solo = soloGroupsOf(roster);
+        const groupNames = [...new Set([...roster.map((r) => r.group), ...schedule.map((c) => c.group)].filter((g) => g && g !== EVERYONE && !solo.has(g)))];
         const ctx = { schedule, changes, places };
         const rows = roster.map((s) => (Object.assign(Object.assign({}, s), studentPack(s, money.fees, records.payments, records.taken, records.absent)))).sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
         /* this month's money: what came in, and the shares for places, as in Business */
@@ -3297,7 +3329,8 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
                         " In Words")
                         : openId !== w.id && React.createElement("button", { className: "btn sm", onClick: () => { setGroup(groups[1] || EVERYONE); setOpenId(w.id); } }, "Add to Vocab")),
                     openId === w.id && (React.createElement("div", { className: "inline-add lib-add" },
-                        React.createElement("select", { className: "inp", "aria-label": `Who ${w.title} is for`, value: group, onChange: (e) => setGroup(e.target.value) }, groups.map((g) => React.createElement("option", { key: g, value: g }, g))),
+                        React.createElement("select", { className: "inp", "aria-label": `Who ${w.title} is for`, value: group, onChange: (e) => setGroup(e.target.value) },
+                            React.createElement(GroupOptions, { groups: groups })),
                         React.createElement("button", { className: "btn sm", onClick: () => add(w) }, "Add"),
                         React.createElement("button", { className: "btn ghost sm", onClick: () => setOpenId(null) }, "Cancel"))))))))))));
     }
@@ -4537,7 +4570,9 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
         { title: "Groupe en ligne (3 à 4 personnes)", price: 30000, per: "pack", note: "2 cours par semaine, par personne" },
         { title: "Cours individuel en ligne", price: 40000, per: "pack", note: "2 cours par semaine" },
     ];
-    function JoinSettings({ join, saveJoin, groups, roster, pay, flash }) {
+    function JoinSettings({ join, saveJoin, groups: allGroups, roster, pay, flash }) {
+        const solo = soloGroupsOf(roster);
+        const groups = allGroups.filter((g) => !solo.has(g));
         const [form, setForm] = useState(() => ({
             intro: join.intro, contact: join.contact, about: join.about, place: join.place, highlights: join.highlights.join("\n"),
             reviews: join.reviews.map((r) => ({ id: r.id || uid(), text: r.text, who: r.who || "" })),
@@ -5968,6 +6003,16 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
         };
         const saveRoster = (next) => { saveRosterDocs(rosterH.roster, next).catch(saveFail); };
         const roster = rosterH.roster;
+        const solo = useMemo(() => soloGroupsOf(roster), [roster]);
+        /* the public group counts (for "places libres") leave out one-to-one students, whose groups are their names */
+        const pubCounts = content && content.groupCounts;
+        useEffect(() => {
+            if (!isTeacher || !rosterH.ready || !content || !FB)
+                return;
+            const want = groupCountsOf(roster);
+            if (stable(pubCounts || {}) !== stable(want))
+                saveContent("groupCounts")(want);
+        }, [isTeacher, rosterH.ready, roster, !!content, pubCounts]);
         /* groups come from students and from class times, so a new group can be set up before anyone joins it */
         const groups = useMemo(() => {
             const s = [...new Set([...roster.map((r) => r.group), ...arr(content && content.schedule).map((c) => c && c.group)].filter((g) => g && g !== EVERYONE))].sort();
@@ -6122,29 +6167,30 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
         const voiceNew = isTeacher ? Object.values(voiceAll.map).filter((v) => !v.heard).length : 0;
         const hwCount = isTeacher ? 0 : (trialOn ? [trialLesson(lang), ...view.lessons] : view.lessons).filter((l) => l.homework && forGroup(lessonGroups(l), meR.group) && !done[l.id] && (!l.due || l.due >= today)).length;
         const fresh = isTeacher && rosterH.ready && roster.length === 0 && !view.lessons.length && !view.schedule.length;
-        return (React.createElement(LangCtx.Provider, { value: uiLang },
-            React.createElement("div", { className: "shell" },
-                React.createElement("header", { className: "top" },
-                    React.createElement("span", { className: "brand" }, "Bright Minds"),
-                    React.createElement("div", { className: "who" }, isTeacher ? (React.createElement(TeacherHeaderActions, { bizOpen: bizOn, onBusiness: openBusiness, onStudentView: () => { setBizOpen(false); setFileOf(null); toStudentView(); }, onSignOut: () => { setBizOpen(false); setFileOf(null); signOut(); } })) : (React.createElement(React.Fragment, null,
-                        meR.id === "guest" ? React.createElement("span", { className: "trial-chip" }, STR[lang].trialBadge) : React.createElement("span", null, meR.name),
-                        React.createElement("button", { className: "link", onClick: toggleLang, "aria-label": STR[lang].otherLangName }, STR[lang].otherLang),
-                        React.createElement("button", { className: "link", onClick: switchStudent }, STR[lang].switchUser),
-                        canTeach && React.createElement("button", { className: "link", onClick: toTeacher }, "Teacher view"))))),
-                React.createElement("main", null,
-                    fresh && React.createElement("p", { className: "note" }, "Welcome to your own Bright Minds. To bring in everything from the Claude version, tap Business at the top, then Settings, and use Move in."),
-                    trialOn && !["discover", "signup"].includes(current) && React.createElement(TrialBanner, { contact: view.join.contact || view.pay.whatsapp, onJoin: () => { setSignupStart(null); setTab("signup"); window.scrollTo(0, 0); } }),
-                    !isTeacher && !trialOn && !installHidden && current === tabs[0].id && React.createElement(InstallCard, { onHide: () => { setInstallHidden(true); ls.set("bm:installHidden", true); } }),
-                    !isTeacher && React.createElement(StudentNotices, { notices: view.notices, me: meR }),
-                    screen)),
-            React.createElement("div", { className: "dock" },
-                toast && React.createElement("div", { className: "toast", role: "status" }, toast),
-                React.createElement("nav", { className: "tabbar", "aria-label": "Sections" },
-                    React.createElement("div", { className: "dock-in" }, tabs.map((t) => (React.createElement("button", { key: t.id, className: "tab", "aria-current": current === t.id && !fileR && !bizOn ? "page" : undefined, onClick: () => goTab(t.id) },
-                        React.createElement(Icon, { name: t.icon, size: 22 }),
-                        React.createElement("span", { className: "tab-label" }, t.label),
-                        t.id === "homework" && hwCount > 0 && React.createElement("span", { className: "badge", "aria-label": `${hwCount}` }, hwCount),
-                        t.id === "lessons" && voiceNew > 0 && React.createElement("span", { className: "badge", "aria-label": `${voiceNew} new voice notes` }, voiceNew)))))))));
+        return (React.createElement(SoloCtx.Provider, { value: solo },
+            React.createElement(LangCtx.Provider, { value: uiLang },
+                React.createElement("div", { className: "shell" },
+                    React.createElement("header", { className: "top" },
+                        React.createElement("span", { className: "brand" }, "Bright Minds"),
+                        React.createElement("div", { className: "who" }, isTeacher ? (React.createElement(TeacherHeaderActions, { bizOpen: bizOn, onBusiness: openBusiness, onStudentView: () => { setBizOpen(false); setFileOf(null); toStudentView(); }, onSignOut: () => { setBizOpen(false); setFileOf(null); signOut(); } })) : (React.createElement(React.Fragment, null,
+                            meR.id === "guest" ? React.createElement("span", { className: "trial-chip" }, STR[lang].trialBadge) : React.createElement("span", null, meR.name),
+                            React.createElement("button", { className: "link", onClick: toggleLang, "aria-label": STR[lang].otherLangName }, STR[lang].otherLang),
+                            React.createElement("button", { className: "link", onClick: switchStudent }, STR[lang].switchUser),
+                            canTeach && React.createElement("button", { className: "link", onClick: toTeacher }, "Teacher view"))))),
+                    React.createElement("main", null,
+                        fresh && React.createElement("p", { className: "note" }, "Welcome to your own Bright Minds. To bring in everything from the Claude version, tap Business at the top, then Settings, and use Move in."),
+                        trialOn && !["discover", "signup"].includes(current) && React.createElement(TrialBanner, { contact: view.join.contact || view.pay.whatsapp, onJoin: () => { setSignupStart(null); setTab("signup"); window.scrollTo(0, 0); } }),
+                        !isTeacher && !trialOn && !installHidden && current === tabs[0].id && React.createElement(InstallCard, { onHide: () => { setInstallHidden(true); ls.set("bm:installHidden", true); } }),
+                        !isTeacher && React.createElement(StudentNotices, { notices: view.notices, me: meR }),
+                        screen)),
+                React.createElement("div", { className: "dock" },
+                    toast && React.createElement("div", { className: "toast", role: "status" }, toast),
+                    React.createElement("nav", { className: "tabbar", "aria-label": "Sections" },
+                        React.createElement("div", { className: "dock-in" }, tabs.map((t) => (React.createElement("button", { key: t.id, className: "tab", "aria-current": current === t.id && !fileR && !bizOn ? "page" : undefined, onClick: () => goTab(t.id) },
+                            React.createElement(Icon, { name: t.icon, size: 22 }),
+                            React.createElement("span", { className: "tab-label" }, t.label),
+                            t.id === "homework" && hwCount > 0 && React.createElement("span", { className: "badge", "aria-label": `${hwCount}` }, hwCount),
+                            t.id === "lessons" && voiceNew > 0 && React.createElement("span", { className: "badge", "aria-label": `${voiceNew} new voice notes` }, voiceNew))))))))));
     }
     ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(App, null));
 })();
