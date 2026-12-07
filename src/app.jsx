@@ -494,6 +494,7 @@ function stable(v) {
 function studentDoc(r) {
   const d = { id: r.id, name: r.name, group: r.group };
   if (r.level) d.level = r.level;
+  if (r.solo) d.solo = true;
   if (r.due) d.due = r.due;
   if (r.due && r.per) d.per = r.per;
   if (r.st) d.st = r.st;
@@ -503,7 +504,15 @@ function studentDoc(r) {
    They are kept apart from real groups: never offered as a group with open spots, never counted in the public
    site content, and listed under "One to one" wherever the teacher picks who something is for. */
 const lowName = (x) => String(x || "").trim().toLowerCase();
-const soloGroupsOf = (roster) => new Set(roster.filter((r) => r.group && lowName(r.group) === lowName(r.name)).map((r) => r.group));
+const isSolo = (r) => !!r && !!r.group && (r.solo === true || lowName(r.group) === lowName(r.name));
+const soloGroupsOf = (roster) => new Set(roster.filter(isSolo).map((r) => r.group));
+/* also any group named after a student, such as the old class times of a student who moved into a group */
+const soloSet = (roster, groups = []) => {
+  const names = new Set(roster.map((r) => lowName(r.name)));
+  const set = soloGroupsOf(roster);
+  groups.forEach((g) => { if (names.has(lowName(g))) set.add(g); });
+  return set;
+};
 const SoloCtx = createContext(new Set());
 const groupCountsOf = (roster) => {
   const solo = soloGroupsOf(roster);
@@ -2673,8 +2682,9 @@ function StudentsTeacher({ roster, saveRoster, pay, savePay, settings, saveSetti
   const moneyOn = money.enabled && !money.failed && records.on;
   const ready = money.ready && records.ready;
   const saveFailed = (e) => flash(e && e.code === "quota_exceeded" ? "Your private storage is full. Delete some old records, then try again." : "That didn't save. Check your connection and try again.");
-  const solo = soloGroupsOf(roster);
-  const groupNames = [...new Set([...roster.map((r) => r.group), ...schedule.map((c) => c.group)].filter((g) => g && g !== EVERYONE && !solo.has(g)))];
+  const allNames = [...new Set([...roster.map((r) => r.group), ...schedule.map((c) => c.group)].filter((g) => g && g !== EVERYONE))];
+  const solo = soloSet(roster, allNames);
+  const groupNames = allNames.filter((g) => !solo.has(g));
   const ctx = { schedule, changes, places };
   const rows = roster.map((s) => ({ ...s, ...studentPack(s, money.fees, records.payments, records.taken, records.absent) })).sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
   /* this month's money: what came in, and the shares for places, as in Business */
@@ -2702,7 +2712,14 @@ function StudentsTeacher({ roster, saveRoster, pay, savePay, settings, saveSetti
     const fee = Number(form.fee) || 0;
     const prev = roster.find((r) => r.id === id);
     const code = (prev && prev.code) || newCode(roster, id);
-    const entry = { id, name, group: form.group.trim() || name, code };
+    /* "" is one to one (their group is their own name); a new group's name joins an existing group if it matches one */
+    let group = form.group === NEW_GROUP ? String(form.newGroup || "").trim() : form.group.trim();
+    if (form.group === NEW_GROUP && !group) { flash("Type a name for the new group."); return; }
+    const same = groupNames.find((g) => lowName(g) === lowName(group));
+    if (same) group = same;
+    /* one to one keeps the group they already had, so a renamed student keeps their class times and lessons */
+    const entry = { id, name, group: group || (isSolo(prev) ? prev.group : name), code };
+    if (!group) entry.solo = true;
     const size = String(form.classes).trim() === "" ? null : Math.max(0, Math.round(Number(form.classes) || 0));
     if (form.level) entry.level = form.level;
     if (form.show && fee > 0) { entry.due = fee; entry.per = size === null ? DEFAULT_CLASSES : size; }
@@ -2730,7 +2747,7 @@ function StudentsTeacher({ roster, saveRoster, pay, savePay, settings, saveSetti
     money.saveFees({ ...money.fees, [id]: f }).then(() => flash(ISO_DAY.test(date) ? `Counting from ${fmtDate(date)}.` : "Counting from the first record."), saveFailed);
   };
   const editStudent = (r) => {
-    setForm({ id: r.id, name: r.name, group: r.group, fee: String(r.fee || r.due || ""), classes: r.classesCustom ? String(r.classes) : "", start: r.start || "", level: r.level || "", show: !!r.due, phone: r.phone, lang: r.lang });
+    setForm({ id: r.id, name: r.name, group: isSolo(r) ? "" : r.group, fee: String(r.fee || r.due || ""), classes: r.classesCustom ? String(r.classes) : "", start: r.start || "", level: r.level || "", show: !!r.due, phone: r.phone, lang: r.lang });
     setOpenId(null); window.scrollTo(0, 0);
   };
 
@@ -2746,9 +2763,15 @@ function StudentsTeacher({ roster, saveRoster, pay, savePay, settings, saveSetti
       {form && (
         <div className="form">
           <Field label="Name"><input id="st-name" className="inp" value={form.name} onChange={upd("name")} /></Field>
-          <Field label="Group"><input id="st-group" className="inp" list="bm-groups" value={form.group} placeholder="Family class, Online group A..." onChange={upd("group")} /></Field>
-          <datalist id="bm-groups">{groupNames.map((g) => <option key={g} value={g} />)}</datalist>
-          <p className="hint">Leave it empty for one-on-one classes. The student gets a group of their own. Each student gets a 4-number code to open the app.</p>
+          <Field label="Group">
+            <select id="st-group" className="inp" value={form.group} onChange={upd("group")}>
+              <option value="">One to one (no group)</option>
+              {(form.group && form.group !== NEW_GROUP && !groupNames.includes(form.group) ? [...groupNames, form.group] : groupNames).map((g) => <option key={g} value={g}>{g}</option>)}
+              <option value={NEW_GROUP}>+ New group…</option>
+            </select>
+          </Field>
+          {form.group === NEW_GROUP && <Field label="Name of the new group"><input id="st-new-group" className="inp" maxLength={40} placeholder="Adultes du samedi" value={form.newGroup || ""} onChange={upd("newGroup")} /></Field>}
+          <p className="hint">Pick their group so they get its classes, lessons and word lists, or One to one for private classes. Each student gets a 4-number code to open the app.</p>
           <div className="grid2">
             <Field label="Price for one pack (FCFA)"><input id="st-fee" className="inp" type="number" inputMode="numeric" min="0" step="500" placeholder="40000" value={form.fee} onChange={upd("fee")} /></Field>
             <Field label="Classes in a pack"><input id="st-classes" className="inp" type="number" inputMode="numeric" min="0" step="1" placeholder={String(DEFAULT_CLASSES)} value={form.classes} disabled={!moneyOn} onChange={upd("classes")} /></Field>
@@ -2762,7 +2785,7 @@ function StudentsTeacher({ roster, saveRoster, pay, savePay, settings, saveSetti
               <select id="st-lang" className="inp" value={form.lang} disabled={!moneyOn} onChange={upd("lang")}><option value="fr">French</option><option value="en">English</option></select>
             </Field>
           </div>
-          <p className="hint">For reminders, codes and monthly reports. Use the parent's number for children. Only you can see it.</p>
+          <p className="hint">For reminders, codes and reports. Use the parent's number for children. Only you can see it.</p>
           <label className="check"><input id="st-show" type="checkbox" checked={form.show} onChange={(e) => setForm({ ...form, show: e.target.checked })} />Show this price on their Pay screen</label>
           <p className="hint">The student sees their own fee. Anyone with the app link could find it in the page, so leave this off for fees you'd rather keep private.</p>
           <div className="form-actions">
@@ -4333,7 +4356,7 @@ const DEFAULT_OFFERS = [
   { title: "Cours individuel en ligne", price: 40000, per: "pack", note: "2 cours par semaine" },
 ];
 function JoinSettings({ join, saveJoin, groups: allGroups, roster, pay, flash }) {
-  const solo = soloGroupsOf(roster);
+  const solo = soloSet(roster, allGroups);
   const groups = allGroups.filter((g) => !solo.has(g));
   const [form, setForm] = useState(() => ({
     intro: join.intro, contact: join.contact, about: join.about, place: join.place, highlights: join.highlights.join("\n"),
@@ -5787,7 +5810,7 @@ function App() {
   };
   const saveRoster = (next) => { saveRosterDocs(rosterH.roster, next).catch(saveFail); };
   const roster = rosterH.roster;
-  const solo = useMemo(() => soloGroupsOf(roster), [roster]);
+
   /* the public group counts (for "places libres") leave out one-to-one students, whose groups are their names */
   const pubCounts = content && content.groupCounts;
   useEffect(() => {
@@ -5800,6 +5823,7 @@ function App() {
     const s = [...new Set([...roster.map((r) => r.group), ...arr(content && content.schedule).map((c) => c && c.group)].filter((g) => g && g !== EVERYONE))].sort();
     return [EVERYONE, ...s];
   }, [roster, content && content.schedule]);
+  const solo = useMemo(() => soloSet(roster, groups), [roster, groups]);
   /* students with their private WhatsApp number and message language, for the teacher's messages */
   const people = useMemo(() => roster.map((r) => {
     const f = moneyNow.fees[r.id] || {};
