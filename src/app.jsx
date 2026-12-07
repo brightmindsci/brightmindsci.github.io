@@ -20,6 +20,7 @@ const uid = () => Math.random().toString(36).slice(2, 8) + Date.now().toString(3
 const pad = (n) => String(n).padStart(2, "0");
 const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+const NEW_GROUP = "__new_group__";
 const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
 const monthKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
 const shiftMonth = (key, delta) => { const [y, m] = key.split("-").map(Number); return monthKey(new Date(y, m - 1 + delta, 1)); };
@@ -2135,7 +2136,10 @@ function Classes({ schedule, changes = [], saveChanges, notices = [], saveNotice
     if (noTime !== undefined) { setFormErr(`Add a start time for ${DAYS.en[noTime]}.`); return; }
     const link = form.link.trim();
     if (link && !isLink(link)) { setFormErr("An online link must start with https:// and have no spaces."); return; }
-    const base = { group: form.group, minutes: Number(form.minutes) || 60, place: form.place.trim() };
+    const group = form.group === NEW_GROUP ? String(form.newGroup || "").trim() : form.group;
+    if (!group) { setFormErr("Type a name for the new group."); return; }
+    if (group === NEW_GROUP) { setFormErr("Pick another name for the group."); return; }
+    const base = { group, minutes: Number(form.minutes) || 60, place: form.place.trim() };
     if (link) base.link = link;
     const slotFor = (d, id) => ({ id, ...base, day: d, start: timeOf(d) });
     let next = schedule;
@@ -2195,7 +2199,11 @@ function Classes({ schedule, changes = [], saveChanges, notices = [], saveNotice
       </div>
       {form && (
         <div className="form">
-          <Field label="Group"><select id="class-group" className="inp" value={form.group} onChange={upd("group")}>{(groups.includes(form.group) ? groups : [...groups, form.group]).map((g) => <option key={g} value={g}>{g}</option>)}</select></Field>
+          <Field label="Group"><select id="class-group" className="inp" value={form.group} onChange={upd("group")}>{(groups.includes(form.group) || form.group === NEW_GROUP ? groups : [...groups, form.group]).map((g) => <option key={g} value={g}>{g}</option>)}<option value={NEW_GROUP}>+ New group…</option></select></Field>
+          {form.group === NEW_GROUP && (
+            <Field label="Name of the new group"><input id="class-new-group" className="inp" maxLength={40} placeholder="Adultes du samedi" value={form.newGroup || ""} onChange={(e) => { setFormErr(""); setForm({ ...form, newGroup: e.target.value }); }} /></Field>
+          )}
+          {form.group === NEW_GROUP && <p className="hint" style={{ marginTop: 0 }}>Students join it when you type the same group name for them in Students. You can show its free places on your Join page (Business → Join page).</p>}
           <div className="field">
             <span id="class-days-label">Days</span>
             <div className="day-pick" role="group" aria-labelledby="class-days-label">
@@ -2635,7 +2643,7 @@ function StudentsTeacher({ roster, saveRoster, pay, savePay, settings, saveSetti
   const moneyOn = money.enabled && !money.failed && records.on;
   const ready = money.ready && records.ready;
   const saveFailed = (e) => flash(e && e.code === "quota_exceeded" ? "Your private storage is full. Delete some old records, then try again." : "That didn't save. Check your connection and try again.");
-  const groupNames = [...new Set(roster.map((r) => r.group).filter((g) => g && g !== EVERYONE))];
+  const groupNames = [...new Set([...roster.map((r) => r.group), ...schedule.map((c) => c.group)].filter((g) => g && g !== EVERYONE))];
   const ctx = { schedule, changes, places };
   const rows = roster.map((s) => ({ ...s, ...studentPack(s, money.fees, records.payments, records.taken, records.absent) })).sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
   /* this month's money: what came in, and the shares for places, as in Business */
@@ -4350,7 +4358,7 @@ function JoinSettings({ join, saveJoin, groups, roster, pay, flash }) {
       ))}
       <button className="btn ghost sm" style={{ marginBottom: 16 }} onClick={() => setForm({ ...form, offers: [...form.offers, { id: uid(), title: "", price: "", per: "pack", note: "" }] })}><Icon name="plus" size={16} />Add a class type</button>
       <p className="sub-h">Groups with open spots</p>
-      {form.groups.length === 0 ? <p className="hint" style={{ marginTop: 0 }}>Add students with a group name, and the groups show up here.</p> : (
+      {form.groups.length === 0 ? <p className="hint" style={{ marginTop: 0 }}>Groups show up here once they have a class time or a student. To start a new group, go to Classes, then Add class, and pick "+ New group".</p> : (
         <ul className="rows" style={{ marginBottom: 16 }}>
           {form.groups.map((g) => {
             const count = roster.filter((r) => r.group === g.group).length;
@@ -5746,10 +5754,11 @@ function App() {
   };
   const saveRoster = (next) => { saveRosterDocs(rosterH.roster, next).catch(saveFail); };
   const roster = rosterH.roster;
+  /* groups come from students and from class times, so a new group can be set up before anyone joins it */
   const groups = useMemo(() => {
-    const s = [...new Set(roster.map((r) => r.group).filter((g) => g && g !== EVERYONE))].sort();
+    const s = [...new Set([...roster.map((r) => r.group), ...arr(content && content.schedule).map((c) => c && c.group)].filter((g) => g && g !== EVERYONE))].sort();
     return [EVERYONE, ...s];
-  }, [roster]);
+  }, [roster, content && content.schedule]);
   /* students with their private WhatsApp number and message language, for the teacher's messages */
   const people = useMemo(() => roster.map((r) => {
     const f = moneyNow.fees[r.id] || {};

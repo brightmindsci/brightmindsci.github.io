@@ -31,6 +31,7 @@ var __rest = (this && this.__rest) || function (s, e) {
     const pad = (n) => String(n).padStart(2, "0");
     const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
     const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+    const NEW_GROUP = "__new_group__";
     const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
     const monthKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
     const shiftMonth = (key, delta) => { const [y, m] = key.split("-").map(Number); return monthKey(new Date(y, m - 1 + delta, 1)); };
@@ -2350,7 +2351,16 @@ var __rest = (this && this.__rest) || function (s, e) {
                 setFormErr("An online link must start with https:// and have no spaces.");
                 return;
             }
-            const base = { group: form.group, minutes: Number(form.minutes) || 60, place: form.place.trim() };
+            const group = form.group === NEW_GROUP ? String(form.newGroup || "").trim() : form.group;
+            if (!group) {
+                setFormErr("Type a name for the new group.");
+                return;
+            }
+            if (group === NEW_GROUP) {
+                setFormErr("Pick another name for the group.");
+                return;
+            }
+            const base = { group, minutes: Number(form.minutes) || 60, place: form.place.trim() };
             if (link)
                 base.link = link;
             const slotFor = (d, id) => (Object.assign(Object.assign({ id }, base), { day: d, start: timeOf(d) }));
@@ -2411,7 +2421,12 @@ var __rest = (this && this.__rest) || function (s, e) {
                     "Add class"))),
             form && (React.createElement("div", { className: "form" },
                 React.createElement(Field, { label: "Group" },
-                    React.createElement("select", { id: "class-group", className: "inp", value: form.group, onChange: upd("group") }, (groups.includes(form.group) ? groups : [...groups, form.group]).map((g) => React.createElement("option", { key: g, value: g }, g)))),
+                    React.createElement("select", { id: "class-group", className: "inp", value: form.group, onChange: upd("group") },
+                        (groups.includes(form.group) || form.group === NEW_GROUP ? groups : [...groups, form.group]).map((g) => React.createElement("option", { key: g, value: g }, g)),
+                        React.createElement("option", { value: NEW_GROUP }, "+ New group\u2026"))),
+                form.group === NEW_GROUP && (React.createElement(Field, { label: "Name of the new group" },
+                    React.createElement("input", { id: "class-new-group", className: "inp", maxLength: 40, placeholder: "Adultes du samedi", value: form.newGroup || "", onChange: (e) => { setFormErr(""); setForm(Object.assign(Object.assign({}, form), { newGroup: e.target.value })); } }))),
+                form.group === NEW_GROUP && React.createElement("p", { className: "hint", style: { marginTop: 0 } }, "Students join it when you type the same group name for them in Students. You can show its free places on your Join page (Business \u2192 Join page)."),
                 React.createElement("div", { className: "field" },
                     React.createElement("span", { id: "class-days-label" }, "Days"),
                     React.createElement("div", { className: "day-pick", role: "group", "aria-labelledby": "class-days-label" }, DAYS.en.map((d, k) => (React.createElement("button", { key: d, type: "button", "aria-label": d, "aria-pressed": form.days.includes(k), onClick: () => toggleDay(k) }, d.slice(0, 3))))),
@@ -2800,7 +2815,7 @@ var __rest = (this && this.__rest) || function (s, e) {
         const moneyOn = money.enabled && !money.failed && records.on;
         const ready = money.ready && records.ready;
         const saveFailed = (e) => flash(e && e.code === "quota_exceeded" ? "Your private storage is full. Delete some old records, then try again." : "That didn't save. Check your connection and try again.");
-        const groupNames = [...new Set(roster.map((r) => r.group).filter((g) => g && g !== EVERYONE))];
+        const groupNames = [...new Set([...roster.map((r) => r.group), ...schedule.map((c) => c.group)].filter((g) => g && g !== EVERYONE))];
         const ctx = { schedule, changes, places };
         const rows = roster.map((s) => (Object.assign(Object.assign({}, s), studentPack(s, money.fees, records.payments, records.taken, records.absent)))).sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
         /* this month's money: what came in, and the shares for places, as in Business */
@@ -4597,7 +4612,7 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
                 React.createElement(Icon, { name: "plus", size: 16 }),
                 "Add a class type"),
             React.createElement("p", { className: "sub-h" }, "Groups with open spots"),
-            form.groups.length === 0 ? React.createElement("p", { className: "hint", style: { marginTop: 0 } }, "Add students with a group name, and the groups show up here.") : (React.createElement("ul", { className: "rows", style: { marginBottom: 16 } }, form.groups.map((g) => {
+            form.groups.length === 0 ? React.createElement("p", { className: "hint", style: { marginTop: 0 } }, "Groups show up here once they have a class time or a student. To start a new group, go to Classes, then Add class, and pick \"+ New group\".") : (React.createElement("ul", { className: "rows", style: { marginBottom: 16 } }, form.groups.map((g) => {
                 const count = roster.filter((r) => r.group === g.group).length;
                 return (React.createElement("li", { key: g.group, className: "place-row" },
                     React.createElement("label", { className: "check", style: { margin: 0 } },
@@ -5953,10 +5968,11 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
         };
         const saveRoster = (next) => { saveRosterDocs(rosterH.roster, next).catch(saveFail); };
         const roster = rosterH.roster;
+        /* groups come from students and from class times, so a new group can be set up before anyone joins it */
         const groups = useMemo(() => {
-            const s = [...new Set(roster.map((r) => r.group).filter((g) => g && g !== EVERYONE))].sort();
+            const s = [...new Set([...roster.map((r) => r.group), ...arr(content && content.schedule).map((c) => c && c.group)].filter((g) => g && g !== EVERYONE))].sort();
             return [EVERYONE, ...s];
-        }, [roster]);
+        }, [roster, content && content.schedule]);
         /* students with their private WhatsApp number and message language, for the teacher's messages */
         const people = useMemo(() => roster.map((r) => {
             const f = moneyNow.fees[r.id] || {};
