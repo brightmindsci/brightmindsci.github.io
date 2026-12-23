@@ -271,12 +271,17 @@ var __rest = (this && this.__rest) || function (s, e) {
             starsN: (n) => `${n} ${n === 1 ? "star" : "stars"}`, starsOf: (s, n) => `${s} ${s === 1 ? "star" : "stars"} out of ${n}!`, playAgain: "Play again",
             pictureN: (k) => `Picture ${k}`, cardN: (k) => `Card ${k}`, pairsFound: (a, b) => `${a} of ${b} pairs`, movesN: (n) => `${n} ${n === 1 ? "try" : "tries"}`,
             allPairs: (n) => `You found all the pairs in ${n} tries!`, memoryHow: "Find each picture and its word. Tap two cards.",
+            writeAnswer: "Write my answer", writeAnother: "Write another answer", writeHint: "Type your answer in English. You can also tap the microphone and say it: your words are written for you.",
+            writeLabel: "Your answer", sayToWrite: "Say it", writtenSent: (d) => `Written answer sent to your teacher, ${d}`,
+            writtenFail: "It didn't send. Check your internet and try again. Your answer is kept on this phone.",
+            writtenNotReady: "Written answers aren't switched on yet. Let your teacher know, then try again later. Your answer is kept on this phone.",
+            trialWrittenSent: "In the real app, your answer goes to your teacher, who replies here with stars and advice.",
             recordAnswer: "Record my answer", recordAnother: "Record another answer", recordHint: "Say your homework out loud. You can listen before you send it. Up to 2 minutes.",
             startRec: "Start recording", stopRec: "Stop", sendTeacher: "Send to my teacher", sending: "Sending...", cancel: "Cancel",
             voiceSent: (d) => `Sent to your teacher, ${d}`, voiceFail: "It didn't send. Check your internet and try again.",
             voiceTooLong: "That recording is too long. Try one under 2 minutes.",
             voiceNotReady: "Voice notes aren't switched on yet. Let your teacher know, then try again later. Your recording is still here.",
-            voiceSlow: "It's taking a long time. Check your internet, then tap Send again.", teacherReplied: "Your teacher listened to your recording",
+            voiceSlow: "It's taking a long time. Check your internet, then tap Send again.", teacherReplied: "Your teacher's reply",
             progressTitle: "What I can do", skillsCount: (n) => (n === 1 ? "thing I can do in English" : "things I can do in English"),
             starsFromTeacher: (n) => `${n} ${n === 1 ? "star" : "stars"} from my teacher`, loadingProgress: "Opening your progress...",
             noSkillsYet: "After your classes, your teacher ticks off what you can do. It will show up here.", comingNext: "Coming next", canDoSince: (d) => `Since ${d}`,
@@ -404,12 +409,17 @@ var __rest = (this && this.__rest) || function (s, e) {
             starsN: (n) => `${n} étoile${n > 1 ? "s" : ""}`, starsOf: (s, n) => `${s} étoile${s > 1 ? "s" : ""} sur ${n} !`, playAgain: "Rejouer",
             pictureN: (k) => `Image ${k}`, cardN: (k) => `Carte ${k}`, pairsFound: (a, b) => `${a} paire${a > 1 ? "s" : ""} sur ${b}`, movesN: (n) => `${n} essai${n > 1 ? "s" : ""}`,
             allPairs: (n) => `Tu as trouvé toutes les paires en ${n} essais !`, memoryHow: "Trouve chaque image et son mot. Touche deux cartes.",
+            writeAnswer: "Écrire ma réponse", writeAnother: "Écrire une autre réponse", writeHint: "Écrivez votre réponse en anglais. Vous pouvez aussi toucher le micro et la dire : vos mots s'écrivent tout seuls.",
+            writeLabel: "Votre réponse", sayToWrite: "La dire", writtenSent: (d) => `Réponse écrite envoyée au professeur, ${d}`,
+            writtenFail: "L'envoi n'a pas marché. Vérifiez votre connexion et réessayez. Votre réponse est gardée sur ce téléphone.",
+            writtenNotReady: "Les réponses écrites ne sont pas encore activées. Prévenez votre professeur, puis réessayez plus tard. Votre réponse est gardée sur ce téléphone.",
+            trialWrittenSent: "Dans la vraie application, votre réponse part chez le professeur, qui répond ici avec des étoiles et des conseils.",
             recordAnswer: "Enregistrer ma réponse", recordAnother: "Enregistrer une autre réponse", recordHint: "Dites vos devoirs à voix haute. Vous pourrez écouter avant d'envoyer. 2 minutes au maximum.",
             startRec: "Commencer l'enregistrement", stopRec: "Arrêter", sendTeacher: "Envoyer au professeur", sending: "Envoi...", cancel: "Annuler",
             voiceSent: (d) => `Envoyé au professeur, ${d}`, voiceFail: "L'envoi n'a pas marché. Vérifiez votre connexion et réessayez.",
             voiceTooLong: "Cet enregistrement est trop long. Essayez en moins de 2 minutes.",
             voiceNotReady: "Les messages vocaux ne sont pas encore activés. Prévenez votre professeur, puis réessayez plus tard. Votre enregistrement est toujours là.",
-            voiceSlow: "Ça prend du temps. Vérifiez votre connexion, puis touchez Envoyer à nouveau.", teacherReplied: "Votre professeur a écouté votre enregistrement",
+            voiceSlow: "Ça prend du temps. Vérifiez votre connexion, puis touchez Envoyer à nouveau.", teacherReplied: "La réponse de votre professeur",
             progressTitle: "Ce que je sais faire", skillsCount: (n) => (n > 1 ? "choses que je sais faire en anglais" : "chose que je sais faire en anglais"),
             starsFromTeacher: (n) => `${n} étoile${n > 1 ? "s" : ""} de mon professeur`, loadingProgress: "Ouverture de vos progrès...",
             noSkillsYet: "Après les cours, votre professeur coche ce que vous savez faire. Ça s'affichera ici.", comingNext: "Bientôt", canDoSince: (d) => `Depuis le ${d}`,
@@ -1990,7 +2000,7 @@ var __rest = (this && this.__rest) || function (s, e) {
                         React.createElement(Icon, { name: "check", size: 16 }),
                         t("done")) : t("markDone"))),
                     !teacher && !isDone && pastDue && React.createElement("p", { className: "late" }, t("pastDue")),
-                    !teacher && voice && (voice.trial ? React.createElement(TrialVoice, null) : React.createElement(VoiceHomework, { lesson: l, me: voice.me, sent: voice.sent, reply: voice.reply, onSent: voice.onSent })),
+                    !teacher && voice && React.createElement(HomeworkAnswer, { lesson: l, voice: voice }),
                     teacher && hwCheck)),
                 teacher && (React.createElement("div", { className: "entry-actions" },
                     React.createElement("button", { className: "btn ghost sm", onClick: onEdit },
@@ -2086,7 +2096,7 @@ var __rest = (this && this.__rest) || function (s, e) {
                 React.createElement("button", { "aria-pressed": mode === "words", onClick: () => { pending.current = null; setMode("words"); } }, "Vocab"),
                 React.createElement("button", { "aria-pressed": mode === "library", onClick: () => { pending.current = null; setMode("library"); setLibKey((k) => k + 1); } }, "Library"),
                 React.createElement("button", { "aria-pressed": mode === "voice", onClick: () => { pending.current = null; setMode("voice"); } },
-                    "Voice",
+                    "Answers",
                     newVoice ? React.createElement("span", { className: "seg-count", "aria-label": `${newVoice} new` }, newVoice) : ""))),
             mode === "words" ? React.createElement(WordsTeacher, { embedded: true, decks: decks, groups: groups, saveDecks: saveDecks, openId: openDeck, setOpenId: setOpenDeck, sample: sample })
                 : mode === "voice" ? React.createElement(VoiceInbox, { notes: voiceNotes, progressMap: progressMap, flash: flash }) : mode === "library" ? (React.createElement(CourseLibrary, { key: libKey, startNav: libKey === 0 && start ? start.nav : null, progressMap: progressMap, saved: lib.items, onUse: usePlan, decks: decks, saveDecks: saveDecks, groups: groups, flash: flash, roster: roster, plansH: plansH, onRemoveSaved: (id) => lib.remove(id).catch(() => flash("That didn't save. Check your connection and try again.")) })) : (React.createElement(React.Fragment, null,
@@ -2197,15 +2207,153 @@ var __rest = (this && this.__rest) || function (s, e) {
         return { map, ready };
     }
     const saveReply = (sid, vid, reply) => FB.db.doc("progress/" + sid).set({ replies: { [vid]: reply }, updated: new Date().toISOString() }, { merge: true });
-    function VoiceHomework({ lesson, me, sent = [], reply, onSent }) {
-        const { t, lang } = useT();
-        const rec = useRecorder(120);
-        const [open, setOpen] = useState(false);
+    /* answers/{id}: a student's written homework, { sid, code, name, group, title, lessonId, text, at } (+ heard, replied by the teacher) */
+    const ANSWER_MAX = 2000;
+    async function sendAnswer(text, lesson, me) {
+        const ref = FB.db.collection("answers").doc(uid() + uid());
+        await Promise.race([
+            ref.set({
+                sid: me.id, code: me.code, name: String(me.name || "").slice(0, 120), group: String(me.group || "").slice(0, 120),
+                title: String(lesson.title || "").slice(0, 200), lessonId: String(lesson.id || "").slice(0, 60),
+                text: String(text).slice(0, ANSWER_MAX), at: new Date().toISOString(),
+            }),
+            new Promise((_, rej) => setTimeout(() => rej(new Error("slow")), 30000)),
+        ]);
+        return ref.id;
+    }
+    /* the teacher's copy of what a student handed in: a voice note or a written answer */
+    const handInPath = (v) => (v.kind === "text" ? "answers/" : "voice/") + v.id;
+    /* Speech to text in English, for saying an answer instead of typing it (the phone's keyboard microphone works too). */
+    function useDictation(onText) {
+        const { t } = useT();
+        const [listening, setListening] = useState(false);
+        const [err, setErr] = useState("");
+        const ref = useRef(null);
+        const cb = useRef(onText);
+        cb.current = onText;
+        useEffect(() => () => { try {
+            if (ref.current)
+                ref.current.abort();
+        }
+        catch (e) { /* stopped */ } }, []);
+        const start = () => {
+            setErr("");
+            try {
+                if (canSpeak)
+                    window.speechSynthesis.cancel();
+            }
+            catch (e) { /* nothing playing */ }
+            let r;
+            try {
+                r = new SpeechRec();
+            }
+            catch (e) {
+                setErr(t("micNo"));
+                return;
+            }
+            ref.current = r;
+            r.lang = "en-US";
+            r.interimResults = false;
+            r.continuous = false;
+            r.maxAlternatives = 1;
+            let got = false;
+            r.onresult = (e) => {
+                got = true;
+                let said = "";
+                for (let i = e.resultIndex || 0; i < e.results.length; i++)
+                    said += " " + e.results[i][0].transcript;
+                said = said.trim();
+                if (said)
+                    cb.current(said);
+            };
+            r.onerror = (e) => { got = true; setErr(e.error === "not-allowed" || e.error === "service-not-allowed" ? t("micBlocked") : e.error === "no-speech" ? t("micNothing") : t("micNo")); };
+            r.onend = () => { setListening(false); if (!got)
+                setErr(t("micNothing")); };
+            try {
+                r.start();
+                setListening(true);
+            }
+            catch (e) {
+                setErr(t("micNo"));
+            }
+        };
+        const stop = () => { try {
+            if (ref.current)
+                ref.current.stop();
+        }
+        catch (e) { /* stopped */ } };
+        return { on: !!SpeechRec, listening, err, start, stop };
+    }
+    const addSaid = (text, said) => {
+        const before = String(text || "").replace(/\s+$/, "");
+        const fresh = !before || /[.!?]$/.test(before);
+        const piece = fresh ? said.charAt(0).toUpperCase() + said.slice(1) : said;
+        return (before ? before + " " : "") + piece;
+    };
+    function HomeworkReply({ reply }) {
+        const { t } = useT();
+        return (React.createElement("div", { className: "voice-reply" },
+            React.createElement("p", { className: "voice-stars", "aria-label": t("starsN", reply.stars || 0) }, Array.from({ length: reply.stars || 0 }, (_, k) => React.createElement(Icon, { key: k, name: "star", size: 20 }))),
+            reply.note && React.createElement("p", { className: "voice-note" },
+                "\u201C",
+                reply.note,
+                "\u201D"),
+            React.createElement("p", { className: "muted small" }, t("teacherReplied"))));
+    }
+    /* Writing an answer: kept on the phone as a draft until it's sent. In the free trial nothing is sent. */
+    function WritePanel({ lesson, me, trial, onSent, onClose }) {
+        const { t } = useT();
+        const key = "bm:draft:" + lesson.id;
+        const [text, setText] = useState(() => (trial ? "" : String(ls.get(key, "") || "")));
         const [busy, setBusy] = useState(false);
         const [err, setErr] = useState("");
-        if (!canRecord || !me || me.id === "guest" || !me.code)
-            return null;
-        const last = sent[sent.length - 1];
+        const [msg, setMsg] = useState("");
+        const put = (v) => { setText(v); setMsg(""); if (!trial)
+            ls.set(key, v); };
+        const dict = useDictation((said) => setText((x) => { const v = addSaid(x, said).slice(0, ANSWER_MAX); if (!trial)
+            ls.set(key, v); return v; }));
+        const id = "answer-" + lesson.id;
+        const send = async () => {
+            const body = text.trim();
+            if (!body)
+                return;
+            if (trial) {
+                setMsg(t("trialWrittenSent"));
+                return;
+            }
+            setBusy(true);
+            setErr("");
+            try {
+                const aid = await sendAnswer(body, lesson, me);
+                ls.set(key, "");
+                onSent({ id: aid, at: new Date().toISOString(), text: body });
+                onClose();
+            }
+            catch (e) {
+                const why = (e && (e.code || e.message)) || "";
+                setErr(/permission/i.test(why) ? t("writtenNotReady") : why === "slow" ? t("voiceSlow") : t("writtenFail"));
+                setBusy(false);
+            }
+        };
+        return (React.createElement("div", { className: "recorder write-panel" },
+            React.createElement("label", { className: "sub-h", htmlFor: id }, t("writeLabel")),
+            React.createElement("p", { className: "hint" }, dict.on ? t("writeHint") : t("writeHint").split(". ")[0] + "."),
+            React.createElement("textarea", { id: id, className: "inp answer-box", rows: 4, maxLength: ANSWER_MAX, lang: "en", value: text, onChange: (e) => put(e.target.value) }),
+            dict.on && (React.createElement("button", { type: "button", className: "btn ghost sm say-write" + (dict.listening ? " listening" : ""), onClick: dict.listening ? dict.stop : dict.start, "aria-pressed": dict.listening },
+                React.createElement(Icon, { name: "mic", size: 16 }),
+                dict.listening ? t("speakNow") : t("sayToWrite"))),
+            dict.err && React.createElement("p", { className: "say-result error", role: "alert" }, dict.err),
+            React.createElement("div", { className: "pay-actions" },
+                React.createElement("button", { className: "btn", onClick: send, disabled: busy || !text.trim() }, busy ? t("sending") : t("sendTeacher")),
+                React.createElement("button", { className: "btn ghost sm", onClick: onClose, disabled: busy }, t("cancel"))),
+            msg && React.createElement("p", { className: "say-result good", role: "status" }, msg),
+            err && React.createElement("p", { className: "say-result error", role: "alert" }, err)));
+    }
+    function VoicePanel({ lesson, me, onSent, onClose }) {
+        const { t } = useT();
+        const rec = useRecorder(120);
+        const [busy, setBusy] = useState(false);
+        const [err, setErr] = useState("");
         const send = async () => {
             setBusy(true);
             setErr("");
@@ -2213,43 +2361,61 @@ var __rest = (this && this.__rest) || function (s, e) {
                 const id = await sendVoice(rec.blob, rec.secs, lesson, me);
                 onSent({ id, at: new Date().toISOString(), secs: rec.secs });
                 rec.reset();
-                setOpen(false);
+                onClose();
             }
             catch (e) {
                 const why = (e && (e.code || e.message)) || "";
                 setErr(why === "too-long" ? t("voiceTooLong") : /permission/i.test(why) ? t("voiceNotReady") : why === "slow" ? t("voiceSlow") : t("voiceFail"));
+                setBusy(false);
             }
-            setBusy(false);
         };
+        return (React.createElement("div", { className: "recorder" },
+            React.createElement("p", { className: "hint" }, t("recordHint")),
+            rec.state === "recording" ? (React.createElement("button", { className: "btn rec", onClick: rec.stop },
+                React.createElement(Icon, { name: "stop", size: 16 }),
+                t("stopRec"),
+                " \u00B7 ",
+                mmss(rec.secs))) : rec.state === "done" ? (React.createElement(React.Fragment, null,
+                React.createElement("audio", { controls: true, src: rec.url, className: "voice-audio" }),
+                React.createElement("div", { className: "pay-actions" },
+                    React.createElement("button", { className: "btn", onClick: send, disabled: busy }, busy ? t("sending") : t("sendTeacher")),
+                    React.createElement("button", { className: "btn ghost sm", onClick: rec.reset, disabled: busy }, t("recordAgain"))))) : (React.createElement("div", { className: "pay-actions" },
+                React.createElement("button", { className: "btn", onClick: rec.start },
+                    React.createElement(Icon, { name: "mic", size: 16 }),
+                    t("startRec")),
+                React.createElement("button", { className: "btn ghost sm", onClick: () => { rec.reset(); onClose(); } }, t("cancel")))),
+            (rec.error || err) && React.createElement("p", { className: "say-result error", role: "alert" }, rec.error || err)));
+    }
+    /* Under each homework: the teacher's reply, what was sent, and "Write my answer" / "Record my answer". */
+    function HomeworkAnswer({ lesson, voice }) {
+        const { t, lang } = useT();
+        const [panel, setPanel] = useState("");
+        const trial = !!voice.trial;
+        const me = voice.me;
+        if (!trial && (!me || me.id === "guest" || !me.code))
+            return null;
+        const lastW = arr(voice.written).slice(-1)[0];
+        const lastV = arr(voice.sent).slice(-1)[0];
+        const day = (x) => fmtDate(String(x.at || "").slice(0, 10), lang);
         return (React.createElement("div", { className: "voice-hw" },
-            reply && (React.createElement("div", { className: "voice-reply" },
-                React.createElement("p", { className: "voice-stars", "aria-label": t("starsN", reply.stars || 0) }, Array.from({ length: reply.stars || 0 }, (_, k) => React.createElement(Icon, { key: k, name: "star", size: 20 }))),
-                reply.note && React.createElement("p", { className: "voice-note" },
-                    "\u201C",
-                    reply.note,
-                    "\u201D"),
-                React.createElement("p", { className: "muted small" }, t("teacherReplied")))),
-            last && !open && React.createElement("p", { className: "muted small voice-sent" },
+            trial ? React.createElement(TrialReply, null) : voice.reply && React.createElement(HomeworkReply, { reply: voice.reply }),
+            lastW && panel !== "write" && (React.createElement("div", { className: "written-sent" },
+                React.createElement("p", { className: "muted small voice-sent" },
+                    React.createElement(Icon, { name: "check", size: 14 }),
+                    t("writtenSent", day(lastW))),
+                React.createElement("p", { className: "written-text" }, lastW.text))),
+            lastV && panel !== "voice" && React.createElement("p", { className: "muted small voice-sent" },
                 React.createElement(Icon, { name: "check", size: 14 }),
-                t("voiceSent", fmtDate(last.at.slice(0, 10), lang))),
-            !open ? (React.createElement("button", { className: "btn ghost sm", onClick: () => setOpen(true) },
-                React.createElement(Icon, { name: "mic", size: 16 }),
-                sent.length ? t("recordAnother") : t("recordAnswer"))) : (React.createElement("div", { className: "recorder" },
-                React.createElement("p", { className: "hint" }, t("recordHint")),
-                rec.state === "recording" ? (React.createElement("button", { className: "btn rec", onClick: rec.stop },
-                    React.createElement(Icon, { name: "stop", size: 16 }),
-                    t("stopRec"),
-                    " \u00B7 ",
-                    mmss(rec.secs))) : rec.state === "done" ? (React.createElement(React.Fragment, null,
-                    React.createElement("audio", { controls: true, src: rec.url, className: "voice-audio" }),
-                    React.createElement("div", { className: "pay-actions" },
-                        React.createElement("button", { className: "btn", onClick: send, disabled: busy }, busy ? t("sending") : t("sendTeacher")),
-                        React.createElement("button", { className: "btn ghost sm", onClick: rec.reset, disabled: busy }, t("recordAgain"))))) : (React.createElement("div", { className: "pay-actions" },
-                    React.createElement("button", { className: "btn", onClick: rec.start },
-                        React.createElement(Icon, { name: "mic", size: 16 }),
-                        t("startRec")),
-                    React.createElement("button", { className: "btn ghost sm", onClick: () => { rec.reset(); setOpen(false); } }, t("cancel")))),
-                (rec.error || err) && React.createElement("p", { className: "say-result error", role: "alert" }, rec.error || err)))));
+                t("voiceSent", day(lastV))),
+            !panel && (React.createElement("div", { className: "answer-btns" },
+                React.createElement("button", { className: "btn ghost sm", onClick: () => setPanel("write") },
+                    React.createElement(Icon, { name: "pencil", size: 16 }),
+                    lastW ? t("writeAnother") : t("writeAnswer")),
+                canRecord && React.createElement("button", { className: "btn ghost sm", onClick: () => setPanel("voice") },
+                    React.createElement(Icon, { name: "mic", size: 16 }),
+                    trial ? t("trialTryRecord") : lastV ? t("recordAnother") : t("recordAnswer")))),
+            panel === "write" && React.createElement(WritePanel, { lesson: lesson, me: me, trial: trial, onSent: voice.onWritten || (() => { }), onClose: () => setPanel("") }),
+            panel === "voice" && (trial ? React.createElement(TrialRecorder, { onClose: () => setPanel("") }) : React.createElement(VoicePanel, { lesson: lesson, me: me, onSent: voice.onSent, onClose: () => setPanel("") }))));
     }
     /* Phrases worth saying out loud, taken from a lesson's notes: quoted phrases and the "New words" line. */
     function practiceItems(text) {
@@ -2285,14 +2451,14 @@ var __rest = (this && this.__rest) || function (s, e) {
                         React.createElement(Icon, { name: "volume", size: 17 })),
                     SpeechRec && (canSay(x) ? React.createElement(SayIt, { text: x, compact: true }) : React.createElement("span", { className: "say-compact say-gap", "aria-hidden": "true" }))))))))));
     }
-    function HomeworkStudent({ lessons, me, done, onToggle, prog, voiceSent = {}, onVoiceSent }) {
+    function HomeworkStudent({ lessons, me, done, onToggle, prog, voiceSent = {}, onVoiceSent, written = {}, onWritten }) {
         const { t } = useT();
         const replies = Object.values((prog && prog.replies) || {});
         const replyFor = (id) => replies.filter((r) => r.lessonId === id).sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")))[0];
         const list = lessons.filter((l) => forGroup(lessonGroups(l), me.group)).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
         return (React.createElement("section", null,
             React.createElement("h2", { className: "h" }, t("homework")),
-            list.length === 0 ? React.createElement(Empty, { text: t("noLessons") }) : (React.createElement("ol", { className: "entries" }, list.map((l) => (React.createElement(LessonEntry, { key: l.id, lesson: l, isDone: !!done[l.id], onToggle: () => onToggle(l.id), voice: l.sample ? { trial: true } : me && me.id !== "guest" ? { me, sent: arr(voiceSent[l.id]), reply: replyFor(l.id), onSent: (x) => onVoiceSent(l.id, x) } : null })))))));
+            list.length === 0 ? React.createElement(Empty, { text: t("noLessons") }) : (React.createElement("ol", { className: "entries" }, list.map((l) => (React.createElement(LessonEntry, { key: l.id, lesson: l, isDone: !!done[l.id], onToggle: () => onToggle(l.id), voice: l.sample ? { trial: true } : me && me.id !== "guest" ? { me, sent: arr(voiceSent[l.id]), reply: replyFor(l.id), onSent: (x) => onVoiceSent(l.id, x), written: arr(written[l.id]), onWritten: (x) => onWritten(l.id, x) } : null })))))));
     }
     /* ---------- announcements ---------- */
     const activeNotice = (n, today) => !n.until || n.until >= today;
@@ -3812,8 +3978,9 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
                     React.createElement("option", { value: "" }, "Show skills from another course..."),
                     others.map((c) => React.createElement("option", { key: c.id, value: c.id }, c.title)))))));
     }
-    /* ---------- the teacher's voice-note inbox ---------- */
-    function VoiceNote({ v, reply, flash }) {
+    /* ---------- the teacher's answers inbox: voice notes and written answers ---------- */
+    function HandInNote({ v, reply, flash }) {
+        const isText = v.kind === "text";
         const [url, setUrl] = useState("");
         const [failed, setFailed] = useState(false);
         const [stars, setStars] = useState(reply ? reply.stars || 0 : 0);
@@ -3822,59 +3989,66 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
         useEffect(() => {
             let live = true;
             let made = "";
-            loadVoice(v).then((u) => { made = u; if (live)
-                setUrl(u);
-            else
-                URL.revokeObjectURL(u); }, () => { if (live)
-                setFailed(true); });
+            if (!isText)
+                loadVoice(v).then((u) => { made = u; if (live)
+                    setUrl(u);
+                else
+                    URL.revokeObjectURL(u); }, () => { if (live)
+                    setFailed(true); });
             if (!v.heard)
-                FB.db.doc("voice/" + v.id).set({ heard: true }, { merge: true }).catch(() => { });
+                FB.db.doc(handInPath(v)).set({ heard: true }, { merge: true }).catch(() => { });
             return () => { live = false; if (made)
                 URL.revokeObjectURL(made); };
         }, [v.id]);
         const send = () => {
             setBusy(true);
             const r = { stars, note: note.trim(), title: v.title || "", lessonId: v.lessonId || "", at: todayISO() };
-            Promise.all([saveReply(v.sid, v.id, r), FB.db.doc("voice/" + v.id).set({ heard: true, replied: true }, { merge: true })])
+            Promise.all([saveReply(v.sid, v.id, r), FB.db.doc(handInPath(v)).set({ heard: true, replied: true }, { merge: true })])
                 .then(() => flash(`Reply sent. ${v.name} sees it under that homework.`), () => flash("That didn't save. Check your connection and try again."))
                 .then(() => setBusy(false));
         };
+        const remove = () => (isText ? FB.db.doc(handInPath(v)).delete() : deleteVoice(v))
+            .then(() => flash(isText ? "Answer deleted." : "Recording deleted."), () => flash("That didn't delete. Try again."));
         return (React.createElement("div", { className: "voice-open" },
-            failed ? React.createElement("p", { className: "say-result error" }, "This recording didn't load. Check your connection and try again.")
-                : url ? React.createElement("audio", { controls: true, src: url, className: "voice-audio" }) : React.createElement("p", { className: "muted small" }, "Loading the recording..."),
+            isText ? React.createElement("p", { className: "written-text sel" }, v.text)
+                : failed ? React.createElement("p", { className: "say-result error" }, "This recording didn't load. Check your connection and try again.")
+                    : url ? React.createElement("audio", { controls: true, src: url, className: "voice-audio" }) : React.createElement("p", { className: "muted small" }, "Loading the recording..."),
             React.createElement("p", { className: "sub-h" }, "Your reply"),
             React.createElement("div", { className: "star-pick", role: "group", "aria-label": "Stars" }, [1, 2, 3].map((n) => (React.createElement("button", { key: n, className: "star-btn" + (stars >= n ? " on" : ""), "aria-label": `${n} ${n === 1 ? "star" : "stars"}`, "aria-pressed": stars === n, onClick: () => setStars(stars === n ? 0 : n) },
                 React.createElement(Icon, { name: "star", size: 26 }))))),
             React.createElement(Field, { label: "A short note (optional)" },
-                React.createElement("textarea", { className: "inp", rows: 2, value: note, placeholder: "Great pronunciation! Next time, say 'three' with your tongue between your teeth.", onChange: (e) => setNote(e.target.value) })),
+                React.createElement("textarea", { className: "inp", rows: 2, value: note, placeholder: isText ? "Well done! Remember: she goes, he goes, with an s." : "Great pronunciation! Next time, say 'three' with your tongue between your teeth.", onChange: (e) => setNote(e.target.value) })),
             React.createElement("div", { className: "pay-actions" },
                 React.createElement("button", { className: "btn", onClick: send, disabled: busy || (!stars && !note.trim()) }, reply ? "Update reply" : "Send reply"),
-                React.createElement(ConfirmButton, { label: "Delete recording", onConfirm: () => deleteVoice(v).then(() => flash("Recording deleted."), () => flash("That didn't delete. Try again.")) }))));
+                React.createElement(ConfirmButton, { label: isText ? "Delete answer" : "Delete recording", onConfirm: remove }))));
     }
+    const snippet = (x, n = 60) => { const s = String(x || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; };
     function VoiceInbox({ notes, progressMap, flash }) {
         const [openId, setOpenId] = useState(null);
         const list = Object.values(notes).sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")));
         if (!list.length)
-            return React.createElement(Empty, { text: "When students record their homework, their voice notes show up here." });
+            return React.createElement(Empty, { text: "When students write or record their homework, their answers show up here." });
         return (React.createElement("ul", { className: "rows voice-list" }, list.map((v) => {
+            const key = v.kind + ":" + v.id;
             const reply = ((progressMap[v.sid] || {}).replies || {})[v.id];
-            const isOpen = openId === v.id;
+            const isOpen = openId === key;
             const d = v.at ? new Date(v.at) : null;
             const when = d ? d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) + ", " + d.toTimeString().slice(0, 5) : "";
-            return (React.createElement("li", { key: v.id },
-                React.createElement("button", { className: "row-btn", "aria-expanded": isOpen, onClick: () => setOpenId(isOpen ? null : v.id) },
+            const what = v.kind === "text" ? `Wrote: “${snippet(v.text)}”` : `Voice note, ${mmss(v.secs || 0)}`;
+            return (React.createElement("li", { key: key },
+                React.createElement("button", { className: "row-btn", "aria-expanded": isOpen, onClick: () => setOpenId(isOpen ? null : key) },
                     React.createElement("span", { className: "row-main" },
                         React.createElement("span", { className: "row-title" },
                             v.name,
                             !v.heard && React.createElement("span", { className: "new-chip" }, "New")),
                         React.createElement("span", { className: "row-sub" },
                             v.title ? v.title + ". " : "",
-                            when,
+                            what,
                             ". ",
-                            mmss(v.secs || 0),
+                            when,
                             reply ? `. Replied${reply.stars ? " " + "★".repeat(reply.stars) : ""}` : "")),
-                    React.createElement(Icon, { name: isOpen ? "x" : "play", size: 16 })),
-                isOpen && React.createElement(VoiceNote, { v: v, reply: reply, flash: flash })));
+                    React.createElement(Icon, { name: isOpen ? "x" : v.kind === "text" ? "pencil" : "play", size: 16 })),
+                isOpen && React.createElement(HandInNote, { v: v, reply: reply, flash: flash })));
         })));
     }
     /* ---------- cancelling and moving a class ---------- */
@@ -4799,35 +4973,35 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
         return React.createElement(WordsStudent, { decks: all, me: me });
     }
     /* Recording works, but stays on the phone. A sample reply shows what the teacher sends back. */
-    function TrialVoice() {
+    function TrialReply() {
+        const { t } = useT();
+        return (React.createElement("div", { className: "voice-reply trial-reply" },
+            React.createElement("p", { className: "muted small" }, t("trialReplyLabel")),
+            React.createElement("p", { className: "voice-stars", "aria-label": t("starsN", 3) }, [0, 1, 2].map((k) => React.createElement(Icon, { key: k, name: "star", size: 20 }))),
+            React.createElement("p", { className: "voice-note" },
+                "\u201C",
+                t("trialReplyNote"),
+                "\u201D")));
+    }
+    function TrialRecorder({ onClose }) {
         const { t } = useT();
         const rec = useRecorder(60);
-        const [open, setOpen] = useState(false);
-        return (React.createElement("div", { className: "voice-hw" },
-            React.createElement("div", { className: "voice-reply trial-reply" },
-                React.createElement("p", { className: "muted small" }, t("trialReplyLabel")),
-                React.createElement("p", { className: "voice-stars", "aria-label": t("starsN", 3) }, [0, 1, 2].map((k) => React.createElement(Icon, { key: k, name: "star", size: 20 }))),
-                React.createElement("p", { className: "voice-note" },
-                    "\u201C",
-                    t("trialReplyNote"),
-                    "\u201D")),
-            canRecord && (!open ? (React.createElement("button", { className: "btn ghost sm", onClick: () => setOpen(true) },
-                React.createElement(Icon, { name: "mic", size: 16 }),
-                t("trialTryRecord"))) : (React.createElement("div", { className: "recorder" },
-                React.createElement("p", { className: "hint" }, t("trialVoiceHint")),
-                rec.state === "recording" ? (React.createElement("button", { className: "btn rec", onClick: rec.stop },
-                    React.createElement(Icon, { name: "stop", size: 16 }),
-                    t("stopRec"),
-                    " \u00B7 ",
-                    mmss(rec.secs))) : rec.state === "done" ? (React.createElement(React.Fragment, null,
-                    React.createElement("audio", { controls: true, src: rec.url, className: "voice-audio" }),
-                    React.createElement("div", { className: "pay-actions" },
-                        React.createElement("button", { className: "btn ghost sm", onClick: rec.reset }, t("recordAgain"))))) : (React.createElement("div", { className: "pay-actions" },
-                    React.createElement("button", { className: "btn", onClick: rec.start },
-                        React.createElement(Icon, { name: "mic", size: 16 }),
-                        t("startRec")),
-                    React.createElement("button", { className: "btn ghost sm", onClick: () => { rec.reset(); setOpen(false); } }, t("cancel")))),
-                rec.error && React.createElement("p", { className: "say-result error", role: "alert" }, rec.error))))));
+        return (React.createElement("div", { className: "recorder" },
+            React.createElement("p", { className: "hint" }, t("trialVoiceHint")),
+            rec.state === "recording" ? (React.createElement("button", { className: "btn rec", onClick: rec.stop },
+                React.createElement(Icon, { name: "stop", size: 16 }),
+                t("stopRec"),
+                " \u00B7 ",
+                mmss(rec.secs))) : rec.state === "done" ? (React.createElement(React.Fragment, null,
+                React.createElement("audio", { controls: true, src: rec.url, className: "voice-audio" }),
+                React.createElement("div", { className: "pay-actions" },
+                    React.createElement("button", { className: "btn ghost sm", onClick: rec.reset }, t("recordAgain")),
+                    React.createElement("button", { className: "btn ghost sm", onClick: () => { rec.reset(); onClose(); } }, t("cancel"))))) : (React.createElement("div", { className: "pay-actions" },
+                React.createElement("button", { className: "btn", onClick: rec.start },
+                    React.createElement(Icon, { name: "mic", size: 16 }),
+                    t("startRec")),
+                React.createElement("button", { className: "btn ghost sm", onClick: () => { rec.reset(); onClose(); } }, t("cancel")))),
+            rec.error && React.createElement("p", { className: "say-result error", role: "alert" }, rec.error)));
     }
     function TrialBanner({ contact, onJoin }) {
         const { t } = useT();
@@ -5390,17 +5564,20 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
         };
         return { on: !!path, checks, set };
     }
-    const HW_STATE = { done: "Done", missing: "Not done", voice: "Sent a voice note", "": "Not checked yet" };
+    const HW_STATE = { done: "Done", missing: "Not done", voice: "Sent a voice note", written: "Wrote an answer", "": "Not checked yet" };
+    /* a voice note or written answer for that homework counts as handed in, unless the teacher marked it otherwise */
     function hwStatus(l, r, checks, voiceList) {
         const c = (checks[l.id] || {})[r.id];
         if (c)
             return c;
-        return voiceList.some((v) => v.lessonId === l.id && v.sid === r.id) ? "voice" : "";
+        const mine = voiceList.filter((v) => v.lessonId === l.id && v.sid === r.id);
+        return mine.some((v) => v.kind === "text") ? "written" : mine.length ? "voice" : "";
     }
+    const handedIn = (st) => st === "done" || st === "voice" || st === "written";
     function hwTally(l, people, checks, voiceList) {
         const who = studentsIn(lessonGroups(l), people);
         const st = who.map((r) => hwStatus(l, r, checks, voiceList));
-        return { total: who.length, open: st.filter((x) => !x).length, done: st.filter((x) => x === "done" || x === "voice").length, missing: st.filter((x) => x === "missing").length };
+        return { total: who.length, open: st.filter((x) => !x).length, done: st.filter(handedIn).length, missing: st.filter((x) => x === "missing").length };
     }
     function HomeworkCheck({ lesson, people, hw, voiceList, flash }) {
         const who = studentsIn(lessonGroups(lesson), people);
@@ -5546,15 +5723,14 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
             homeworkOf: (g) => [...lessons].filter((l) => l.homework && forGroup(lessonGroups(l), g) && ((l.due && l.due >= today) || String(l.date || "") >= addDays(today, -14)))
                 .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")))[0] || null,
         };
-        /* a homework reminder skips students who did it or sent a voice note */
+        /* a homework reminder skips students who did it, or sent a voice note or written answer */
         const didIt = (r) => {
             if (kind !== "homework" || !hw)
                 return false;
             const l = ctx.homeworkOf(r.group);
             if (!l)
                 return false;
-            const st = hwStatus(l, r, hw.checks, voiceList);
-            return st === "done" || st === "voice";
+            return handedIn(hwStatus(l, r, hw.checks, voiceList));
         };
         const who = people.filter((r) => forGroup(chosen, r.group));
         const already = who.filter(didIt);
@@ -5676,16 +5852,16 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
                 })))),
             React.createElement("div", { className: "file-sec" },
                 React.createElement("div", { className: "h-row" },
-                    React.createElement("h3", { className: "today-h" }, "Voice notes"),
-                    voices.length > 0 && React.createElement("button", { className: "btn ghost sm", onClick: () => onGo("lessons", { lessons: { mode: "voice" } }) }, "Listen")),
-                voices.length === 0 ? React.createElement("p", { className: "hint" }, "No voice notes yet.") : (React.createElement("ul", { className: "visit-list" }, voices.slice(0, 6).map((v) => {
+                    React.createElement("h3", { className: "today-h" }, "Answers"),
+                    voices.length > 0 && React.createElement("button", { className: "btn ghost sm", onClick: () => onGo("lessons", { lessons: { mode: "voice" } }) }, "Open")),
+                voices.length === 0 ? React.createElement("p", { className: "hint" }, "No written or recorded answers yet.") : (React.createElement("ul", { className: "visit-list" }, voices.slice(0, 6).map((v) => {
                     const rep = replies[v.id];
-                    return (React.createElement("li", { key: v.id },
+                    return (React.createElement("li", { key: v.kind + v.id },
                         React.createElement("span", { className: "visit-date" }, v.at ? fmtShort(String(v.at).slice(0, 10)) : ""),
                         React.createElement("span", { className: "visit-main" },
-                            v.title || "Voice note",
+                            v.title || (v.kind === "text" ? "Written answer" : "Voice note"),
                             ". ",
-                            mmss(v.secs || 0),
+                            v.kind === "text" ? `Wrote: “${snippet(v.text, 40)}”` : mmss(v.secs || 0),
                             !v.heard ? React.createElement("span", { className: "new-chip" }, "New") : rep ? ` Replied ${"★".repeat(rep.stars || 0)}` : "")));
                 })))),
             React.createElement("div", { className: "file-sec" },
@@ -5824,12 +6000,12 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
                     React.createElement("span", { className: "row-main" },
                         React.createElement("span", { className: "row-title" },
                             newVoice,
-                            " new voice ",
-                            newVoice === 1 ? "note" : "notes"),
-                        React.createElement("span", { className: "row-sub" }, "Homework recorded by your students")),
+                            " new ",
+                            newVoice === 1 ? "answer" : "answers"),
+                        React.createElement("span", { className: "row-sub" }, "Homework your students wrote or recorded")),
                     React.createElement("button", { className: "btn sm", onClick: () => onGo("lessons", { lessons: { mode: "voice" } }) },
                         React.createElement(Icon, { name: "play", size: 15 }),
-                        "Listen"))),
+                        "Open"))),
                 hwWaiting.map(({ l, t }) => (React.createElement("div", { key: l.id, className: "wait-block" },
                     React.createElement("div", { className: "wait-row" },
                         React.createElement("span", { className: "row-main" },
@@ -5952,7 +6128,15 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
         const bizH = useBiz(isTeacher ? db : null, userId);
         const progressAll = useCollectionMap("progress", isTeacher);
         const voiceAll = useCollectionMap("voice", isTeacher);
+        const answersAll = useCollectionMap("answers", isTeacher);
+        /* what students handed in: voice notes and written answers together */
+        const handIns = useMemo(() => [
+            ...Object.values(voiceAll.map).map((v) => (Object.assign(Object.assign({}, v), { kind: "voice" }))),
+            ...Object.values(answersAll.map).map((v) => (Object.assign(Object.assign({}, v), { kind: "text" }))),
+        ], [voiceAll.map, answersAll.map]);
+        const handInMap = useMemo(() => Object.fromEntries(handIns.map((v) => [v.kind + ":" + v.id, v])), [handIns]);
         const [voiceSent, setVoiceSent] = useState(() => ls.get("bm:voice", {}) || {});
+        const [writtenSent, setWrittenSent] = useState(() => ls.get("bm:written", {}) || {});
         const flash = (msg) => { setToast(msg); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast(""), 3200); };
         const saveFail = () => flash("That didn't save. Check your connection and try again.");
         useEffect(() => {
@@ -6061,6 +6245,11 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
             setVoiceSent(next);
             ls.set("bm:voice", next);
         };
+        const addWritten = (lessonId, x) => {
+            const next = Object.assign(Object.assign({}, writtenSent), { [lessonId]: [...arr(writtenSent[lessonId]), x].slice(-5) });
+            setWrittenSent(next);
+            ls.set("bm:written", next);
+        };
         const toggleLang = () => { const next = lang === "fr" ? "en" : "fr"; setLang(next); ls.set("bm:lang", next); };
         const toggleDone = (lessonId) => {
             const next = Object.assign({}, done);
@@ -6151,17 +6340,17 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
             screen = (React.createElement(BusinessTeacher, { bizH: bizH, db: db, userId: userId, flash: flash, pay: view.pay, downloads: downloads, onBack: () => { setBizOpen(false); window.scrollTo(0, 0); }, roster: roster, schedule: view.schedule, changes: view.changes, join: view.join, saveJoin: saveContent("join"), groups: groups }));
         }
         else if (fileR) {
-            screen = (React.createElement(StudentFile, { r: fileR, schedule: view.schedule, changes: view.changes, lessons: view.lessons, plans: plansH.on ? plansH.plans : {}, progress: progressAll.map[fileR.id], voiceList: Object.values(voiceAll.map), hw: hwChecks, money: moneyNow, records: records, flash: flash, onBack: () => { setFileOf(null); window.scrollTo(0, 0); }, onGo: goTab }));
+            screen = (React.createElement(StudentFile, { r: fileR, schedule: view.schedule, changes: view.changes, lessons: view.lessons, plans: plansH.on ? plansH.plans : {}, progress: progressAll.map[fileR.id], voiceList: handIns, hw: hwChecks, money: moneyNow, records: records, flash: flash, onBack: () => { setFileOf(null); window.scrollTo(0, 0); }, onGo: goTab }));
         }
         else if (isTeacher) {
             if (current === "today")
-                screen = (React.createElement(TodayTeacher, { people: people, groups: groups, view: view, records: records, plansH: plansH, hw: hwChecks, voiceList: Object.values(voiceAll.map), money: moneyNow, pay: view.pay, db: db, userId: userId, flash: flash, onFile: openFile, onGo: goTab }));
+                screen = (React.createElement(TodayTeacher, { people: people, groups: groups, view: view, records: records, plansH: plansH, hw: hwChecks, voiceList: handIns, money: moneyNow, pay: view.pay, db: db, userId: userId, flash: flash, onFile: openFile, onGo: goTab }));
             else if (current === "classes")
                 screen = (React.createElement(React.Fragment, null,
                     React.createElement(NoticesTeacher, { notices: view.notices, groups: groups, saveNotices: saveContent("notices"), flash: flash }),
                     React.createElement(Classes, { schedule: view.schedule, changes: view.changes, saveChanges: saveContent("changes"), notices: view.notices, saveNotices: saveContent("notices"), isTeacher: true, groups: groups, saveSchedule: saveContent("schedule"), flash: flash, roster: people, att: attToday, lessons: view.lessons })));
             else if (current === "lessons")
-                screen = React.createElement(LessonsTeacher, { key: jump ? JSON.stringify(jump) : "lessons", start: jump && jump.lessons, lessons: view.lessons, groups: groups, saveLessons: saveContent("lessons"), flash: flash, sample: null, db: db, userId: userId, decks: view.decks, saveDecks: saveContent("decks"), roster: roster, people: people, voiceNotes: voiceAll.map, progressMap: progressAll.map, plansH: plansH, hw: hwChecks, openDeck: openDeck, setOpenDeck: setOpenDeck });
+                screen = React.createElement(LessonsTeacher, { key: jump ? JSON.stringify(jump) : "lessons", start: jump && jump.lessons, lessons: view.lessons, groups: groups, saveLessons: saveContent("lessons"), flash: flash, sample: null, db: db, userId: userId, decks: view.decks, saveDecks: saveContent("decks"), roster: roster, people: people, voiceNotes: handInMap, progressMap: progressAll.map, plansH: plansH, hw: hwChecks, openDeck: openDeck, setOpenDeck: setOpenDeck });
             else
                 screen = (React.createElement(StudentsTeacher, { roster: roster, saveRoster: saveRoster, pay: view.pay, savePay: saveContent("pay"), settings: view.settings, saveSettings: saveContent("settings"), lessons: view.lessons, decks: view.decks, schedule: view.schedule, changes: view.changes, places: bizH.biz.places, downloads: downloads, teacherName: bizH.biz.teacher.name || view.pay.accountName, money: moneyNow, records: records, flash: flash, startOpen: jump && jump.openId, onFile: openFile, key: jump && jump.openId ? "open-" + jump.openId : "students" }));
         }
@@ -6183,7 +6372,7 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
             else if (current === "words")
                 screen = React.createElement(WordsStudent, { decks: view.decks, me: meR });
             else if (current === "homework")
-                screen = React.createElement(HomeworkStudent, { lessons: view.lessons, me: meR, done: done, onToggle: toggleDone, prog: progDoc, voiceSent: voiceSent, onVoiceSent: addVoiceSent });
+                screen = React.createElement(HomeworkStudent, { lessons: view.lessons, me: meR, done: done, onToggle: toggleDone, prog: progDoc, voiceSent: voiceSent, onVoiceSent: addVoiceSent, written: writtenSent, onWritten: addWritten });
             else if (current === "progress")
                 screen = React.createElement(ProgressStudent, { me: meR, prog: progDoc });
             else if (current === "pay")
@@ -6192,7 +6381,7 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
                 screen = React.createElement(Classes, { schedule: view.schedule, changes: view.changes, me: meR, st: st, updated: st && st.at ? st.at : null });
         }
         const today = todayISO();
-        const voiceNew = isTeacher ? Object.values(voiceAll.map).filter((v) => !v.heard).length : 0;
+        const voiceNew = isTeacher ? handIns.filter((v) => !v.heard).length : 0;
         const hwCount = isTeacher ? 0 : (trialOn ? [trialLesson(lang), ...view.lessons] : view.lessons).filter((l) => l.homework && forGroup(lessonGroups(l), meR.group) && !done[l.id] && (!l.due || l.due >= today)).length;
         const fresh = isTeacher && rosterH.ready && roster.length === 0 && !view.lessons.length && !view.schedule.length;
         return (React.createElement(SoloCtx.Provider, { value: solo },
@@ -6218,7 +6407,7 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
                             React.createElement(Icon, { name: t.icon, size: 22 }),
                             React.createElement("span", { className: "tab-label" }, t.label),
                             t.id === "homework" && hwCount > 0 && React.createElement("span", { className: "badge", "aria-label": `${hwCount}` }, hwCount),
-                            t.id === "lessons" && voiceNew > 0 && React.createElement("span", { className: "badge", "aria-label": `${voiceNew} new voice notes` }, voiceNew))))))))));
+                            t.id === "lessons" && voiceNew > 0 && React.createElement("span", { className: "badge", "aria-label": `${voiceNew} new answers` }, voiceNew))))))))));
     }
     ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(App, null));
 })();

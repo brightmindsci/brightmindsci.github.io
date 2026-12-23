@@ -457,7 +457,7 @@ a.btn{text-decoration:none}
 .hw-btns{display:flex;flex-wrap:wrap;gap:6px}
 .hw-btns .btn.yes[aria-pressed="true"]{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
 .hw-btns .btn.no[aria-pressed="true"]{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
-.hw-st.done,.hw-st.voice{color:var(--ok);font-weight:700}
+.hw-st.done,.hw-st.voice,.hw-st.written{color:var(--ok);font-weight:700}
 .hw-st.missing{color:var(--bad);font-weight:700}
 .hw .hw-check>li{border-bottom-color:var(--rule-strong)}
 
@@ -597,3 +597,14 @@ a.btn{text-decoration:none}
 .stat-tiles span{font-size:13px;color:var(--ink-soft)}
 .test-split{font-size:15px;font-weight:700;margin-bottom:6px}
 .lt-anon{margin:0 0 10px}
+
+/* written homework answers */
+.answer-btns{display:flex;flex-wrap:wrap;gap:8px}
+.write-panel .sub-h{display:block;margin:0 0 2px}
+.write-panel .hint{margin:0 0 8px}
+.answer-box{min-height:112px;font-size:16px;line-height:1.45}
+.say-write{margin-top:8px}
+.say-write.listening{border-color:var(--flag);color:var(--flag)}
+.written-sent{margin-bottom:8px}
+.written-sent .voice-sent{margin-bottom:4px}
+.written-text{white-space:pre-wrap;margin:0 0 10px;padding:10px 12px;border-radius:12px;background:var(--accent-soft);color:var(--ink);font-size:15px;line-height:1.45}

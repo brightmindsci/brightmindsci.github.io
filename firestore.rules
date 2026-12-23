@@ -21,6 +21,19 @@ service cloud.firestore {
         && d.mime is string && d.mime.size() <= 40
         && d.at is string && d.at.size() <= 40;
     }
+    // A student's written homework answer: only for a real student code, and only these fields.
+    function validAnswer(d) {
+      return d.keys().hasOnly(['sid', 'code', 'name', 'group', 'title', 'lessonId', 'text', 'at'])
+        && d.code is string && d.code.size() <= 10
+        && exists(/databases/$(database)/documents/students/$(d.code))
+        && get(/databases/$(database)/documents/students/$(d.code)).data.id == d.sid
+        && d.text is string && d.text.size() > 0 && d.text.size() <= 2000
+        && d.title is string && d.title.size() <= 200
+        && d.lessonId is string && d.lessonId.size() <= 60
+        && d.name is string && d.name.size() <= 120
+        && d.group is string && d.group.size() <= 120
+        && d.at is string && d.at.size() <= 40;
+    }
     match /site/content {
       allow read: if true;
       allow write: if isTeacher();
@@ -44,6 +57,10 @@ service cloud.firestore {
           && request.resource.data.d.size() <= 700000;
         allow read, delete: if isTeacher();
       }
+    }
+    match /answers/{aid} {
+      allow create: if isTeacher() || validAnswer(request.resource.data);
+      allow read, update, delete: if isTeacher();
     }
     // An anonymous count of the free trial's level tests: who it was for and the level, nothing else.
     match /tests/{tid} {

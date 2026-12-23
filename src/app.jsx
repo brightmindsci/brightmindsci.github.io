@@ -235,12 +235,17 @@ const STR = {
     starsN: (n) => `${n} ${n === 1 ? "star" : "stars"}`, starsOf: (s, n) => `${s} ${s === 1 ? "star" : "stars"} out of ${n}!`, playAgain: "Play again",
     pictureN: (k) => `Picture ${k}`, cardN: (k) => `Card ${k}`, pairsFound: (a, b) => `${a} of ${b} pairs`, movesN: (n) => `${n} ${n === 1 ? "try" : "tries"}`,
     allPairs: (n) => `You found all the pairs in ${n} tries!`, memoryHow: "Find each picture and its word. Tap two cards.",
+    writeAnswer: "Write my answer", writeAnother: "Write another answer", writeHint: "Type your answer in English. You can also tap the microphone and say it: your words are written for you.",
+    writeLabel: "Your answer", sayToWrite: "Say it", writtenSent: (d) => `Written answer sent to your teacher, ${d}`,
+    writtenFail: "It didn't send. Check your internet and try again. Your answer is kept on this phone.",
+    writtenNotReady: "Written answers aren't switched on yet. Let your teacher know, then try again later. Your answer is kept on this phone.",
+    trialWrittenSent: "In the real app, your answer goes to your teacher, who replies here with stars and advice.",
     recordAnswer: "Record my answer", recordAnother: "Record another answer", recordHint: "Say your homework out loud. You can listen before you send it. Up to 2 minutes.",
     startRec: "Start recording", stopRec: "Stop", sendTeacher: "Send to my teacher", sending: "Sending...", cancel: "Cancel",
     voiceSent: (d) => `Sent to your teacher, ${d}`, voiceFail: "It didn't send. Check your internet and try again.",
     voiceTooLong: "That recording is too long. Try one under 2 minutes.",
     voiceNotReady: "Voice notes aren't switched on yet. Let your teacher know, then try again later. Your recording is still here.",
-    voiceSlow: "It's taking a long time. Check your internet, then tap Send again.", teacherReplied: "Your teacher listened to your recording",
+    voiceSlow: "It's taking a long time. Check your internet, then tap Send again.", teacherReplied: "Your teacher's reply",
     progressTitle: "What I can do", skillsCount: (n) => (n === 1 ? "thing I can do in English" : "things I can do in English"),
     starsFromTeacher: (n) => `${n} ${n === 1 ? "star" : "stars"} from my teacher`, loadingProgress: "Opening your progress...",
     noSkillsYet: "After your classes, your teacher ticks off what you can do. It will show up here.", comingNext: "Coming next", canDoSince: (d) => `Since ${d}`,
@@ -368,12 +373,17 @@ const STR = {
     starsN: (n) => `${n} étoile${n > 1 ? "s" : ""}`, starsOf: (s, n) => `${s} étoile${s > 1 ? "s" : ""} sur ${n} !`, playAgain: "Rejouer",
     pictureN: (k) => `Image ${k}`, cardN: (k) => `Carte ${k}`, pairsFound: (a, b) => `${a} paire${a > 1 ? "s" : ""} sur ${b}`, movesN: (n) => `${n} essai${n > 1 ? "s" : ""}`,
     allPairs: (n) => `Tu as trouvé toutes les paires en ${n} essais !`, memoryHow: "Trouve chaque image et son mot. Touche deux cartes.",
+    writeAnswer: "Écrire ma réponse", writeAnother: "Écrire une autre réponse", writeHint: "Écrivez votre réponse en anglais. Vous pouvez aussi toucher le micro et la dire : vos mots s'écrivent tout seuls.",
+    writeLabel: "Votre réponse", sayToWrite: "La dire", writtenSent: (d) => `Réponse écrite envoyée au professeur, ${d}`,
+    writtenFail: "L'envoi n'a pas marché. Vérifiez votre connexion et réessayez. Votre réponse est gardée sur ce téléphone.",
+    writtenNotReady: "Les réponses écrites ne sont pas encore activées. Prévenez votre professeur, puis réessayez plus tard. Votre réponse est gardée sur ce téléphone.",
+    trialWrittenSent: "Dans la vraie application, votre réponse part chez le professeur, qui répond ici avec des étoiles et des conseils.",
     recordAnswer: "Enregistrer ma réponse", recordAnother: "Enregistrer une autre réponse", recordHint: "Dites vos devoirs à voix haute. Vous pourrez écouter avant d'envoyer. 2 minutes au maximum.",
     startRec: "Commencer l'enregistrement", stopRec: "Arrêter", sendTeacher: "Envoyer au professeur", sending: "Envoi...", cancel: "Annuler",
     voiceSent: (d) => `Envoyé au professeur, ${d}`, voiceFail: "L'envoi n'a pas marché. Vérifiez votre connexion et réessayez.",
     voiceTooLong: "Cet enregistrement est trop long. Essayez en moins de 2 minutes.",
     voiceNotReady: "Les messages vocaux ne sont pas encore activés. Prévenez votre professeur, puis réessayez plus tard. Votre enregistrement est toujours là.",
-    voiceSlow: "Ça prend du temps. Vérifiez votre connexion, puis touchez Envoyer à nouveau.", teacherReplied: "Votre professeur a écouté votre enregistrement",
+    voiceSlow: "Ça prend du temps. Vérifiez votre connexion, puis touchez Envoyer à nouveau.", teacherReplied: "La réponse de votre professeur",
     progressTitle: "Ce que je sais faire", skillsCount: (n) => (n > 1 ? "choses que je sais faire en anglais" : "chose que je sais faire en anglais"),
     starsFromTeacher: (n) => `${n} étoile${n > 1 ? "s" : ""} de mon professeur`, loadingProgress: "Ouverture de vos progrès...",
     noSkillsYet: "Après les cours, votre professeur coche ce que vous savez faire. Ça s'affichera ici.", comingNext: "Bientôt", canDoSince: (d) => `Depuis le ${d}`,
@@ -1738,7 +1748,7 @@ function LessonEntry({ lesson: l, teacher = false, isDone = false, onToggle, onE
               </button>
             )}
             {!teacher && !isDone && pastDue && <p className="late">{t("pastDue")}</p>}
-            {!teacher && voice && (voice.trial ? <TrialVoice /> : <VoiceHomework lesson={l} me={voice.me} sent={voice.sent} reply={voice.reply} onSent={voice.onSent} />)}
+            {!teacher && voice && <HomeworkAnswer lesson={l} voice={voice} />}
             {teacher && hwCheck}
           </div>
         )}
@@ -1846,7 +1856,7 @@ function LessonsTeacher({ lessons, groups, saveLessons, flash, sample, db, userI
           <button aria-pressed={mode === "lessons"} onClick={() => setMode("lessons")}>Lessons</button>
           <button aria-pressed={mode === "words"} onClick={() => { pending.current = null; setMode("words"); }}>Vocab</button>
           <button aria-pressed={mode === "library"} onClick={() => { pending.current = null; setMode("library"); setLibKey((k) => k + 1); }}>Library</button>
-          <button aria-pressed={mode === "voice"} onClick={() => { pending.current = null; setMode("voice"); }}>Voice{newVoice ? <span className="seg-count" aria-label={`${newVoice} new`}>{newVoice}</span> : ""}</button>
+          <button aria-pressed={mode === "voice"} onClick={() => { pending.current = null; setMode("voice"); }}>Answers{newVoice ? <span className="seg-count" aria-label={`${newVoice} new`}>{newVoice}</span> : ""}</button>
         </div>
       )}
       {mode === "words" ? <WordsTeacher embedded decks={decks} groups={groups} saveDecks={saveDecks} openId={openDeck} setOpenId={setOpenDeck} sample={sample} />
@@ -1962,60 +1972,189 @@ function useCollectionMap(path, on) {
 }
 const saveReply = (sid, vid, reply) => FB.db.doc("progress/" + sid).set({ replies: { [vid]: reply }, updated: new Date().toISOString() }, { merge: true });
 
-function VoiceHomework({ lesson, me, sent = [], reply, onSent }) {
-  const { t, lang } = useT();
-  const rec = useRecorder(120);
-  const [open, setOpen] = useState(false);
+/* answers/{id}: a student's written homework, { sid, code, name, group, title, lessonId, text, at } (+ heard, replied by the teacher) */
+const ANSWER_MAX = 2000;
+async function sendAnswer(text, lesson, me) {
+  const ref = FB.db.collection("answers").doc(uid() + uid());
+  await Promise.race([
+    ref.set({
+      sid: me.id, code: me.code, name: String(me.name || "").slice(0, 120), group: String(me.group || "").slice(0, 120),
+      title: String(lesson.title || "").slice(0, 200), lessonId: String(lesson.id || "").slice(0, 60),
+      text: String(text).slice(0, ANSWER_MAX), at: new Date().toISOString(),
+    }),
+    new Promise((_, rej) => setTimeout(() => rej(new Error("slow")), 30000)),
+  ]);
+  return ref.id;
+}
+/* the teacher's copy of what a student handed in: a voice note or a written answer */
+const handInPath = (v) => (v.kind === "text" ? "answers/" : "voice/") + v.id;
+
+/* Speech to text in English, for saying an answer instead of typing it (the phone's keyboard microphone works too). */
+function useDictation(onText) {
+  const { t } = useT();
+  const [listening, setListening] = useState(false);
+  const [err, setErr] = useState("");
+  const ref = useRef(null);
+  const cb = useRef(onText);
+  cb.current = onText;
+  useEffect(() => () => { try { if (ref.current) ref.current.abort(); } catch (e) { /* stopped */ } }, []);
+  const start = () => {
+    setErr("");
+    try { if (canSpeak) window.speechSynthesis.cancel(); } catch (e) { /* nothing playing */ }
+    let r;
+    try { r = new SpeechRec(); } catch (e) { setErr(t("micNo")); return; }
+    ref.current = r;
+    r.lang = "en-US"; r.interimResults = false; r.continuous = false; r.maxAlternatives = 1;
+    let got = false;
+    r.onresult = (e) => {
+      got = true;
+      let said = "";
+      for (let i = e.resultIndex || 0; i < e.results.length; i++) said += " " + e.results[i][0].transcript;
+      said = said.trim();
+      if (said) cb.current(said);
+    };
+    r.onerror = (e) => { got = true; setErr(e.error === "not-allowed" || e.error === "service-not-allowed" ? t("micBlocked") : e.error === "no-speech" ? t("micNothing") : t("micNo")); };
+    r.onend = () => { setListening(false); if (!got) setErr(t("micNothing")); };
+    try { r.start(); setListening(true); } catch (e) { setErr(t("micNo")); }
+  };
+  const stop = () => { try { if (ref.current) ref.current.stop(); } catch (e) { /* stopped */ } };
+  return { on: !!SpeechRec, listening, err, start, stop };
+}
+const addSaid = (text, said) => {
+  const before = String(text || "").replace(/\s+$/, "");
+  const fresh = !before || /[.!?]$/.test(before);
+  const piece = fresh ? said.charAt(0).toUpperCase() + said.slice(1) : said;
+  return (before ? before + " " : "") + piece;
+};
+
+function HomeworkReply({ reply }) {
+  const { t } = useT();
+  return (
+    <div className="voice-reply">
+      <p className="voice-stars" aria-label={t("starsN", reply.stars || 0)}>{Array.from({ length: reply.stars || 0 }, (_, k) => <Icon key={k} name="star" size={20} />)}</p>
+      {reply.note && <p className="voice-note">“{reply.note}”</p>}
+      <p className="muted small">{t("teacherReplied")}</p>
+    </div>
+  );
+}
+
+/* Writing an answer: kept on the phone as a draft until it's sent. In the free trial nothing is sent. */
+function WritePanel({ lesson, me, trial, onSent, onClose }) {
+  const { t } = useT();
+  const key = "bm:draft:" + lesson.id;
+  const [text, setText] = useState(() => (trial ? "" : String(ls.get(key, "") || "")));
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
-  if (!canRecord || !me || me.id === "guest" || !me.code) return null;
-  const last = sent[sent.length - 1];
+  const [msg, setMsg] = useState("");
+  const put = (v) => { setText(v); setMsg(""); if (!trial) ls.set(key, v); };
+  const dict = useDictation((said) => setText((x) => { const v = addSaid(x, said).slice(0, ANSWER_MAX); if (!trial) ls.set(key, v); return v; }));
+  const id = "answer-" + lesson.id;
+  const send = async () => {
+    const body = text.trim();
+    if (!body) return;
+    if (trial) { setMsg(t("trialWrittenSent")); return; }
+    setBusy(true); setErr("");
+    try {
+      const aid = await sendAnswer(body, lesson, me);
+      ls.set(key, "");
+      onSent({ id: aid, at: new Date().toISOString(), text: body });
+      onClose();
+    } catch (e) {
+      const why = (e && (e.code || e.message)) || "";
+      setErr(/permission/i.test(why) ? t("writtenNotReady") : why === "slow" ? t("voiceSlow") : t("writtenFail"));
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="recorder write-panel">
+      <label className="sub-h" htmlFor={id}>{t("writeLabel")}</label>
+      <p className="hint">{dict.on ? t("writeHint") : t("writeHint").split(". ")[0] + "."}</p>
+      <textarea id={id} className="inp answer-box" rows={4} maxLength={ANSWER_MAX} lang="en" value={text} onChange={(e) => put(e.target.value)} />
+      {dict.on && (
+        <button type="button" className={"btn ghost sm say-write" + (dict.listening ? " listening" : "")} onClick={dict.listening ? dict.stop : dict.start} aria-pressed={dict.listening}>
+          <Icon name="mic" size={16} />{dict.listening ? t("speakNow") : t("sayToWrite")}
+        </button>
+      )}
+      {dict.err && <p className="say-result error" role="alert">{dict.err}</p>}
+      <div className="pay-actions">
+        <button className="btn" onClick={send} disabled={busy || !text.trim()}>{busy ? t("sending") : t("sendTeacher")}</button>
+        <button className="btn ghost sm" onClick={onClose} disabled={busy}>{t("cancel")}</button>
+      </div>
+      {msg && <p className="say-result good" role="status">{msg}</p>}
+      {err && <p className="say-result error" role="alert">{err}</p>}
+    </div>
+  );
+}
+
+function VoicePanel({ lesson, me, onSent, onClose }) {
+  const { t } = useT();
+  const rec = useRecorder(120);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
   const send = async () => {
     setBusy(true); setErr("");
     try {
       const id = await sendVoice(rec.blob, rec.secs, lesson, me);
       onSent({ id, at: new Date().toISOString(), secs: rec.secs });
-      rec.reset(); setOpen(false);
+      rec.reset(); onClose();
     } catch (e) {
       const why = (e && (e.code || e.message)) || "";
       setErr(why === "too-long" ? t("voiceTooLong") : /permission/i.test(why) ? t("voiceNotReady") : why === "slow" ? t("voiceSlow") : t("voiceFail"));
+      setBusy(false);
     }
-    setBusy(false);
   };
   return (
-    <div className="voice-hw">
-      {reply && (
-        <div className="voice-reply">
-          <p className="voice-stars" aria-label={t("starsN", reply.stars || 0)}>{Array.from({ length: reply.stars || 0 }, (_, k) => <Icon key={k} name="star" size={20} />)}</p>
-          {reply.note && <p className="voice-note">“{reply.note}”</p>}
-          <p className="muted small">{t("teacherReplied")}</p>
-        </div>
-      )}
-      {last && !open && <p className="muted small voice-sent"><Icon name="check" size={14} />{t("voiceSent", fmtDate(last.at.slice(0, 10), lang))}</p>}
-      {!open ? (
-        <button className="btn ghost sm" onClick={() => setOpen(true)}><Icon name="mic" size={16} />{sent.length ? t("recordAnother") : t("recordAnswer")}</button>
+    <div className="recorder">
+      <p className="hint">{t("recordHint")}</p>
+      {rec.state === "recording" ? (
+        <button className="btn rec" onClick={rec.stop}><Icon name="stop" size={16} />{t("stopRec")} · {mmss(rec.secs)}</button>
+      ) : rec.state === "done" ? (
+        <>
+          <audio controls src={rec.url} className="voice-audio" />
+          <div className="pay-actions">
+            <button className="btn" onClick={send} disabled={busy}>{busy ? t("sending") : t("sendTeacher")}</button>
+            <button className="btn ghost sm" onClick={rec.reset} disabled={busy}>{t("recordAgain")}</button>
+          </div>
+        </>
       ) : (
-        <div className="recorder">
-          <p className="hint">{t("recordHint")}</p>
-          {rec.state === "recording" ? (
-            <button className="btn rec" onClick={rec.stop}><Icon name="stop" size={16} />{t("stopRec")} · {mmss(rec.secs)}</button>
-          ) : rec.state === "done" ? (
-            <>
-              <audio controls src={rec.url} className="voice-audio" />
-              <div className="pay-actions">
-                <button className="btn" onClick={send} disabled={busy}>{busy ? t("sending") : t("sendTeacher")}</button>
-                <button className="btn ghost sm" onClick={rec.reset} disabled={busy}>{t("recordAgain")}</button>
-              </div>
-            </>
-          ) : (
-            <div className="pay-actions">
-              <button className="btn" onClick={rec.start}><Icon name="mic" size={16} />{t("startRec")}</button>
-              <button className="btn ghost sm" onClick={() => { rec.reset(); setOpen(false); }}>{t("cancel")}</button>
-            </div>
-          )}
-          {(rec.error || err) && <p className="say-result error" role="alert">{rec.error || err}</p>}
+        <div className="pay-actions">
+          <button className="btn" onClick={rec.start}><Icon name="mic" size={16} />{t("startRec")}</button>
+          <button className="btn ghost sm" onClick={() => { rec.reset(); onClose(); }}>{t("cancel")}</button>
         </div>
       )}
+      {(rec.error || err) && <p className="say-result error" role="alert">{rec.error || err}</p>}
+    </div>
+  );
+}
+
+/* Under each homework: the teacher's reply, what was sent, and "Write my answer" / "Record my answer". */
+function HomeworkAnswer({ lesson, voice }) {
+  const { t, lang } = useT();
+  const [panel, setPanel] = useState("");
+  const trial = !!voice.trial;
+  const me = voice.me;
+  if (!trial && (!me || me.id === "guest" || !me.code)) return null;
+  const lastW = arr(voice.written).slice(-1)[0];
+  const lastV = arr(voice.sent).slice(-1)[0];
+  const day = (x) => fmtDate(String(x.at || "").slice(0, 10), lang);
+  return (
+    <div className="voice-hw">
+      {trial ? <TrialReply /> : voice.reply && <HomeworkReply reply={voice.reply} />}
+      {lastW && panel !== "write" && (
+        <div className="written-sent">
+          <p className="muted small voice-sent"><Icon name="check" size={14} />{t("writtenSent", day(lastW))}</p>
+          <p className="written-text">{lastW.text}</p>
+        </div>
+      )}
+      {lastV && panel !== "voice" && <p className="muted small voice-sent"><Icon name="check" size={14} />{t("voiceSent", day(lastV))}</p>}
+      {!panel && (
+        <div className="answer-btns">
+          <button className="btn ghost sm" onClick={() => setPanel("write")}><Icon name="pencil" size={16} />{lastW ? t("writeAnother") : t("writeAnswer")}</button>
+          {canRecord && <button className="btn ghost sm" onClick={() => setPanel("voice")}><Icon name="mic" size={16} />{trial ? t("trialTryRecord") : lastV ? t("recordAnother") : t("recordAnswer")}</button>}
+        </div>
+      )}
+      {panel === "write" && <WritePanel lesson={lesson} me={me} trial={trial} onSent={voice.onWritten || (() => {})} onClose={() => setPanel("")} />}
+      {panel === "voice" && (trial ? <TrialRecorder onClose={() => setPanel("")} /> : <VoicePanel lesson={lesson} me={me} onSent={voice.onSent} onClose={() => setPanel("")} />)}
     </div>
   );
 }
@@ -2059,7 +2198,7 @@ function PracticeSay({ items }) {
   );
 }
 
-function HomeworkStudent({ lessons, me, done, onToggle, prog, voiceSent = {}, onVoiceSent }) {
+function HomeworkStudent({ lessons, me, done, onToggle, prog, voiceSent = {}, onVoiceSent, written = {}, onWritten }) {
   const { t } = useT();
   const replies = Object.values((prog && prog.replies) || {});
   const replyFor = (id) => replies.filter((r) => r.lessonId === id).sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")))[0];
@@ -2071,7 +2210,7 @@ function HomeworkStudent({ lessons, me, done, onToggle, prog, voiceSent = {}, on
         <ol className="entries">
           {list.map((l) => (
             <LessonEntry key={l.id} lesson={l} isDone={!!done[l.id]} onToggle={() => onToggle(l.id)}
-              voice={l.sample ? { trial: true } : me && me.id !== "guest" ? { me, sent: arr(voiceSent[l.id]), reply: replyFor(l.id), onSent: (x) => onVoiceSent(l.id, x) } : null} />
+              voice={l.sample ? { trial: true } : me && me.id !== "guest" ? { me, sent: arr(voiceSent[l.id]), reply: replyFor(l.id), onSent: (x) => onVoiceSent(l.id, x), written: arr(written[l.id]), onWritten: (x) => onWritten(l.id, x) } : null} />
           ))}
         </ol>
       )}
@@ -3673,8 +3812,9 @@ function SkillsEditor({ student, courses, planCourseIds, prog, onBack, flash }) 
   );
 }
 
-/* ---------- the teacher's voice-note inbox ---------- */
-function VoiceNote({ v, reply, flash }) {
+/* ---------- the teacher's answers inbox: voice notes and written answers ---------- */
+function HandInNote({ v, reply, flash }) {
+  const isText = v.kind === "text";
   const [url, setUrl] = useState("");
   const [failed, setFailed] = useState(false);
   const [stars, setStars] = useState(reply ? reply.stars || 0 : 0);
@@ -3683,20 +3823,23 @@ function VoiceNote({ v, reply, flash }) {
   useEffect(() => {
     let live = true;
     let made = "";
-    loadVoice(v).then((u) => { made = u; if (live) setUrl(u); else URL.revokeObjectURL(u); }, () => { if (live) setFailed(true); });
-    if (!v.heard) FB.db.doc("voice/" + v.id).set({ heard: true }, { merge: true }).catch(() => {});
+    if (!isText) loadVoice(v).then((u) => { made = u; if (live) setUrl(u); else URL.revokeObjectURL(u); }, () => { if (live) setFailed(true); });
+    if (!v.heard) FB.db.doc(handInPath(v)).set({ heard: true }, { merge: true }).catch(() => {});
     return () => { live = false; if (made) URL.revokeObjectURL(made); };
   }, [v.id]);
   const send = () => {
     setBusy(true);
     const r = { stars, note: note.trim(), title: v.title || "", lessonId: v.lessonId || "", at: todayISO() };
-    Promise.all([saveReply(v.sid, v.id, r), FB.db.doc("voice/" + v.id).set({ heard: true, replied: true }, { merge: true })])
+    Promise.all([saveReply(v.sid, v.id, r), FB.db.doc(handInPath(v)).set({ heard: true, replied: true }, { merge: true })])
       .then(() => flash(`Reply sent. ${v.name} sees it under that homework.`), () => flash("That didn't save. Check your connection and try again."))
       .then(() => setBusy(false));
   };
+  const remove = () => (isText ? FB.db.doc(handInPath(v)).delete() : deleteVoice(v))
+    .then(() => flash(isText ? "Answer deleted." : "Recording deleted."), () => flash("That didn't delete. Try again."));
   return (
     <div className="voice-open">
-      {failed ? <p className="say-result error">This recording didn't load. Check your connection and try again.</p>
+      {isText ? <p className="written-text sel">{v.text}</p>
+        : failed ? <p className="say-result error">This recording didn't load. Check your connection and try again.</p>
         : url ? <audio controls src={url} className="voice-audio" /> : <p className="muted small">Loading the recording...</p>}
       <p className="sub-h">Your reply</p>
       <div className="star-pick" role="group" aria-label="Stars">
@@ -3707,36 +3850,39 @@ function VoiceNote({ v, reply, flash }) {
         ))}
       </div>
       <Field label="A short note (optional)">
-        <textarea className="inp" rows={2} value={note} placeholder="Great pronunciation! Next time, say 'three' with your tongue between your teeth." onChange={(e) => setNote(e.target.value)} />
+        <textarea className="inp" rows={2} value={note} placeholder={isText ? "Well done! Remember: she goes, he goes, with an s." : "Great pronunciation! Next time, say 'three' with your tongue between your teeth."} onChange={(e) => setNote(e.target.value)} />
       </Field>
       <div className="pay-actions">
         <button className="btn" onClick={send} disabled={busy || (!stars && !note.trim())}>{reply ? "Update reply" : "Send reply"}</button>
-        <ConfirmButton label="Delete recording" onConfirm={() => deleteVoice(v).then(() => flash("Recording deleted."), () => flash("That didn't delete. Try again."))} />
+        <ConfirmButton label={isText ? "Delete answer" : "Delete recording"} onConfirm={remove} />
       </div>
     </div>
   );
 }
+const snippet = (x, n = 60) => { const s = String(x || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; };
 function VoiceInbox({ notes, progressMap, flash }) {
   const [openId, setOpenId] = useState(null);
   const list = Object.values(notes).sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")));
-  if (!list.length) return <Empty text="When students record their homework, their voice notes show up here." />;
+  if (!list.length) return <Empty text="When students write or record their homework, their answers show up here." />;
   return (
     <ul className="rows voice-list">
       {list.map((v) => {
+        const key = v.kind + ":" + v.id;
         const reply = ((progressMap[v.sid] || {}).replies || {})[v.id];
-        const isOpen = openId === v.id;
+        const isOpen = openId === key;
         const d = v.at ? new Date(v.at) : null;
         const when = d ? d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) + ", " + d.toTimeString().slice(0, 5) : "";
+        const what = v.kind === "text" ? `Wrote: “${snippet(v.text)}”` : `Voice note, ${mmss(v.secs || 0)}`;
         return (
-          <li key={v.id}>
-            <button className="row-btn" aria-expanded={isOpen} onClick={() => setOpenId(isOpen ? null : v.id)}>
+          <li key={key}>
+            <button className="row-btn" aria-expanded={isOpen} onClick={() => setOpenId(isOpen ? null : key)}>
               <span className="row-main">
                 <span className="row-title">{v.name}{!v.heard && <span className="new-chip">New</span>}</span>
-                <span className="row-sub">{v.title ? v.title + ". " : ""}{when}. {mmss(v.secs || 0)}{reply ? `. Replied${reply.stars ? " " + "★".repeat(reply.stars) : ""}` : ""}</span>
+                <span className="row-sub">{v.title ? v.title + ". " : ""}{what}. {when}{reply ? `. Replied${reply.stars ? " " + "★".repeat(reply.stars) : ""}` : ""}</span>
               </span>
-              <Icon name={isOpen ? "x" : "play"} size={16} />
+              <Icon name={isOpen ? "x" : v.kind === "text" ? "pencil" : "play"} size={16} />
             </button>
-            {isOpen && <VoiceNote v={v} reply={reply} flash={flash} />}
+            {isOpen && <HandInNote v={v} reply={reply} flash={flash} />}
           </li>
         );
       })}
@@ -4546,38 +4692,36 @@ function TrialWords({ decks, me }) {
   return <WordsStudent decks={all} me={me} />;
 }
 /* Recording works, but stays on the phone. A sample reply shows what the teacher sends back. */
-function TrialVoice() {
+function TrialReply() {
+  const { t } = useT();
+  return (
+    <div className="voice-reply trial-reply">
+      <p className="muted small">{t("trialReplyLabel")}</p>
+      <p className="voice-stars" aria-label={t("starsN", 3)}>{[0, 1, 2].map((k) => <Icon key={k} name="star" size={20} />)}</p>
+      <p className="voice-note">“{t("trialReplyNote")}”</p>
+    </div>
+  );
+}
+function TrialRecorder({ onClose }) {
   const { t } = useT();
   const rec = useRecorder(60);
-  const [open, setOpen] = useState(false);
   return (
-    <div className="voice-hw">
-      <div className="voice-reply trial-reply">
-        <p className="muted small">{t("trialReplyLabel")}</p>
-        <p className="voice-stars" aria-label={t("starsN", 3)}>{[0, 1, 2].map((k) => <Icon key={k} name="star" size={20} />)}</p>
-        <p className="voice-note">“{t("trialReplyNote")}”</p>
-      </div>
-      {canRecord && (!open ? (
-        <button className="btn ghost sm" onClick={() => setOpen(true)}><Icon name="mic" size={16} />{t("trialTryRecord")}</button>
+    <div className="recorder">
+      <p className="hint">{t("trialVoiceHint")}</p>
+      {rec.state === "recording" ? (
+        <button className="btn rec" onClick={rec.stop}><Icon name="stop" size={16} />{t("stopRec")} · {mmss(rec.secs)}</button>
+      ) : rec.state === "done" ? (
+        <>
+          <audio controls src={rec.url} className="voice-audio" />
+          <div className="pay-actions"><button className="btn ghost sm" onClick={rec.reset}>{t("recordAgain")}</button><button className="btn ghost sm" onClick={() => { rec.reset(); onClose(); }}>{t("cancel")}</button></div>
+        </>
       ) : (
-        <div className="recorder">
-          <p className="hint">{t("trialVoiceHint")}</p>
-          {rec.state === "recording" ? (
-            <button className="btn rec" onClick={rec.stop}><Icon name="stop" size={16} />{t("stopRec")} · {mmss(rec.secs)}</button>
-          ) : rec.state === "done" ? (
-            <>
-              <audio controls src={rec.url} className="voice-audio" />
-              <div className="pay-actions"><button className="btn ghost sm" onClick={rec.reset}>{t("recordAgain")}</button></div>
-            </>
-          ) : (
-            <div className="pay-actions">
-              <button className="btn" onClick={rec.start}><Icon name="mic" size={16} />{t("startRec")}</button>
-              <button className="btn ghost sm" onClick={() => { rec.reset(); setOpen(false); }}>{t("cancel")}</button>
-            </div>
-          )}
-          {rec.error && <p className="say-result error" role="alert">{rec.error}</p>}
+        <div className="pay-actions">
+          <button className="btn" onClick={rec.start}><Icon name="mic" size={16} />{t("startRec")}</button>
+          <button className="btn ghost sm" onClick={() => { rec.reset(); onClose(); }}>{t("cancel")}</button>
         </div>
-      ))}
+      )}
+      {rec.error && <p className="say-result error" role="alert">{rec.error}</p>}
     </div>
   );
 }
@@ -5162,16 +5306,19 @@ function useHomeworkChecks(db, userId) {
   };
   return { on: !!path, checks, set };
 }
-const HW_STATE = { done: "Done", missing: "Not done", voice: "Sent a voice note", "": "Not checked yet" };
+const HW_STATE = { done: "Done", missing: "Not done", voice: "Sent a voice note", written: "Wrote an answer", "": "Not checked yet" };
+/* a voice note or written answer for that homework counts as handed in, unless the teacher marked it otherwise */
 function hwStatus(l, r, checks, voiceList) {
   const c = (checks[l.id] || {})[r.id];
   if (c) return c;
-  return voiceList.some((v) => v.lessonId === l.id && v.sid === r.id) ? "voice" : "";
+  const mine = voiceList.filter((v) => v.lessonId === l.id && v.sid === r.id);
+  return mine.some((v) => v.kind === "text") ? "written" : mine.length ? "voice" : "";
 }
+const handedIn = (st) => st === "done" || st === "voice" || st === "written";
 function hwTally(l, people, checks, voiceList) {
   const who = studentsIn(lessonGroups(l), people);
   const st = who.map((r) => hwStatus(l, r, checks, voiceList));
-  return { total: who.length, open: st.filter((x) => !x).length, done: st.filter((x) => x === "done" || x === "voice").length, missing: st.filter((x) => x === "missing").length };
+  return { total: who.length, open: st.filter((x) => !x).length, done: st.filter(handedIn).length, missing: st.filter((x) => x === "missing").length };
 }
 function HomeworkCheck({ lesson, people, hw, voiceList, flash }) {
   const who = studentsIn(lessonGroups(lesson), people);
@@ -5309,13 +5456,12 @@ function FamilyMessages({ people, groups, schedule, changes, lessons, hw, voiceL
     homeworkOf: (g) => [...lessons].filter((l) => l.homework && forGroup(lessonGroups(l), g) && ((l.due && l.due >= today) || String(l.date || "") >= addDays(today, -14)))
       .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")))[0] || null,
   };
-  /* a homework reminder skips students who did it or sent a voice note */
+  /* a homework reminder skips students who did it, or sent a voice note or written answer */
   const didIt = (r) => {
     if (kind !== "homework" || !hw) return false;
     const l = ctx.homeworkOf(r.group);
     if (!l) return false;
-    const st = hwStatus(l, r, hw.checks, voiceList);
-    return st === "done" || st === "voice";
+    return handedIn(hwStatus(l, r, hw.checks, voiceList));
   };
   const who = people.filter((r) => forGroup(chosen, r.group));
   const already = who.filter(didIt);
@@ -5450,15 +5596,15 @@ function StudentFile({ r, schedule, changes, lessons, plans, progress, voiceList
         )}
       </div>
       <div className="file-sec">
-        <div className="h-row"><h3 className="today-h">Voice notes</h3>{voices.length > 0 && <button className="btn ghost sm" onClick={() => onGo("lessons", { lessons: { mode: "voice" } })}>Listen</button>}</div>
-        {voices.length === 0 ? <p className="hint">No voice notes yet.</p> : (
+        <div className="h-row"><h3 className="today-h">Answers</h3>{voices.length > 0 && <button className="btn ghost sm" onClick={() => onGo("lessons", { lessons: { mode: "voice" } })}>Open</button>}</div>
+        {voices.length === 0 ? <p className="hint">No written or recorded answers yet.</p> : (
           <ul className="visit-list">
             {voices.slice(0, 6).map((v) => {
               const rep = replies[v.id];
               return (
-                <li key={v.id}>
+                <li key={v.kind + v.id}>
                   <span className="visit-date">{v.at ? fmtShort(String(v.at).slice(0, 10)) : ""}</span>
-                  <span className="visit-main">{v.title || "Voice note"}. {mmss(v.secs || 0)}{!v.heard ? <span className="new-chip">New</span> : rep ? ` Replied ${"★".repeat(rep.stars || 0)}` : ""}</span>
+                  <span className="visit-main">{v.title || (v.kind === "text" ? "Written answer" : "Voice note")}. {v.kind === "text" ? `Wrote: “${snippet(v.text, 40)}”` : mmss(v.secs || 0)}{!v.heard ? <span className="new-chip">New</span> : rep ? ` Replied ${"★".repeat(rep.stars || 0)}` : ""}</span>
                 </li>
               );
             })}
@@ -5613,8 +5759,8 @@ function TodayTeacher({ people, groups, view, records, plansH, hw, voiceList, mo
           <h3 className="today-h">Waiting for you</h3>
           {newVoice > 0 && (
             <div className="wait-row">
-              <span className="row-main"><span className="row-title">{newVoice} new voice {newVoice === 1 ? "note" : "notes"}</span><span className="row-sub">Homework recorded by your students</span></span>
-              <button className="btn sm" onClick={() => onGo("lessons", { lessons: { mode: "voice" } })}><Icon name="play" size={15} />Listen</button>
+              <span className="row-main"><span className="row-title">{newVoice} new {newVoice === 1 ? "answer" : "answers"}</span><span className="row-sub">Homework your students wrote or recorded</span></span>
+              <button className="btn sm" onClick={() => onGo("lessons", { lessons: { mode: "voice" } })}><Icon name="play" size={15} />Open</button>
             </div>
           )}
           {hwWaiting.map(({ l, t }) => (
@@ -5746,7 +5892,15 @@ function App() {
   const bizH = useBiz(isTeacher ? db : null, userId);
   const progressAll = useCollectionMap("progress", isTeacher);
   const voiceAll = useCollectionMap("voice", isTeacher);
+  const answersAll = useCollectionMap("answers", isTeacher);
+  /* what students handed in: voice notes and written answers together */
+  const handIns = useMemo(() => [
+    ...Object.values(voiceAll.map).map((v) => ({ ...v, kind: "voice" })),
+    ...Object.values(answersAll.map).map((v) => ({ ...v, kind: "text" })),
+  ], [voiceAll.map, answersAll.map]);
+  const handInMap = useMemo(() => Object.fromEntries(handIns.map((v) => [v.kind + ":" + v.id, v])), [handIns]);
   const [voiceSent, setVoiceSent] = useState(() => ls.get("bm:voice", {}) || {});
+  const [writtenSent, setWrittenSent] = useState(() => ls.get("bm:written", {}) || {});
 
   const flash = (msg) => { setToast(msg); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast(""), 3200); };
   const saveFail = () => flash("That didn't save. Check your connection and try again.");
@@ -5839,6 +5993,10 @@ function App() {
     const next = { ...voiceSent, [lessonId]: [...arr(voiceSent[lessonId]), x].slice(-5) };
     setVoiceSent(next); ls.set("bm:voice", next);
   };
+  const addWritten = (lessonId, x) => {
+    const next = { ...writtenSent, [lessonId]: [...arr(writtenSent[lessonId]), x].slice(-5) };
+    setWrittenSent(next); ls.set("bm:written", next);
+  };
 
   const toggleLang = () => { const next = lang === "fr" ? "en" : "fr"; setLang(next); ls.set("bm:lang", next); };
   const toggleDone = (lessonId) => {
@@ -5912,13 +6070,13 @@ function App() {
   } else if (fileR) {
     screen = (
       <StudentFile r={fileR} schedule={view.schedule} changes={view.changes} lessons={view.lessons} plans={plansH.on ? plansH.plans : {}}
-        progress={progressAll.map[fileR.id]} voiceList={Object.values(voiceAll.map)} hw={hwChecks}
+        progress={progressAll.map[fileR.id]} voiceList={handIns} hw={hwChecks}
         money={moneyNow} records={records} flash={flash} onBack={() => { setFileOf(null); window.scrollTo(0, 0); }} onGo={goTab} />
     );
   } else if (isTeacher) {
     if (current === "today") screen = (
       <TodayTeacher people={people} groups={groups} view={view} records={records} plansH={plansH} hw={hwChecks}
-        voiceList={Object.values(voiceAll.map)} money={moneyNow} pay={view.pay} db={db} userId={userId} flash={flash} onFile={openFile} onGo={goTab} />
+        voiceList={handIns} money={moneyNow} pay={view.pay} db={db} userId={userId} flash={flash} onFile={openFile} onGo={goTab} />
     );
     else if (current === "classes") screen = (
       <>
@@ -5927,7 +6085,7 @@ function App() {
           isTeacher groups={groups} saveSchedule={saveContent("schedule")} flash={flash} roster={people} att={attToday} lessons={view.lessons} />
       </>
     );
-    else if (current === "lessons") screen = <LessonsTeacher key={jump ? JSON.stringify(jump) : "lessons"} start={jump && jump.lessons} lessons={view.lessons} groups={groups} saveLessons={saveContent("lessons")} flash={flash} sample={null} db={db} userId={userId} decks={view.decks} saveDecks={saveContent("decks")} roster={roster} people={people} voiceNotes={voiceAll.map} progressMap={progressAll.map} plansH={plansH} hw={hwChecks} openDeck={openDeck} setOpenDeck={setOpenDeck} />;
+    else if (current === "lessons") screen = <LessonsTeacher key={jump ? JSON.stringify(jump) : "lessons"} start={jump && jump.lessons} lessons={view.lessons} groups={groups} saveLessons={saveContent("lessons")} flash={flash} sample={null} db={db} userId={userId} decks={view.decks} saveDecks={saveContent("decks")} roster={roster} people={people} voiceNotes={handInMap} progressMap={progressAll.map} plansH={plansH} hw={hwChecks} openDeck={openDeck} setOpenDeck={setOpenDeck} />;
     else screen = (
       <StudentsTeacher roster={roster} saveRoster={saveRoster} pay={view.pay} savePay={saveContent("pay")}
         settings={view.settings} saveSettings={saveContent("settings")} lessons={view.lessons} decks={view.decks}
@@ -5945,14 +6103,14 @@ function App() {
       else screen = <TrialSignup key={signupStart || "form"} startTest={signupStart === "test"} onTestDone={canTeach ? null : countTest} join={view.join} pay={view.pay} schedule={view.schedule} counts={view.groupCounts} />;
     }
     else if (current === "words") screen = <WordsStudent decks={view.decks} me={meR} />;
-    else if (current === "homework") screen = <HomeworkStudent lessons={view.lessons} me={meR} done={done} onToggle={toggleDone} prog={progDoc} voiceSent={voiceSent} onVoiceSent={addVoiceSent} />;
+    else if (current === "homework") screen = <HomeworkStudent lessons={view.lessons} me={meR} done={done} onToggle={toggleDone} prog={progDoc} voiceSent={voiceSent} onVoiceSent={addVoiceSent} written={writtenSent} onWritten={addWritten} />;
     else if (current === "progress") screen = <ProgressStudent me={meR} prog={progDoc} />;
     else if (current === "pay") screen = <PayStudent pay={view.pay} me={meR} st={st} />;
     else screen = <Classes schedule={view.schedule} changes={view.changes} me={meR} st={st} updated={st && st.at ? st.at : null} />;
   }
 
   const today = todayISO();
-  const voiceNew = isTeacher ? Object.values(voiceAll.map).filter((v) => !v.heard).length : 0;
+  const voiceNew = isTeacher ? handIns.filter((v) => !v.heard).length : 0;
   const hwCount = isTeacher ? 0 : (trialOn ? [trialLesson(lang), ...view.lessons] : view.lessons).filter((l) => l.homework && forGroup(lessonGroups(l), meR.group) && !done[l.id] && (!l.due || l.due >= today)).length;
   const fresh = isTeacher && rosterH.ready && roster.length === 0 && !view.lessons.length && !view.schedule.length;
 
@@ -5992,7 +6150,7 @@ function App() {
                 <Icon name={t.icon} size={22} />
                 <span className="tab-label">{t.label}</span>
                 {t.id === "homework" && hwCount > 0 && <span className="badge" aria-label={`${hwCount}`}>{hwCount}</span>}
-                {t.id === "lessons" && voiceNew > 0 && <span className="badge" aria-label={`${voiceNew} new voice notes`}>{voiceNew}</span>}
+                {t.id === "lessons" && voiceNew > 0 && <span className="badge" aria-label={`${voiceNew} new answers`}>{voiceNew}</span>}
               </button>
             ))}
           </div>
