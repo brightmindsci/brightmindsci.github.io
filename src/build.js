@@ -44,7 +44,18 @@ const html = `<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bright Minds</title>
-<meta name="description" content="Bright Minds English classes for children and adults: word practice, homework, class times and payments.">
+<meta name="description" content="Cours d'anglais à Grand-Bassam pour enfants et adultes. Réservez un cours d'essai gratuit.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bright Minds">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="https://brightmindsci.github.io/">
+<meta property="og:title" content="Bright Minds : cours d'anglais à Grand-Bassam">
+<meta property="og:description" content="Enfants dès 3 ans et adultes. Réservez un cours d'essai gratuit.">
+<meta property="og:image" content="https://brightmindsci.github.io/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Bright Minds, cours d'anglais, cours d'essai gratuit">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#F6F8FC" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0E1527" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest?v=2">

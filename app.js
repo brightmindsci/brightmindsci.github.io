@@ -7663,6 +7663,8 @@ Homework: (the task)`;
             const cur = ls.get("bm:me");
             if (cur && cur.id !== "guest")
                 return;
+            if (h === "#essai" && !ls.get("bm:lang"))
+                setLang("fr"); // the French ads use #essai; #try follows the phone
             setMe(GUEST);
             ls.set("bm:me", GUEST);
             setRole("student");
