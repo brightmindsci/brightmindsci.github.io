@@ -199,7 +199,7 @@ a.btn{text-decoration:none}
 .check input{width:20px;height:20px;accent-color:var(--accent)}
 .pay-settings{margin-top:32px;padding-top:20px;border-top:1px solid var(--line)}
 .method-edit{padding-bottom:14px;margin-bottom:14px;border-bottom:1px dashed var(--line)}
-.code-inp{font-size:26px;font-weight:700;letter-spacing:.35em;text-align:center;font-variant-numeric:tabular-nums}
+.code-inp{font-size:26px;font-weight:700;letter-spacing:.2em;text-align:center;text-transform:uppercase;font-variant-numeric:tabular-nums}
 .code-box{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--surface);margin-bottom:8px}
 .code-main{display:flex;flex-direction:column;margin-right:auto}
 .code-big{font-family:var(--font-head);font-size:28px;font-weight:700;letter-spacing:.12em;line-height:1.15}

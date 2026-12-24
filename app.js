@@ -150,8 +150,8 @@ var __rest = (this && this.__rest) || function (s, e) {
     const STR = {
         en: {
             tagline: "English words, homework and class times in one place.",
-            enterCode: "Enter your code", codeHint: "Your teacher sent you a code with 4 numbers.", yourCode: "Your code", open: "Open",
-            codeShort: "Your code has 4 numbers.", codeWrong: "That code doesn't match. Check it with your teacher.", noCode: "Try the app for free",
+            enterCode: "Enter your code", codeHint: "Type the code your teacher sent you, for example K7M4QP.", yourCode: "Your code", open: "Open",
+            codeShort: "Your code has 6 letters and numbers.", codeWrong: "That code doesn't match. If your teacher sent you a new one, use the newest.", noCode: "Try the app for free",
             switchUser: "Switch", otherLang: "Français", otherLangName: "Lire en français",
             tabWords: "Vocab", tabHomework: "Homework", tabClasses: "Classes", tabPay: "Pay",
             words: "Vocabulary", noLists: "Your teacher hasn't added any word lists yet.", nWords: (n) => `${n} ${n === 1 ? "word" : "words"}`,
@@ -288,8 +288,8 @@ var __rest = (this && this.__rest) || function (s, e) {
         },
         fr: {
             tagline: "Vocabulaire, devoirs et horaires de cours d'anglais, au même endroit.",
-            enterCode: "Entrez votre code", codeHint: "Votre professeur vous a envoyé un code à 4 chiffres.", yourCode: "Votre code", open: "Ouvrir",
-            codeShort: "Le code a 4 chiffres.", codeWrong: "Ce code ne correspond pas. Vérifiez-le avec votre professeur.", noCode: "Essayer l'application gratuitement",
+            enterCode: "Entrez votre code", codeHint: "Tapez le code envoyé par votre professeur, par exemple K7M4QP.", yourCode: "Votre code", open: "Ouvrir",
+            codeShort: "Le code a 6 lettres et chiffres.", codeWrong: "Ce code ne correspond pas. Si votre professeur vous en a envoyé un nouveau, prenez le plus récent.", noCode: "Essayer l'application gratuitement",
             switchUser: "Changer", otherLang: "English", otherLangName: "Read in English",
             tabWords: "Vocab", tabHomework: "Devoirs", tabClasses: "Cours", tabPay: "Payer",
             words: "Vocabulaire", noLists: "Votre professeur n'a pas encore ajouté de liste de mots.", nWords: (n) => `${n} mot${n > 1 ? "s" : ""}`,
@@ -462,15 +462,25 @@ var __rest = (this && this.__rest) || function (s, e) {
         return d.length >= 8 ? d : "";
     }
     const waLink = (phone, text) => `https://wa.me/${waDigits(phone)}?text=${encodeURIComponent(text)}`;
-    /* Student codes: 4 numbers, unique within the class list. */
+    /* Student codes: 6 letters and numbers, unique within the class list. Anyone can look up a single code, so they must be
+       too many to guess. No vowels (no accidental words) and nothing that looks alike (0/O, 1/I/L). The first codes were
+       4 numbers: they still open the app until the teacher changes them (ShortCodes). */
+    const CODE_CHARS = "BCDFGHJKMNPQRSTVWXYZ23456789";
+    const CODE_LEN = 6;
+    const isShortCode = (c) => String(c || "").length < CODE_LEN;
+    const cleanCode = (v) => String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, CODE_LEN);
     function newCode(roster, exceptId) {
         const used = new Set(roster.filter((r) => r.id !== exceptId).map((r) => r.code));
-        for (let i = 0; i < 500; i++) {
-            const c = String(1000 + Math.floor(Math.random() * 9000));
-            if (!used.has(c))
+        for (;;) {
+            let c = "";
+            while (c.length < CODE_LEN) {
+                const b = crypto.getRandomValues(new Uint8Array(1))[0];
+                if (b < 252)
+                    c += CODE_CHARS[b % CODE_CHARS.length]; // 252 = 9 x 28, so every character is as likely
+            }
+            if (/\D/.test(c) && !used.has(c))
                 return c;
         }
-        return String(Date.now()).slice(-4);
     }
     /* ---------- the site's settings and Firebase (sign-in and database) ---------- */
     const CONFIG = window.BM_CONFIG || {};
@@ -580,6 +590,8 @@ var __rest = (this && this.__rest) || function (s, e) {
             d.per = r.per;
         if (r.st)
             d.st = r.st;
+        if (r.mine)
+            d.mine = r.mine;
         return d;
     }
     /* One-to-one students are each their own "group", named after them (the default when Group is left empty).
@@ -616,6 +628,54 @@ var __rest = (this && this.__rest) || function (s, e) {
             React.createElement("optgroup", { label: "Groups" }, list.filter((g) => !solo.has(g)).map(opt)),
             React.createElement("optgroup", { label: "One to one" }, one.map(opt)));
     }
+    /* ---------- what visitors can read, and what only one student can ----------
+       site/content is public, so nothing in it may name a one-to-one student (their group is their name). The teacher's
+       full lists live in the private data/users/{uid}/site. From there the app writes the parts for Everyone and for real
+       groups to site/content, and each one-to-one student's own part to "mine" in their student record. */
+    const SPLIT_KEYS = ["decks", "lessons", "schedule", "changes", "notices"];
+    const pickSplit = (c) => Object.fromEntries(SPLIT_KEYS.map((k) => [k, arr(c && c[k])]));
+    const itemGroups = (x) => { const g = arr(x.groups).length ? x.groups : [x.group]; return g.map((y) => y || EVERYONE); };
+    /* only groups known to be real are public; any other name is treated as private */
+    function publicGroupsOf(roster, join) {
+        const solo = soloSet(roster, roster.map((r) => r.group));
+        const real = [...roster.map((r) => r.group), ...arr(join && join.groups).map((g) => g && g.group)];
+        const names = soloSet(roster, real.filter(Boolean));
+        return new Set([EVERYONE, ...real.filter((g) => g && !solo.has(g) && !names.has(g))]);
+    }
+    function partFor(full, ok) {
+        const only = (list) => list.map((x) => {
+            const keep = itemGroups(x).filter(ok);
+            if (!keep.length)
+                return null;
+            const y = Object.assign(Object.assign({}, x), { group: keep[0] });
+            if (arr(x.groups).length)
+                y.groups = keep;
+            return y;
+        }).filter(Boolean);
+        const f = pickSplit(full);
+        const schedule = only(f.schedule);
+        const slots = new Set(schedule.map((x) => x.id));
+        return { decks: only(f.decks), lessons: only(f.lessons), schedule, changes: f.changes.filter((c) => slots.has(c.slot)), notices: only(f.notices) };
+    }
+    const publicPart = (full, groups) => partFor(full, (g) => groups.has(g));
+    function minePart(full, groups, r) {
+        if (!r.group || groups.has(r.group))
+            return null;
+        const m = partFor(full, (g) => g === r.group);
+        return SPLIT_KEYS.some((k) => m[k].length) ? m : null;
+    }
+    /* what one student sees: the public lists plus their own */
+    function withMine(content, mine) {
+        if (!content || !mine)
+            return content;
+        const out = Object.assign({}, content);
+        SPLIT_KEYS.forEach((k) => {
+            const own = arr(mine[k]);
+            const ids = new Set(own.map((x) => x.id));
+            out[k] = [...own, ...content[k].filter((x) => !ids.has(x.id))];
+        });
+        return out;
+    }
     function saveRosterDocs(prev, next) {
         const db = FB.db;
         const batch = db.batch();
@@ -642,6 +702,9 @@ var __rest = (this && this.__rest) || function (s, e) {
         const content = { updated: new Date().toISOString(), groupCounts: groupCountsOf(arr(data.roster)) };
         CONTENT_KEYS.forEach((k) => { if (data.content && data.content[k] !== undefined)
             content[k] = data.content[k]; });
+        const full = pickSplit(content);
+        Object.assign(content, publicPart(full, publicGroupsOf(arr(data.roster), content.join)));
+        writes.push([db.doc("data/users/" + uid + "/site"), full]);
         writes.push([db.doc("site/content"), content]);
         arr(data.roster).forEach((r) => { if (r && r.code && r.id)
             writes.push([db.doc("students/" + r.code), studentDoc(r)]); });
@@ -988,6 +1051,9 @@ var __rest = (this && this.__rest) || function (s, e) {
     const codeText = (r, lang) => (lang === "fr"
         ? `Bonjour ${r.name} ! Votre code Bright Minds est ${r.code}. Ouvrez ${SITE_URL} et tapez ce code.\n\nPour la garder sur votre téléphone comme une application : ${SITE_URL}#install`
         : `Hi ${r.name}! Your Bright Minds code is ${r.code}. Open ${SITE_URL} and type it in.\n\nTo keep it on your phone like an app: ${SITE_URL}#install`);
+    const newCodeText = (r, lang) => (lang === "fr"
+        ? `Bonjour ${r.name} ! Pour mieux protéger vos informations, votre code Bright Minds a changé. Votre nouveau code : ${r.code}\n\nOuvrez ${SITE_URL} et tapez-le une fois. L'ancien code ne marche plus. Vos devoirs et vos progrès sont toujours là.`
+        : `Hi ${r.name}! To keep your information safer, your Bright Minds code has changed. Your new code: ${r.code}\n\nOpen ${SITE_URL} and type it in once. The old code no longer works. Your homework and progress are still there.`);
     function reminderText(r, pay) {
         const fr = r.lang === "fr";
         const n = r.size || DEFAULT_CLASSES;
@@ -1165,8 +1231,8 @@ var __rest = (this && this.__rest) || function (s, e) {
         };
         return React.createElement("button", { type: "button", className: "btn ghost sm", onClick: copy, "aria-label": label }, state || caption || t("copy"));
     }
-    function WaButton({ phone, text, children, ghost = false }) {
-        return (React.createElement("a", { className: "btn sm" + (ghost ? " ghost" : ""), href: waLink(phone, text), target: "_blank", rel: "noopener noreferrer" },
+    function WaButton({ phone, text, children, ghost = false, onClick }) {
+        return (React.createElement("a", { className: "btn sm" + (ghost ? " ghost" : ""), href: waLink(phone, text), target: "_blank", rel: "noopener noreferrer", onClick: onClick },
             React.createElement(Icon, { name: "chat", size: 16 }),
             children));
     }
@@ -1267,7 +1333,7 @@ var __rest = (this && this.__rest) || function (s, e) {
         const [err, setErr] = useState("");
         const [busy, setBusy] = useState(false);
         const open = async () => {
-            if (code.length < 4) {
+            if (code.length !== CODE_LEN && !/^\d{4}$/.test(code)) {
                 setErr(t("codeShort"));
                 return;
             }
@@ -1294,7 +1360,7 @@ var __rest = (this && this.__rest) || function (s, e) {
             React.createElement("h2", { className: "h" }, t("enterCode")),
             React.createElement("p", { className: "hint" }, t("codeHint")),
             React.createElement("div", { className: "inline-add" },
-                React.createElement("input", { id: "my-code", className: "inp code-inp", type: "text", inputMode: "numeric", autoComplete: "off", maxLength: 4, "aria-label": t("yourCode"), value: code, onChange: (e) => { setCode(e.target.value.replace(/\D/g, "").slice(0, 4)); setErr(""); }, onKeyDown: (e) => e.key === "Enter" && open() }),
+                React.createElement("input", { id: "my-code", className: "inp code-inp", type: "text", autoCapitalize: "characters", autoCorrect: "off", spellCheck: false, autoComplete: "off", "aria-label": t("yourCode"), value: code, onChange: (e) => { setCode(cleanCode(e.target.value)); setErr(""); }, onKeyDown: (e) => e.key === "Enter" && open() }),
                 React.createElement("button", { className: "btn", onClick: open, disabled: !code || busy }, t("open"))),
             err && React.createElement("p", { className: "err", role: "alert" }, err),
             React.createElement("div", { className: "stack", style: { marginTop: 8 } },
@@ -2891,6 +2957,40 @@ var __rest = (this && this.__rest) || function (s, e) {
                 noteText(x) && React.createElement("span", { className: "taken-note" }, noteText(x))),
             React.createElement(ConfirmButton, { iconOnly: true, label: `Remove the class on ${fmtDate(x.date)}`, onConfirm: () => onRemove(x.id) }))))));
     }
+    /* Swaps the first 4-number codes for longer ones, one student at a time, so nobody is locked out before their message goes.
+       The new code is ready before the tap (the WhatsApp link needs it), and saved on the tap. */
+    function ShortCodes({ rows, onChange }) {
+        const [fresh, setFresh] = useState({}); // id -> new code offered
+        const [done, setDone] = useState([]); // changed while this screen is open, kept in the list to send again
+        const list = rows.filter((r) => isShortCode(r.code) || done.includes(r.id));
+        const need = list.filter((r) => !done.includes(r.id) && !fresh[r.id]).map((r) => r.id).join(",");
+        useEffect(() => {
+            if (!need)
+                return;
+            setFresh((f) => { const n = Object.assign({}, f); need.split(",").forEach((id) => { n[id] = newCode([...rows, ...Object.values(n).map((code) => ({ code }))], id); }); return n; });
+        }, [need]);
+        if (!list.length)
+            return null;
+        const left = list.filter((r) => !done.includes(r.id)).length;
+        const change = (r) => { if (done.includes(r.id))
+            return; setDone((d) => [...d, r.id]); onChange(r.id, fresh[r.id]); };
+        return (React.createElement("div", { className: "remind" },
+            React.createElement("p", { className: "sub-h" }, left ? `New codes to send: ${left}` : "All the codes are changed"),
+            React.createElement("p", { className: "hint" }, "Short codes are easy to guess. Each tap gives that student a longer code and opens the message to send. Their old code stops working then, so send it straight away. Homework and progress stay."),
+            React.createElement("ul", null, list.map((r) => {
+                const isDone = done.includes(r.id);
+                const code = fresh[r.id]; // not r.code: the link opens before the saved code comes back
+                const text = newCodeText(Object.assign(Object.assign({}, r), { code }), r.lang);
+                return (React.createElement("li", { key: r.id },
+                    React.createElement("span", { className: "row-main" },
+                        React.createElement("span", { className: "row-title" }, r.name),
+                        React.createElement("span", { className: "row-sub" }, isDone ? `New code: ${code}` : r.phone ? "Short code" : "Short code, no WhatsApp number")),
+                    code && (r.phone
+                        ? React.createElement(WaButton, { phone: r.phone, text: text, ghost: isDone, onClick: () => change(r) }, isDone ? "Send again" : "Change and send")
+                        : isDone ? React.createElement(CopyButton, { text: text, label: `Copy a message with the new code for ${r.name}`, caption: "Copy message" })
+                            : React.createElement("button", { type: "button", className: "btn sm", onClick: () => change(r) }, "Change code"))));
+            }))));
+    }
     function StudentDetail({ r, moneyOn, lessons, decks, placeOptions = [], defaultPlace = "", downloads, teacherName, onPay, onRemovePayment, onLogClass, onRemoveClass, onSetStart, onNewCode, onEdit, onRemove, onFile }) {
         const today = todayISO();
         const [logPlace, setLogPlace] = useState(defaultPlace);
@@ -3131,7 +3231,7 @@ var __rest = (this && this.__rest) || function (s, e) {
                         React.createElement("option", { value: NEW_GROUP }, "+ New group\u2026"))),
                 form.group === NEW_GROUP && React.createElement(Field, { label: "Name of the new group" },
                     React.createElement("input", { id: "st-new-group", className: "inp", maxLength: 40, placeholder: "Adultes du samedi", value: form.newGroup || "", onChange: upd("newGroup") })),
-                React.createElement("p", { className: "hint" }, "Pick their group so they get its classes, lessons and word lists, or One to one for private classes. Each student gets a 4-number code to open the app."),
+                React.createElement("p", { className: "hint" }, "Pick their group so they get its classes, lessons and word lists, or One to one for private classes. Each student gets a code to open the app."),
                 React.createElement("div", { className: "grid2" },
                     React.createElement(Field, { label: "Price for one pack (FCFA)" },
                         React.createElement("input", { id: "st-fee", className: "inp", type: "number", inputMode: "numeric", min: "0", step: "500", placeholder: "40000", value: form.fee, onChange: upd("fee") })),
@@ -3197,6 +3297,7 @@ var __rest = (this && this.__rest) || function (s, e) {
                             r.phone
                                 ? React.createElement(WaButton, { phone: r.phone, text: reminderText(r, pay) }, "Remind")
                                 : React.createElement("button", { className: "btn ghost sm", onClick: () => editStudent(r) }, "Add number"))))))))),
+                (!moneyOn || ready) && React.createElement(ShortCodes, { rows: rows, onChange: (id, code) => saveRoster(roster.map((x) => (x.id === id ? Object.assign(Object.assign({}, x), { code }) : x))) }),
                 React.createElement("ul", { className: "rows" }, rows.map((r) => (React.createElement("li", { key: r.id },
                     React.createElement("button", { className: "row-btn", "aria-expanded": openId === r.id, onClick: () => setOpenId(openId === r.id ? null : r.id) },
                         React.createElement("span", { className: "row-main" },
@@ -6269,17 +6370,17 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
        from a status written just as a student was removed or given a new code: it is kept out of the list and cleaned up. */
     const isStudentRecord = (d) => !!d && typeof d.id === "string" && !!d.id && typeof d.name === "string";
     function useRoster(on) {
-        const [state, setState] = useState({ roster: [], leftovers: [], ready: false });
+        const [state, setState] = useState({ roster: [], leftovers: [], ready: false, synced: false });
         useEffect(() => {
             if (!on) {
-                setState({ roster: [], leftovers: [], ready: false });
+                setState({ roster: [], leftovers: [], ready: false, synced: false });
                 return undefined;
             }
             let un = () => { };
             try {
-                un = FB.db.collection("students").onSnapshot((qs) => {
+                un = FB.db.collection("students").onSnapshot({ includeMetadataChanges: true }, (qs) => {
                     const all = qs.docs.map((d) => (Object.assign(Object.assign({}, d.data()), { code: d.id })));
-                    setState({ roster: all.filter(isStudentRecord), leftovers: all.filter((x) => !isStudentRecord(x) && !x.id && !x.name).map((x) => x.code), ready: true });
+                    setState({ roster: all.filter(isStudentRecord), leftovers: all.filter((x) => !isStudentRecord(x) && !x.id && !x.name).map((x) => x.code), ready: true, synced: !qs.metadata.fromCache });
                 }, () => setState((x) => (Object.assign(Object.assign({}, x), { ready: true }))));
             }
             catch (e) {
@@ -6288,6 +6389,34 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
             return () => un();
         }, [on]);
         return state;
+    }
+    /* The teacher's full lists (see SPLIT_KEYS). exists stays null until the server has answered. */
+    function useFullLists(db, userId) {
+        const path = db && userId ? "data/users/" + userId + "/site" : "";
+        const [state, setState] = useState({ exists: null, full: null, synced: false });
+        const cur = useRef(null);
+        useEffect(() => {
+            cur.current = null;
+            setState({ exists: null, full: null, synced: false });
+            if (!path)
+                return undefined;
+            let un = () => { };
+            try {
+                un = db.doc(path).onSnapshot({ includeMetadataChanges: true }, (s) => {
+                    if (s.exists) {
+                        cur.current = pickSplit(s.data());
+                        setState({ exists: true, full: cur.current, synced: !s.metadata.fromCache });
+                    }
+                    else if (!s.metadata.fromCache) {
+                        cur.current = null;
+                        setState({ exists: false, full: null, synced: true });
+                    }
+                }, () => { });
+            }
+            catch (e) { /* unavailable */ }
+            return () => un();
+        }, [path]);
+        return Object.assign({ path, cur }, state);
     }
     function useStudentDoc(code) {
         const [state, setState] = useState({ code: null, doc: undefined });
@@ -6338,6 +6467,7 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
         const userId = canTeach ? user.uid : null;
         const thisMonth = monthKey(new Date());
         const { content, error } = useContent(!!FB);
+        const fullH = useFullLists(isTeacher ? db : null, userId);
         const rosterH = useRoster(isTeacher);
         const studentRec = useStudentDoc(!isTeacher && me && me.id !== "guest" ? me.code : null);
         const records = useRecords(isTeacher ? db : null, userId);
@@ -6430,9 +6560,66 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
             rosterH.leftovers.forEach((code) => batch.delete(FB.db.doc("students/" + code)));
             batch.commit().catch(() => { });
         }, [isTeacher, rosterH.leftovers.join(",")]);
+        /* what this person sees: the teacher's full lists, or the public ones plus the student's own */
+        const view = useMemo(() => {
+            if (!content)
+                return null;
+            if (isTeacher)
+                return fullH.full ? Object.assign(Object.assign({}, content), fullH.full) : content;
+            return withMine(content, me && me.id !== "guest" && studentRec ? studentRec.mine : null);
+        }, [content, isTeacher, fullH.full, me, studentRec]);
+        const publicGroups = useMemo(() => publicGroupsOf(rosterH.roster, content && content.join), [rosterH.roster, content && content.join]);
         const saveContent = (key) => (value) => {
-            FB.db.doc("site/content").set({ [key]: value, updated: new Date().toISOString() }, { mergeFields: [key, "updated"] }).catch(saveFail);
+            const pub = FB.db.doc("site/content");
+            const updated = new Date().toISOString();
+            if (!SPLIT_KEYS.includes(key)) {
+                pub.set({ [key]: value, updated }, { mergeFields: [key, "updated"] }).catch(saveFail);
+                return;
+            }
+            if (!fullH.cur.current) {
+                flash("Still opening your lists. Try again in a moment.");
+                return;
+            }
+            const full = Object.assign(Object.assign({}, fullH.cur.current), { [key]: value });
+            fullH.cur.current = full;
+            const batch = FB.db.batch();
+            batch.set(FB.db.doc(fullH.path), { [key]: value, updated }, { mergeFields: [key, "updated"] });
+            batch.set(pub, Object.assign(Object.assign({}, publicPart(full, publicGroups)), { updated }), { mergeFields: [...SPLIT_KEYS, "updated"] });
+            batch.commit().catch(saveFail);
         };
+        const [copyTry, setCopyTry] = useState(0);
+        /* first time only: copy the lists as they are now into the private record, then trim the public one */
+        useEffect(() => {
+            if (!isTeacher || fullH.exists !== false || !rosterH.synced)
+                return undefined;
+            let timer;
+            const priv = FB.db.doc(fullH.path), pub = FB.db.doc("site/content");
+            FB.db.runTransaction(async (tx) => {
+                const [p, c] = [await tx.get(priv), await tx.get(pub)];
+                if (p.exists || !c.exists) {
+                    if (!p.exists)
+                        tx.set(priv, pickSplit({}));
+                    return;
+                }
+                const full = pickSplit(c.data()), updated = new Date().toISOString();
+                tx.set(priv, Object.assign(Object.assign({}, full), { updated }));
+                tx.set(pub, Object.assign(Object.assign({}, publicPart(full, publicGroupsOf(rosterH.roster, c.data().join))), { updated }), { mergeFields: [...SPLIT_KEYS, "updated"] });
+            }).catch(() => { timer = setTimeout(() => setCopyTry((n) => n + 1), 5000); });
+            return () => clearTimeout(timer);
+        }, [isTeacher, fullH.exists, rosterH.synced, copyTry]);
+        /* keep the public lists and each one-to-one student's own lists in step with the full ones */
+        useEffect(() => {
+            if (!isTeacher || !fullH.full || !fullH.synced || !content || !rosterH.synced)
+                return;
+            const part = publicPart(fullH.full, publicGroups);
+            if (stable(pickSplit(content)) !== stable(part))
+                FB.db.doc("site/content").set(Object.assign(Object.assign({}, part), { updated: new Date().toISOString() }), { mergeFields: [...SPLIT_KEYS, "updated"] }).catch(() => { });
+            rosterH.roster.forEach((r) => {
+                const mine = minePart(fullH.full, publicGroups, r);
+                if (stable(r.mine || null) !== stable(mine))
+                    FB.db.doc("students/" + r.code).update({ mine }).catch(() => { });
+            });
+        }, [isTeacher, fullH.full, fullH.synced, content, publicGroups, rosterH.synced, rosterH.roster]);
         const saveRoster = (next) => { saveRosterDocs(rosterH.roster, next).catch(saveFail); };
         const roster = rosterH.roster;
         /* the public group counts (for "places libres") leave out one-to-one students, whose groups are their names */
@@ -6446,9 +6633,9 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
         }, [isTeacher, rosterH.ready, roster, !!content, pubCounts]);
         /* groups come from students and from class times, so a new group can be set up before anyone joins it */
         const groups = useMemo(() => {
-            const s = [...new Set([...roster.map((r) => r.group), ...arr(content && content.schedule).map((c) => c && c.group)].filter((g) => g && g !== EVERYONE))].sort();
+            const s = [...new Set([...roster.map((r) => r.group), ...arr(view && view.schedule).map((c) => c && c.group)].filter((g) => g && g !== EVERYONE))].sort();
             return [EVERYONE, ...s];
-        }, [roster, content && content.schedule]);
+        }, [roster, view && view.schedule]);
         const solo = useMemo(() => soloSet(roster, groups), [roster, groups]);
         /* students with their private WhatsApp number and message language, for the teacher's messages */
         const people = useMemo(() => roster.map((r) => {
@@ -6537,7 +6724,6 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
             return error ? React.createElement(Notice, { text: STR[lang].offline }) : React.createElement("p", { className: "boot", role: "status" }, STR[lang].opening);
         if (!isTeacher && me && me.id !== "guest" && studentRec === undefined)
             return React.createElement("p", { className: "boot", role: "status" }, STR[lang].opening);
-        const view = content;
         const trialOn = !isTeacher && !!meR && meR.id === "guest";
         const openJoin = () => { setJoinView(true); window.scrollTo(0, 0); };
         if (!isTeacher && (!meR || joinView)) {
