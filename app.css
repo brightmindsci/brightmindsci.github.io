@@ -660,15 +660,22 @@ a.btn{text-decoration:none}
   .print-pic{font-size:72pt;line-height:1.15;font-weight:400}
 }
 
-/* Vocab: folders, then picture tiles */
+/* Colored cards: Vocab folders and tiles, Library courses and units. --t is the card's color. */
+.tint-0{--t:var(--c1)}.tint-1{--t:var(--c2)}.tint-2{--t:var(--c3)}.tint-3{--t:var(--star)}.tint-4{--t:#7B57B8}.tint-5{--t:#D06A2B}
 .folders,.tiles{list-style:none;margin:0 0 16px;padding:0}
 .folders{display:grid;gap:12px}
-.folder{width:100%;display:flex;align-items:center;gap:14px;padding:18px 16px;background:var(--surface);border:1px solid var(--line);border-radius:18px;text-align:left;cursor:pointer;color:var(--ink)}
-.folder-pic{flex:none;font-size:32px;line-height:1;width:40px;text-align:center}
+.folder,.tile{border:1px solid var(--line);background:var(--surface);background:color-mix(in srgb,var(--t) 13%,var(--surface));border-color:color-mix(in srgb,var(--t) 30%,var(--surface));cursor:pointer;color:var(--ink)}
+.folder{width:100%;display:flex;align-items:center;gap:14px;padding:16px;border-radius:18px;text-align:left}
+.folder.slim{border-left:6px solid var(--t);padding:13px 14px}
+.folder-pic{flex:none;display:flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:16px;background:var(--surface);font-size:30px;line-height:1}
+.folder-kicker{display:block;font-size:13px;font-weight:700;color:var(--ink-soft)}
+.folder-peek{display:block;margin-top:4px;font-size:15px;color:var(--ink-soft)}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}
 .tiles li{display:flex}
-.tile{width:100%;padding:14px 6px;background:var(--surface);border:1px solid var(--line);border-radius:16px;text-align:center;cursor:pointer;color:var(--ink);font-size:14px;font-weight:700;line-height:1.25}
-.tile span{display:block;font-size:32px;line-height:1.1;margin-bottom:8px}
+.tile{width:100%;padding:16px 6px 14px;border-radius:18px;text-align:center;font-size:14px;font-weight:700;line-height:1.25}
+.tile span{display:block;font-size:36px;line-height:1.1;margin-bottom:8px}
+.unit-name{color:var(--ink);border-left:5px solid var(--t);padding-left:10px;margin-bottom:6px}
+.num{flex:none;display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;font-weight:700;font-size:15px;background:var(--hw);background:color-mix(in srgb,var(--t) 18%,var(--surface));color:var(--ink)}
 
 /* Library: every word of a title, heading or button starts with a capital, as the teacher asked. Lesson text stays as written. */
-.library :is(.row-title,.day-name,.lib-title,.back-link,.btn,.sheet-tag,.lib-item>.muted,.sheets h4,.sheet-row span){text-transform:capitalize}
+.library :is(.row-title,.day-name,.lib-title,.back-link,.btn,.sheet-tag,.folder-kicker,.lib-item>.muted,.sheets h4,.sheet-row span){text-transform:capitalize}
