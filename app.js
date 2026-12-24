@@ -143,6 +143,7 @@ var __rest = (this && this.__rest) || function (s, e) {
         }
         return voiceLoad;
     }
+    setTimeout(loadWordVoice, 800); // ready before the first tap, on any page
     const voiceKey = (text) => String(text).replace(/_{2,}/g, "…").replace(/→/g, ",");
     const voiceUrl = (text) => { const f = voiceFiles[voiceKey(text)]; return f ? `voice/${f}.mp3` : null; };
     /* fetch a list's words ahead of the game */
@@ -235,6 +236,8 @@ var __rest = (this && this.__rest) || function (s, e) {
             questionN: (i, n) => `Question ${i} of ${n}`, whatMeans: "What does this mean?", howSay: "How do you say this in English?",
             correctAnswer: "Correct answer", yourAnswer: "Your answer", correct: "Correct!", notQuite: "Not quite. The answer is ",
             nextQ: "Next question", seeScore: "See my score",
+            rewTitle: "Your homework money", rewWon: (x) => `You won ${x}!`, rewOwed: (x) => `Left to pay: ${x}`, rewNext: "Comes off your next payment",
+            rewCoins: (n) => `${n} homework rewards won`, rewHow: "Do your homework well: 3 stars wins you 500 or 1,000 FCFA off your classes.", rewAll: (x) => `You've won ${x} in all.`, rewLine: (x) => `${x} off your classes.`,
             homework: "Homework", noLessons: "No lessons yet. Notes and homework from your classes will show up here.",
             due: (d) => `, due ${d}`, markDone: "Mark as done", done: "Done", pastDue: "Past due",
             myClasses: "My classes", nextClass: "Next class", now: "Happening now", todayAt: (t) => `Today at ${t}`, tomorrowAt: (t) => `Tomorrow at ${t}`,
@@ -378,6 +381,8 @@ var __rest = (this && this.__rest) || function (s, e) {
             questionN: (i, n) => `Question ${i} sur ${n}`, whatMeans: "Que veut dire ceci ?", howSay: "Comment dit-on ceci en anglais ?",
             correctAnswer: "Bonne réponse", yourAnswer: "Votre réponse", correct: "Bravo !", notQuite: "Pas tout à fait. La réponse est ",
             nextQ: "Question suivante", seeScore: "Voir mon score",
+            rewTitle: "Vos devoirs vous rapportent", rewWon: (x) => `Vous gagnez ${x} !`, rewOwed: (x) => `Reste à payer : ${x}`, rewNext: "En moins sur votre prochain paiement",
+            rewCoins: (n) => `${n} récompenses gagnées`, rewHow: "Faites bien vos devoirs : 3 étoiles, c'est 500 ou 1 000 FCFA en moins sur vos cours.", rewAll: (x) => `Vous avez gagné ${x} en tout.`, rewLine: (x) => `${x} en moins sur vos cours.`,
             homework: "Devoirs", noLessons: "Pas encore de leçon. Les notes et les devoirs de vos cours apparaîtront ici.",
             due: (d) => `, pour le ${d}`, markDone: "Marquer comme fait", done: "Fait", pastDue: "En retard",
             myClasses: "Mes cours", nextClass: "Prochain cours", now: "En ce moment", todayAt: (t) => `Aujourd'hui à ${t}`, tomorrowAt: (t) => `Demain à ${t}`,
@@ -661,6 +666,8 @@ var __rest = (this && this.__rest) || function (s, e) {
             d.level = r.level;
         if (r.solo)
             d.solo = true;
+        if (r.rewards)
+            d.rewards = true;
         if (r.due)
             d.due = r.due;
         if (r.due && r.per)
@@ -1056,7 +1063,18 @@ var __rest = (this && this.__rest) || function (s, e) {
        next pack. Classes and payments count from the day the teacher set as the start (fees[id].start), or from the
        first record when none is set. A finished pack shows as finished until the next one is paid or a class is logged. */
     const byDate = (a, b) => String(a.date || "").localeCompare(String(b.date || ""));
-    function studentPack(r, fees, payments, taken, absent = []) {
+    /* Homework rewards, for students the teacher marked as adults (students/{code}.rewards): a reply with 3 stars can carry
+       `off`, FCFA taken off what they owe. One reward per homework, even if they sent both a text and a recording. */
+    const REWARDS = [500, 1000];
+    function rewardsOf(prog) {
+        const seen = new Set();
+        return Object.entries((prog && prog.replies) || {})
+            .filter(([, x]) => x && x.stars === 3 && Number(x.off) > 0)
+            .map(([vid, x]) => ({ vid, lessonId: x.lessonId || vid, title: x.title || "", date: x.offAt || x.at || "", amount: Number(x.off) }))
+            .sort(byDate)
+            .filter((x) => !seen.has(x.lessonId) && seen.add(x.lessonId));
+    }
+    function studentPack(r, fees, payments, taken, absent = [], rewards = []) {
         const f = fees[r.id] || {};
         const fee = Number(f.fee) || 0;
         const classesCustom = f.classes !== undefined && f.classes !== null && f.classes !== "";
@@ -1066,11 +1084,13 @@ var __rest = (this && this.__rest) || function (s, e) {
         const all = taken.filter(counts).sort(byDate);
         const pays = payments.filter(counts).sort(byDate);
         const paid = pays.reduce((a, p) => a + (Number(p.amount) || 0), 0);
+        const off = fee > 0 ? rewards.filter((x) => !start || String(x.date || "") >= start).reduce((a, x) => a + x.amount, 0) : 0;
+        const credit = paid + off;
         const n = all.length;
         let pack = 1, inPack = all, finished = false;
         if (size > 0) {
             const done = Math.floor(n / size);
-            finished = n > 0 && n % size === 0 && !(fee > 0 && paid >= (done + 1) * fee);
+            finished = n > 0 && n % size === 0 && !(fee > 0 && credit >= (done + 1) * fee);
             pack = finished ? done : done + 1;
             inPack = all.slice((pack - 1) * size, pack * size);
         }
@@ -1078,19 +1098,27 @@ var __rest = (this && this.__rest) || function (s, e) {
         const used = inPack.length;
         const payFor = size > 0 && finished ? pack + 1 : pack;
         const due = fee * payFor;
-        const owed = Math.max(0, due - paid);
-        const status = fee > 0 ? (paid >= due ? "paid" : paid > due - fee ? "partial" : "unpaid") : paid > 0 ? "paid" : "none";
+        const owed = Math.max(0, due - credit);
+        /* rewards that count now: what lowers this pack's price, or once it's paid, what is left over for the next one */
+        const offNow = credit >= due ? Math.min(off, credit - due) : Math.min(fee, Math.max(0, off - Math.max(0, due - fee - paid)));
+        const status = fee > 0 ? (credit >= due ? "paid" : credit - offNow > due - fee ? "partial" : "unpaid") : paid > 0 ? "paid" : "none";
         const packStart = inPack.length ? inPack[0].date : pack === 1 ? start : "";
         const absentList = absent.filter((x) => counts(x) && (!packStart || String(x.date || "") >= packStart)).sort(byDate);
         return { fee, size, classes: size, classesCustom, start, pack, payFor, inPack, earlier, used, left: size - used, finished,
-            pays, paid, owed, ahead: Math.max(0, paid - due), status, packStart, absentList,
+            pays, paid, off, offNow, owed, ahead: Math.max(0, credit - due), status, packStart, absentList,
             phone: f.phone || "", lang: f.lang === "fr" ? "fr" : "en" };
     }
-    function computeStatuses(roster, fees, payments, taken) {
+    function computeStatuses(roster, fees, payments, taken, rewardsBy = {}) {
         const out = {};
         roster.forEach((r) => {
-            const s = studentPack(r, fees, payments, taken);
+            const s = studentPack(r, fees, payments, taken, [], rewardsBy[r.id]);
             out[r.id] = { k: "pack", left: s.left, total: s.size, pay: s.fee > 0 ? s.status : "none", fin: s.finished };
+            /* what the reward card shows; the amount to pay only if this student may see their price */
+            if (r.rewards && s.fee > 0) {
+                out[r.id].off = s.offNow;
+                if (r.due)
+                    out[r.id].owed = s.owed;
+            }
         });
         return out;
     }
@@ -1125,14 +1153,14 @@ var __rest = (this && this.__rest) || function (s, e) {
         if (fr) {
             const how = kinds.length ? ` Vous pouvez payer par ${kinds.join(", ")}, les détails sont dans l'application, onglet Payer.` : "";
             const what = r.finished
-                ? `les ${n} cours sont terminés. Les ${n} cours suivants sont à ${fcfa(r.fee)}${part ? `, et il reste ${fcfa(r.owed)} à payer` : ""}`
-                : `les frais pour ces ${n} cours sont de ${fcfa(r.fee)}${part ? `, et il reste ${fcfa(r.owed)} à payer` : ""}`;
+                ? `les ${n} cours sont terminés. Les ${n} cours suivants sont à ${fcfa(r.fee)}${r.offNow > 0 ? `, moins ${fcfa(r.offNow)} gagnés avec les devoirs` : ""}${part ? `, et il reste ${fcfa(r.owed)} à payer` : ""}`
+                : `les frais pour ces ${n} cours sont de ${fcfa(r.fee)}${r.offNow > 0 ? `, moins ${fcfa(r.offNow)} gagnés avec les devoirs` : ""}${part ? `, et il reste ${fcfa(r.owed)} à payer` : ""}`;
             return `Bonjour ${r.name}, petit rappel de Bright Minds : ${what}.${how} Merci !`;
         }
         const how = kinds.length ? ` You can pay by ${kinds.join(", ")}. The details are in the class app, under Pay.` : "";
         const what = r.finished
-            ? `the ${n} classes are done. The next ${n} classes are ${fcfa(r.fee)}${part ? `, and ${fcfa(r.owed)} is still to pay` : ""}`
-            : `the fee for these ${n} classes is ${fcfa(r.fee)}${part ? `, and ${fcfa(r.owed)} is still to pay` : ""}`;
+            ? `the ${n} classes are done. The next ${n} classes are ${fcfa(r.fee)}${r.offNow > 0 ? `, minus ${fcfa(r.offNow)} won with homework` : ""}${part ? `, and ${fcfa(r.owed)} is still to pay` : ""}`
+            : `the fee for these ${n} classes is ${fcfa(r.fee)}${r.offNow > 0 ? `, minus ${fcfa(r.offNow)} won with homework` : ""}${part ? `, and ${fcfa(r.owed)} is still to pay` : ""}`;
         return `Hello ${r.name}, a friendly reminder from Bright Minds: ${what}.${how} Thank you!`;
     }
     function reportText(r, lessons, decks, comment) {
@@ -2494,7 +2522,7 @@ var __rest = (this && this.__rest) || function (s, e) {
                     "Answers",
                     newVoice ? React.createElement("span", { className: "seg-count", "aria-label": `${newVoice} new` }, newVoice) : ""))),
             mode === "words" ? React.createElement(WordsTeacher, { openId: openDeck, setOpenId: setOpenDeck })
-                : mode === "voice" ? React.createElement(VoiceInbox, { notes: voiceNotes, progressMap: progressMap, flash: flash }) : mode === "library" ? (React.createElement("div", { className: "library" },
+                : mode === "voice" ? React.createElement(VoiceInbox, { notes: voiceNotes, progressMap: progressMap, roster: roster, flash: flash }) : mode === "library" ? (React.createElement("div", { className: "library" },
                     React.createElement(CourseLibrary, { key: libKey, startNav: libKey === 0 && start ? start.nav : null, progressMap: progressMap, saved: lib.items, onUse: usePlan, flash: flash, roster: roster, plansH: plansH, onRemoveSaved: (id) => lib.remove(id).catch(() => flash("That didn't save. Check your connection and try again.")) }))) : (React.createElement(React.Fragment, null,
                     form && (React.createElement("div", { className: "form" },
                         !form.id && React.createElement(HomeworkPrompt, null),
@@ -2681,6 +2709,9 @@ var __rest = (this && this.__rest) || function (s, e) {
         const { t } = useT();
         return (React.createElement("div", { className: "voice-reply" },
             React.createElement("p", { className: "voice-stars", "aria-label": t("starsN", reply.stars || 0) }, Array.from({ length: reply.stars || 0 }, (_, k) => React.createElement(Icon, { key: k, name: "star", size: 20 }))),
+            reply.stars === 3 && reply.off > 0 && React.createElement("p", { className: "coin-line" },
+                React.createElement("span", { className: "coin on" }, "\uD83E\uDE99"),
+                t("rewLine", fcfa(reply.off))),
             reply.note && React.createElement("p", { className: "voice-note" },
                 "\u201C",
                 reply.note,
@@ -2815,7 +2846,7 @@ var __rest = (this && this.__rest) || function (s, e) {
         String(text || "").split("\n").forEach((line) => {
             const m = line.match(/^\s*(new words|words|vocabulary|nouveaux mots|mots|vocabulaire)\s*:\s*(.+)$/i);
             if (m)
-                m[2].split(/[,;]/).forEach((w) => { const x = w.replace(/\(.*?\)/g, "").replace(/[.!]+$/, "").trim(); if (x && x.split(/\s+/).length <= 4)
+                m[2].replace(/[.\s]*\b(petite section|moyenne adds|grande adds)\b:?/gi, ",").split(/[,;]/).forEach((w) => { const x = w.replace(/\(.*?\)/g, "").replace(/[.!]+$/, "").trim(); if (x && x.split(/\s+/).length <= 4)
                     add(x); });
             (line.match(/[“"]([^“”"]{2,80})[”"]/g) || []).forEach((q) => add(q.slice(1, -1)));
         });
@@ -2838,13 +2869,47 @@ var __rest = (this && this.__rest) || function (s, e) {
                         React.createElement(Icon, { name: "volume", size: 17 })),
                     SpeechRec && (canSay(x) ? React.createElement(SayIt, { text: x, compact: true }) : React.createElement("span", { className: "say-compact say-gap", "aria-hidden": "true" }))))))))));
     }
-    function HomeworkStudent({ lessons, me, done, onToggle, prog, voiceSent = {}, onVoiceSent, written = {}, onWritten }) {
+    /* The adults' homework game: eight coins to fill, one for each homework with 3 stars, and the money they take off. */
+    const COINS = 8;
+    function RewardCard({ me, prog, st }) {
+        const { t } = useT();
+        const all = rewardsOf(prog);
+        const saved = all.reduce((a, x) => a + x.amount, 0);
+        const now = st && st.off !== undefined ? st.off : saved;
+        /* the newest rewards that make up what comes off this payment */
+        const coins = [];
+        let left = now;
+        for (let k = all.length - 1; k >= 0 && left > 0; k--) {
+            coins.unshift(all[k]);
+            left -= all[k].amount;
+        }
+        const key = "bm:coins:" + me.id;
+        const [fresh] = useState(() => all.length > (ls.get(key, 0) || 0));
+        useEffect(() => { if (all.length)
+            ls.set(key, all.length); }, [all.length]);
+        const last = all[all.length - 1];
+        return (React.createElement("div", { className: "reward" + (fresh ? " is-fresh" : "") },
+            React.createElement("p", { className: "reward-t" }, t("rewTitle")),
+            fresh && last && React.createElement("p", { className: "reward-won", role: "status" },
+                "\uD83C\uDF89 ",
+                t("rewWon", fcfa(last.amount))),
+            React.createElement("p", { className: "reward-big" },
+                now > 0 ? "− " : "",
+                fcfa(now)),
+            React.createElement("p", { className: "reward-sub" }, st && st.owed > 0 ? t("rewOwed", fcfa(st.owed)) : t("rewNext")),
+            React.createElement("ul", { className: "coins", "aria-label": t("rewCoins", coins.length) }, Array.from({ length: Math.max(COINS, coins.length) }, (_, k) => (React.createElement("li", { key: k, className: "coin" + (coins[k] ? " on" : ""), title: coins[k] ? coins[k].title : undefined }, coins[k] ? num(coins[k].amount) : React.createElement(Icon, { name: "star", size: 16 }))))),
+            React.createElement("p", { className: "reward-how" },
+                t("rewHow"),
+                saved > now ? " " + t("rewAll", fcfa(saved)) : "")));
+    }
+    function HomeworkStudent({ lessons, me, st = null, done, onToggle, prog, voiceSent = {}, onVoiceSent, written = {}, onWritten }) {
         const { t } = useT();
         const replies = Object.values((prog && prog.replies) || {});
         const replyFor = (id) => replies.filter((r) => r.lessonId === id).sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")))[0];
         const list = lessons.filter((l) => forGroup(lessonGroups(l), me.group)).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
         return (React.createElement("section", null,
             React.createElement("h2", { className: "h" }, t("homework")),
+            me.rewards && prog && React.createElement(RewardCard, { me: me, prog: prog, st: st }),
             list.length === 0 ? React.createElement(Empty, { text: t("noLessons") }) : (React.createElement("ol", { className: "entries" }, list.map((l) => (React.createElement(LessonEntry, { key: l.id, lesson: l, isDone: !!done[l.id], onToggle: () => onToggle(l.id), voice: l.sample ? { trial: true } : me && me.id !== "guest" ? { me, sent: arr(voiceSent[l.id]), reply: replyFor(l.id), onSent: (x) => onVoiceSent(l.id, x), written: arr(written[l.id]), onWritten: (x) => onWritten(l.id, x) } : null })))))));
     }
     /* ---------- announcements ---------- */
@@ -3131,7 +3196,7 @@ var __rest = (this && this.__rest) || function (s, e) {
         const methods = pay.methods.filter((m) => m.number || m.link);
         const guest = me.id === "guest";
         const [name, setName] = useState(guest ? "" : me.name);
-        const [amount, setAmount] = useState(me.due ? String(me.due) : "");
+        const [amount, setAmount] = useState(st && st.owed > 0 ? String(st.owed) : me.due ? String(me.due) : "");
         const [method, setMethod] = useState(methods[0] ? methods[0].kind : "cash");
         const wa = waDigits(pay.whatsapp);
         const thisMonth = monthKey(new Date());
@@ -3146,7 +3211,11 @@ var __rest = (this && this.__rest) || function (s, e) {
             me.due > 0 && (React.createElement("div", { className: "panel rings next" },
                 React.createElement("p", { className: "muted small" }, t("yourFee")),
                 React.createElement("p", { className: "next-when" }, fcfa(me.due)),
-                React.createElement("p", { className: "muted" }, t("forClasses", per)))),
+                React.createElement("p", { className: "muted" }, t("forClasses", per)),
+                st && st.off > 0 && React.createElement("p", { className: "coin-line" },
+                    React.createElement("span", { className: "coin on" }, "\uD83E\uDE99"),
+                    t("rewLine", fcfa(st.off)),
+                    st.owed > 0 ? ` ${t("rewOwed", fcfa(st.owed))}` : ""))),
             methods.length === 0 ? React.createElement(Empty, { text: t("noPayDetails") }) : (React.createElement(React.Fragment, null,
                 React.createElement("p", { className: "sub-h" }, t("sendTo")),
                 React.createElement("ul", { className: "rows", style: { marginBottom: 16 } }, methods.map((m) => (React.createElement("li", { key: m.id, className: "pay-method" },
@@ -3308,7 +3377,7 @@ var __rest = (this && this.__rest) || function (s, e) {
                             : React.createElement("button", { type: "button", className: "btn sm", onClick: () => change(r) }, "Change code"))));
             }))));
     }
-    function StudentDetail({ r, moneyOn, lessons, decks, placeOptions = [], defaultPlace = "", downloads, teacherName, onPay, onRemovePayment, onLogClass, onRemoveClass, onSetStart, onNewCode, onEdit, onRemove, onFile }) {
+    function StudentDetail({ r, moneyOn, lessons, decks, placeOptions = [], defaultPlace = "", downloads, teacherName, onPay, onRemovePayment, onLogClass, onRemoveClass, onSetStart, onRewards, onNewCode, onEdit, onRemove, onFile }) {
         const today = todayISO();
         const [logPlace, setLogPlace] = useState(defaultPlace);
         const [showCert, setShowCert] = useState(false);
@@ -3405,7 +3474,11 @@ var __rest = (this && this.__rest) || function (s, e) {
                     ? `Classes and payments from ${fmtDate(r.start)} count. Every ${r.size || DEFAULT_CLASSES} classes logged make a pack, whatever the month.`
                     : "Not set yet, so every class and payment ever recorded counts. Pick the day their current pack started, or the day they paid for it."),
                 React.createElement("p", { className: "sub-h", style: { marginTop: 14 } }, "Payments"),
-                React.createElement("p", { className: "pay-line " + r.status }, payLine))),
+                React.createElement("p", { className: "pay-line " + r.status }, payLine),
+                React.createElement("label", { className: "check" },
+                    React.createElement("input", { id: "rewards-" + r.id, type: "checkbox", checked: !!r.rewards, onChange: (e) => onRewards(e.target.checked) }),
+                    "Adult: 3-star homework takes money off"),
+                (r.rewards || r.off > 0) && React.createElement("p", { className: "hint" }, r.off > 0 ? `${fcfa(r.off)} won with homework. ${r.owed > 0 ? "Already taken off above." : r.offNow > 0 ? `${fcfa(r.offNow)} comes off the next pack.` : "All used."}` : "When you give 3 stars in Homework, Answers, you pick 500 or 1 000 FCFA."))),
             moneyOn && pays.length > 0 && (React.createElement(React.Fragment, null,
                 React.createElement("ul", { className: "pay-list" }, shownPays.map((p) => (React.createElement("li", { key: p.id },
                     React.createElement("span", null, fmtDate(p.date)),
@@ -3448,7 +3521,7 @@ var __rest = (this && this.__rest) || function (s, e) {
         const solo = soloSet(roster, allNames);
         const groupNames = allNames.filter((g) => !solo.has(g));
         const ctx = { schedule, changes, places };
-        const rows = roster.map((s) => (Object.assign(Object.assign({}, s), studentPack(s, money.fees, records.payments, records.taken, records.absent)))).sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
+        const rows = roster.map((s) => (Object.assign(Object.assign({}, s), studentPack(s, money.fees, records.payments, records.taken, records.absent, (money.rewards || {})[s.id])))).sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
         /* this month's money: what came in, and the shares for places, as in Business */
         const monthRows = roster.map((s) => studentMonth(s, money.fees, records.paysIn(month), records.forMonth(month).taken, ctx));
         const placeOptions = useMemo(() => {
@@ -3494,6 +3567,8 @@ var __rest = (this && this.__rest) || function (s, e) {
             const size = String(form.classes).trim() === "" ? null : Math.max(0, Math.round(Number(form.classes) || 0));
             if (form.level)
                 entry.level = form.level;
+            if (prev && prev.rewards)
+                entry.rewards = true;
             if (form.show && fee > 0) {
                 entry.due = fee;
                 entry.per = size === null ? DEFAULT_CLASSES : size;
@@ -3631,7 +3706,7 @@ var __rest = (this && this.__rest) || function (s, e) {
                         moneyOn && ready && (React.createElement("span", { className: "amt" },
                             React.createElement("span", { className: "pill " + r.status }, STATUS[r.status]),
                             r.fee > 0 && React.createElement("span", { className: "row-sub" }, r.owed > 0 ? `${num(r.owed)} to pay` : `${num(r.fee)} paid`)))),
-                    openId === r.id && (React.createElement(StudentDetail, { key: r.id, r: r, moneyOn: moneyOn && ready, lessons: lessons, decks: decks, placeOptions: placeOptions, defaultPlace: defaultPlaceOf(r), downloads: downloads, teacherName: teacherName, onPay: (amount, date) => addPayment(r.id, amount, date), onRemovePayment: (pid) => records.removePayment(pid).catch(saveFailed), onLogClass: (date, place) => records.addClass({ id: uid(), studentId: r.id, date, place }).then(() => flash(`Class on ${fmtDate(date)} logged.`), saveFailed), onRemoveClass: (tid) => records.removeClass(tid).catch(saveFailed), onSetStart: (date) => setStart(r.id, date), onNewCode: () => { const c = newCode(roster, r.id); saveRoster(roster.map((x) => (x.id === r.id ? Object.assign(Object.assign({}, x), { code: c }) : x))); flash(`New code for ${r.name}: ${c}.`); }, onEdit: () => editStudent(r), onRemove: () => removeStudent(r.id), onFile: onFile ? () => onFile(r.id) : null })))))))),
+                    openId === r.id && (React.createElement(StudentDetail, { key: r.id, r: r, moneyOn: moneyOn && ready, lessons: lessons, decks: decks, placeOptions: placeOptions, defaultPlace: defaultPlaceOf(r), downloads: downloads, teacherName: teacherName, onPay: (amount, date) => addPayment(r.id, amount, date), onRemovePayment: (pid) => records.removePayment(pid).catch(saveFailed), onLogClass: (date, place) => records.addClass({ id: uid(), studentId: r.id, date, place }).then(() => flash(`Class on ${fmtDate(date)} logged.`), saveFailed), onRemoveClass: (tid) => records.removeClass(tid).catch(saveFailed), onSetStart: (date) => setStart(r.id, date), onRewards: (on) => { saveRoster(roster.map((x) => (x.id === r.id ? Object.assign(Object.assign({}, x), { rewards: on }) : x))); flash(on ? `Homework rewards are on for ${r.name}.` : `Homework rewards are off for ${r.name}.`); }, onNewCode: () => { const c = newCode(roster, r.id); saveRoster(roster.map((x) => (x.id === r.id ? Object.assign(Object.assign({}, x), { code: c }) : x))); flash(`New code for ${r.name}: ${c}.`); }, onEdit: () => editStudent(r), onRemove: () => removeStudent(r.id), onFile: onFile ? () => onFile(r.id) : null })))))))),
             React.createElement("section", { className: "pay-settings" },
                 React.createElement("h2", { className: "h" }, "What students see"),
                 React.createElement("label", { className: "check" },
@@ -4547,13 +4622,17 @@ Homework: (the task)`;
                     others.map((c) => React.createElement("option", { key: c.id, value: c.id }, c.title)))))));
     }
     /* ---------- the teacher's answers inbox: voice notes and written answers ---------- */
-    function HandInNote({ v, reply, flash }) {
+    function HandInNote({ v, reply, student = null, replies = {}, flash }) {
         const isText = v.kind === "text";
         const [url, setUrl] = useState("");
         const [failed, setFailed] = useState(false);
         const [stars, setStars] = useState(reply ? reply.stars || 0 : 0);
         const [note, setNote] = useState(reply ? reply.note || "" : "");
         const [busy, setBusy] = useState(false);
+        const [off, setOff] = useState(reply && reply.stars === 3 ? Number(reply.off) || 0 : REWARDS[0]);
+        /* this homework was already rewarded through their other answer to it */
+        const already = v.lessonId && Object.entries(replies).some(([id, x]) => id !== v.id && x && x.lessonId === v.lessonId && x.stars === 3 && Number(x.off) > 0);
+        const canReward = !!(student && student.rewards) && !already;
         useEffect(() => {
             let live = true;
             let made = "";
@@ -4571,8 +4650,12 @@ Homework: (the task)`;
         const send = () => {
             setBusy(true);
             const r = { stars, note: note.trim(), title: v.title || "", lessonId: v.lessonId || "", at: todayISO() };
+            if (canReward || (reply && reply.off)) {
+                r.off = canReward && stars === 3 ? off : 0;
+                r.offAt = (reply && Number(reply.off) > 0 && reply.offAt) || todayISO();
+            }
             Promise.all([saveReply(v.sid, v.id, r), FB.db.doc(handInPath(v)).set({ heard: true, replied: true }, { merge: true })])
-                .then(() => flash(`Reply sent. ${v.name} sees it under that homework.`), () => flash("That didn't save. Check your connection and try again."))
+                .then(() => flash(r.off > 0 ? `Reply sent, and ${fcfa(r.off)} off for ${v.name}.` : `Reply sent. ${v.name} sees it under that homework.`), () => flash("That didn't save. Check your connection and try again."))
                 .then(() => setBusy(false));
         };
         const remove = () => (isText ? FB.db.doc(handInPath(v)).delete() : deleteVoice(v))
@@ -4584,6 +4667,9 @@ Homework: (the task)`;
             React.createElement("p", { className: "sub-h" }, "Your reply"),
             React.createElement("div", { className: "star-pick", role: "group", "aria-label": "Stars" }, [1, 2, 3].map((n) => (React.createElement("button", { key: n, className: "star-btn" + (stars >= n ? " on" : ""), "aria-label": `${n} ${n === 1 ? "star" : "stars"}`, "aria-pressed": stars === n, onClick: () => setStars(stars === n ? 0 : n) },
                 React.createElement(Icon, { name: "star", size: 26 }))))),
+            student && student.rewards && stars === 3 && (already ? React.createElement("p", { className: "hint" }, "This homework already earned its reward.") : (React.createElement("div", { className: "off-pick" },
+                React.createElement("p", { className: "sub-h" }, "Take off their payment"),
+                React.createElement("div", { className: "chip-pick", role: "group", "aria-label": "Take off their payment" }, [...REWARDS, 0].map((x) => React.createElement("button", { key: x, type: "button", "aria-pressed": off === x, onClick: () => setOff(x) }, x ? fcfa(x) : "Nothing")))))),
             React.createElement(Field, { label: "A short note (optional)" },
                 React.createElement("textarea", { className: "inp", rows: 2, value: note, placeholder: isText ? "Well done! Remember: she goes, he goes, with an s." : "Great pronunciation! Next time, say 'three' with your tongue between your teeth.", onChange: (e) => setNote(e.target.value) })),
             React.createElement("div", { className: "pay-actions" },
@@ -4591,7 +4677,7 @@ Homework: (the task)`;
                 React.createElement(ConfirmButton, { label: isText ? "Delete answer" : "Delete recording", onConfirm: remove }))));
     }
     const snippet = (x, n = 60) => { const s = String(x || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; };
-    function VoiceInbox({ notes, progressMap, flash }) {
+    function VoiceInbox({ notes, progressMap, roster = [], flash }) {
         const [openId, setOpenId] = useState(null);
         const list = Object.values(notes).sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")));
         if (!list.length)
@@ -4614,9 +4700,9 @@ Homework: (the task)`;
                             what,
                             ". ",
                             when,
-                            reply ? `. Replied${reply.stars ? " " + "★".repeat(reply.stars) : ""}` : "")),
+                            reply ? `. Replied${reply.stars ? " " + "★".repeat(reply.stars) : ""}${reply.off > 0 ? `, ${fcfa(reply.off)} off` : ""}` : "")),
                     React.createElement(Icon, { name: isOpen ? "x" : v.kind === "text" ? "pencil" : "play", size: 16 })),
-                isOpen && React.createElement(HandInNote, { v: v, reply: reply, flash: flash })));
+                isOpen && React.createElement(HandInNote, { v: v, reply: reply, student: roster.find((x) => x.id === v.sid) || null, replies: (progressMap[v.sid] || {}).replies, flash: flash })));
         })));
     }
     /* ---------- cancelling and moving a class ---------- */
@@ -6316,7 +6402,7 @@ Homework: (the task)`;
         const done = entries.filter((e) => e.p.used).length;
         const nextE = entries.find((e) => !e.p.used && !e.missing);
         const skills = Object.keys((progress && progress.skills) || {}).length;
-        const m = money && money.ready && records.ready ? studentPack(r, money.fees, records.payments, records.taken) : null;
+        const m = money && money.ready && records.ready ? studentPack(r, money.fees, records.payments, records.taken, [], (money.rewards || {})[r.id]) : null;
         const since = addDays(todayISO(), -60);
         const visits = records.taken.filter((x) => x.studentId === r.id && x.date >= since).map((x) => (Object.assign(Object.assign({}, x), { kind: "came" })))
             .concat(records.absent.filter((x) => x.studentId === r.id && x.date >= since).map((x) => (Object.assign(Object.assign({}, x), { kind: "absent" }))))
@@ -6426,7 +6512,7 @@ Homework: (the task)`;
         const hwWaiting = lessons.filter((l) => l.homework && l.date && l.date <= today && l.date >= addDays(today, -21))
             .map((l) => ({ l, t: hwTally(l, people, hw.checks, voiceList) })).filter((x) => x.t.total && x.t.open)
             .sort((a, b) => String(a.l.due || a.l.date).localeCompare(String(b.l.due || b.l.date)));
-        const rows = money.ready && records.ready ? people.map((r) => (Object.assign(Object.assign({}, r), studentPack(r, money.fees, records.payments, records.taken)))) : [];
+        const rows = money.ready && records.ready ? people.map((r) => (Object.assign(Object.assign({}, r), studentPack(r, money.fees, records.payments, records.taken, [], (money.rewards || {})[r.id])))) : [];
         const toPay = rows.filter((r) => r.fee > 0 && r.owed > 0).sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
         const go = (m) => { setMode(m); setLogFor(null); window.scrollTo(0, 0); };
         if (mode === "messages")
@@ -6706,6 +6792,7 @@ Homework: (the task)`;
         const moneyNow = useMoney(isTeacher ? db : null, userId, thisMonth);
         const bizH = useBiz(isTeacher ? db : null, userId);
         const progressAll = useCollectionMap("progress", isTeacher);
+        const rewardsBy = useMemo(() => Object.fromEntries(Object.entries(progressAll.map).map(([sid, d]) => [sid, rewardsOf(d)])), [progressAll.map]);
         const voiceAll = useCollectionMap("voice", isTeacher);
         const answersAll = useCollectionMap("answers", isTeacher);
         /* what students handed in: voice notes and written answers together */
@@ -6767,14 +6854,14 @@ Homework: (the task)`;
         }, [user, role]);
         // Keep each student's "classes left" and "paid" up to date from your private records.
         const showStatus = content ? content.settings.showStatus : true;
-        const wanted = useMemo(() => (isTeacher && rosterH.ready && moneyNow.ready && records.ready && !moneyNow.failed
-            ? (showStatus ? computeStatuses(rosterH.roster, moneyNow.fees, records.payments, records.taken) : {}) : null), [isTeacher, showStatus, rosterH.ready, rosterH.roster, moneyNow.ready, moneyNow.failed, moneyNow.fees, records.ready, records.payments, records.taken]);
+        const wanted = useMemo(() => (isTeacher && rosterH.ready && moneyNow.ready && records.ready && progressAll.ready && !moneyNow.failed
+            ? (showStatus ? computeStatuses(rosterH.roster, moneyNow.fees, records.payments, records.taken, rewardsBy) : {}) : null), [isTeacher, showStatus, rosterH.ready, rosterH.roster, moneyNow.ready, moneyNow.failed, moneyNow.fees, records.ready, records.payments, records.taken, progressAll.ready, rewardsBy]);
         useEffect(() => {
             if (!wanted)
                 return;
             rosterH.roster.forEach((r) => {
                 const w = wanted[r.id] || null;
-                const cur = r.st ? { k: r.st.k, m: r.st.m, left: r.st.left, total: r.st.total, pay: r.st.pay, fin: r.st.fin } : null;
+                const cur = r.st ? { k: r.st.k, m: r.st.m, left: r.st.left, total: r.st.total, pay: r.st.pay, fin: r.st.fin, off: r.st.off, owed: r.st.owed } : null;
                 if (stable(cur) === stable(w))
                     return;
                 /* update, not set: if the student was just removed or got a new code, this fails quietly instead of bringing back an empty record */
@@ -6975,11 +7062,11 @@ Homework: (the task)`;
             screen = (React.createElement(BusinessTeacher, { bizH: bizH, db: db, userId: userId, flash: flash, pay: view.pay, downloads: downloads, onBack: () => { setBizOpen(false); window.scrollTo(0, 0); }, roster: roster, schedule: view.schedule, changes: view.changes, join: view.join, saveJoin: saveContent("join"), groups: groups }));
         }
         else if (fileR) {
-            screen = (React.createElement(StudentFile, { r: fileR, schedule: view.schedule, changes: view.changes, lessons: view.lessons, plans: plansH.on ? plansH.plans : {}, progress: progressAll.map[fileR.id], voiceList: handIns, hw: hwChecks, money: moneyNow, records: records, flash: flash, onBack: () => { setFileOf(null); window.scrollTo(0, 0); }, onGo: goTab }));
+            screen = (React.createElement(StudentFile, { r: fileR, schedule: view.schedule, changes: view.changes, lessons: view.lessons, plans: plansH.on ? plansH.plans : {}, progress: progressAll.map[fileR.id], voiceList: handIns, hw: hwChecks, money: Object.assign(Object.assign({}, moneyNow), { rewards: rewardsBy }), records: records, flash: flash, onBack: () => { setFileOf(null); window.scrollTo(0, 0); }, onGo: goTab }));
         }
         else if (isTeacher) {
             if (current === "today")
-                screen = (React.createElement(TodayTeacher, { people: people, groups: groups, view: view, records: records, plansH: plansH, hw: hwChecks, voiceList: handIns, money: moneyNow, pay: view.pay, db: db, userId: userId, flash: flash, onFile: openFile, onGo: goTab }));
+                screen = (React.createElement(TodayTeacher, { people: people, groups: groups, view: view, records: records, plansH: plansH, hw: hwChecks, voiceList: handIns, money: Object.assign(Object.assign({}, moneyNow), { rewards: rewardsBy }), pay: view.pay, db: db, userId: userId, flash: flash, onFile: openFile, onGo: goTab }));
             else if (current === "classes")
                 screen = (React.createElement(React.Fragment, null,
                     React.createElement(NoticesTeacher, { notices: view.notices, groups: groups, saveNotices: saveContent("notices"), flash: flash }),
@@ -6987,7 +7074,7 @@ Homework: (the task)`;
             else if (current === "lessons")
                 screen = React.createElement(LessonsTeacher, { key: jump ? JSON.stringify(jump) : "lessons", start: jump && jump.lessons, lessons: view.lessons, groups: groups, saveLessons: saveContent("lessons"), flash: flash, db: db, userId: userId, roster: roster, people: people, voiceNotes: handInMap, progressMap: progressAll.map, plansH: plansH, hw: hwChecks, openDeck: openDeck, setOpenDeck: setOpenDeck });
             else
-                screen = (React.createElement(StudentsTeacher, { roster: roster, saveRoster: saveRoster, pay: view.pay, savePay: saveContent("pay"), settings: view.settings, saveSettings: saveContent("settings"), lessons: view.lessons, decks: view.decks, schedule: view.schedule, changes: view.changes, places: bizH.biz.places, downloads: downloads, teacherName: bizH.biz.teacher.name || view.pay.accountName, money: moneyNow, records: records, flash: flash, startOpen: jump && jump.openId, onFile: openFile, key: jump && jump.openId ? "open-" + jump.openId : "students" }));
+                screen = (React.createElement(StudentsTeacher, { roster: roster, saveRoster: saveRoster, pay: view.pay, savePay: saveContent("pay"), settings: view.settings, saveSettings: saveContent("settings"), lessons: view.lessons, decks: view.decks, schedule: view.schedule, changes: view.changes, places: bizH.biz.places, downloads: downloads, teacherName: bizH.biz.teacher.name || view.pay.accountName, money: Object.assign(Object.assign({}, moneyNow), { rewards: rewardsBy }), records: records, flash: flash, startOpen: jump && jump.openId, onFile: openFile, key: jump && jump.openId ? "open-" + jump.openId : "students" }));
         }
         else {
             const st = view.settings.showStatus ? meR.st : null;
@@ -7007,7 +7094,7 @@ Homework: (the task)`;
             else if (current === "words")
                 screen = React.createElement(WordsStudent, { me: meR });
             else if (current === "homework")
-                screen = React.createElement(HomeworkStudent, { lessons: view.lessons, me: meR, done: done, onToggle: toggleDone, prog: progDoc, voiceSent: voiceSent, onVoiceSent: addVoiceSent, written: writtenSent, onWritten: addWritten });
+                screen = React.createElement(HomeworkStudent, { lessons: view.lessons, me: meR, st: st, done: done, onToggle: toggleDone, prog: progDoc, voiceSent: voiceSent, onVoiceSent: addVoiceSent, written: writtenSent, onWritten: addWritten });
             else if (current === "progress")
                 screen = React.createElement(ProgressStudent, { me: meR, prog: progDoc });
             else if (current === "pay")

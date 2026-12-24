@@ -746,3 +746,20 @@ button.class-top>svg{flex:none;color:var(--ink-soft);transition:transform .15s}
 .ask .field{margin-bottom:10px}
 .ask-go{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
 .ask-go .hint{flex-basis:100%;margin:0}
+.reward{margin:0 0 20px;padding:16px;border-radius:20px;border:1px solid color-mix(in srgb,var(--star) 45%,var(--surface));background:var(--surface);background:color-mix(in srgb,var(--star) 14%,var(--surface));text-align:center}
+.reward-t{margin:0;font-weight:700}
+.reward-big{margin:4px 0 0;font-family:var(--font-head);font-size:34px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+.reward-sub{margin:0;font-weight:700}
+.reward-won{margin:6px 0 0;font-weight:700;font-size:18px}
+.reward-how{margin:0;font-size:14px;color:var(--ink-soft)}
+.coins{list-style:none;margin:14px auto;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:264px}
+.coin{display:inline-flex;align-items:center;justify-content:center;color:var(--ink-soft)}
+.coins .coin{aspect-ratio:1;border-radius:50%;border:2px dashed var(--rule-strong);background:var(--surface);font-weight:800;font-size:15px}
+.coins .coin.on{border:3px solid #B57A00;background:#FFD45C;color:#4A3200}
+.coin-line{display:flex;align-items:center;justify-content:inherit;gap:6px;margin:4px 0;font-weight:700}
+.is-fresh .coin.on:last-of-type,.is-fresh .reward-won{animation:coin-in .6s ease-out}
+@keyframes coin-in{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.15)}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.is-fresh .coin.on,.is-fresh .reward-won{animation:none}}
+.off-pick .sub-h{margin-top:0}
+@media (max-width:480px){.seg-lessons{display:flex}.seg-lessons button{flex:1 1 auto;padding-left:6px;padding-right:6px;font-size:15px}.seg-lessons .seg-count{margin-left:4px}}
+@media (max-width:365px){.seg-lessons button{font-size:13.5px;padding-left:4px;padding-right:4px}}
