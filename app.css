@@ -624,10 +624,11 @@ a.btn{text-decoration:none}
   @page{margin:14mm}
   body.printing{background:#fff;color:#000}
   body.printing>*:not(.print-root){display:none!important}
-  body.printing>.print-root{display:block;--ink:#000;--paper:#fff;--line:#999;font-size:12pt;line-height:1.45;color:#000}
+  /* a plain system font keeps the PDFs small and quick to open */
+  body.printing>.print-root{display:block;font-family:'Liberation Sans',Arial,Helvetica,sans-serif;--ink:#000;--paper:#fff;--line:#999;font-size:12pt;line-height:1.45;color:#000}
   .print-page{break-after:page}
   .print-page:last-child{break-after:auto}
-  .print-root h1{font-family:var(--font-head);font-size:20pt;font-weight:700;line-height:1.2;margin:0 0 10pt}
+  .print-root h1{font-family:inherit;font-size:20pt;font-weight:700;line-height:1.2;margin:0 0 10pt}
   .print-root h2{font-size:13pt;font-weight:700;margin:14pt 0 5pt;break-after:avoid}
   .print-root p{margin:0 0 6pt}
   .print-root ul{list-style:disc;padding-left:16pt;margin:0 0 8pt}

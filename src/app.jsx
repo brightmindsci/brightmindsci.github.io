@@ -3358,23 +3358,45 @@ const lessonTopic = (title) => String(title || "").replace(/^(Lesson \d+|Bonus [
 /* Everything in courses.json has a ready PDF in print/, made by src/pdfs.js from the Print* components below.
    A PDF opens on any phone; window.print() does nothing inside home-screen apps and many in-app browsers. */
 const pdfHref = (file) => `print/${file}.pdf${(/\?v=.*$/.exec(window.BM_COURSES || "") || [""])[0]}`;
-function PrintLink({ file, name, label, children }) {
-  /* opened from the home-screen icon there is no toolbar around a PDF, so hand it to the share sheet, which has Print */
-  const share = (e) => {
-    const installed = window.navigator.standalone || window.matchMedia("(display-mode: standalone)").matches;
-    if (!installed || !navigator.canShare) return;
-    const probe = new File([""], "a.pdf", { type: "application/pdf" });
-    if (!navigator.canShare({ files: [probe] })) return;
-    e.preventDefault();
-    const href = pdfHref(file);
-    fetch(href)
+/* PDFs are fetched before the tap (when a lesson opens, or as the finger lands), so printing starts at once on a slow connection */
+const pdfCache = {};
+function loadPdf(file) {
+  if (!pdfCache[file]) {
+    const entry = { blob: null };
+    entry.ready = fetch(pdfHref(file))
       .then((r) => { if (!r.ok) throw new Error("http " + r.status); return r.blob(); })
-      .then((b) => navigator.share({ files: [new File([b], `${name.replace(/[\\/:*?"<>|]/g, "")}.pdf`, { type: "application/pdf" })] }))
-      .catch((err) => { if (err && err.name === "AbortError") return; window.location.href = href; });
-  };
-  return <a className="btn ghost sm" href={pdfHref(file)} target="_blank" rel="noopener" aria-label={label} onClick={share}><Icon name="print" size={16} />{children}</a>;
+      .then((b) => { entry.blob = b; return b; });
+    entry.ready.catch(() => { delete pdfCache[file]; });
+    pdfCache[file] = entry;
+  }
+  return pdfCache[file];
 }
-const PRINT_HINT = "Opens as a PDF. On iPhone, tap Share, then Print. On Android, open the menu, then Print.";
+const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+function PrintLink({ file, name, label, early = false, children }) {
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { if (early) loadPdf(file).ready.catch(() => {}); }, [file, early]);
+  /* iPhones: the share sheet has Print in it, with no page to open first. Home-screen apps need it too, as a PDF there has no toolbar.
+     Everything else, and an iPhone tab whose PDF isn't loaded yet, follows the link. */
+  const open = (e) => {
+    const installed = navigator.standalone || window.matchMedia("(display-mode: standalone)").matches;
+    if (!(IS_IOS || installed) || !navigator.canShare) return;
+    const asFile = (b) => new File([b], `${name.replace(/[\\/:*?"<>|]/g, "")}.pdf`, { type: "application/pdf" });
+    if (!navigator.canShare({ files: [asFile("")] })) return;
+    const entry = loadPdf(file);
+    if (!entry.blob && !installed) { entry.ready.catch(() => {}); return; }
+    e.preventDefault();
+    const share = (b) => navigator.share({ files: [asFile(b)] });
+    if (!entry.blob) setBusy(true);
+    (entry.blob ? share(entry.blob) : entry.ready.then(share))
+      .catch((err) => { if (!err || err.name !== "AbortError") window.location.href = pdfHref(file); })
+      .finally(() => setBusy(false));
+  };
+  return (
+    <a className="btn ghost sm" href={pdfHref(file)} target="_blank" rel="noopener" aria-label={label} aria-busy={busy}
+      onPointerDown={() => loadPdf(file).ready.catch(() => {})} onClick={open}><Icon name="print" size={16} />{busy ? "Opening..." : children}</a>
+  );
+}
+const PRINT_HINT = IS_IOS ? "Tap Print in the list that opens. If a PDF page opens instead, tap Share, then Print." : "Opens as a PDF. Then choose Print from the menu.";
 /* lessons the teacher typed have no ready PDF, so they use the browser's own print screen */
 let printRoot = null;
 function printPage(title, content) {
@@ -3494,9 +3516,9 @@ function LessonPage({ pdf = null, handout = null, backLabel, onBack, kicker, tit
       <h3 className="lib-title">{title}</h3>
       {actions && <div className="lib-use">{actions}</div>}
       <div className="lib-print">
-        {pdf ? <PrintLink file={pdf} name={title}>Print lesson</PrintLink>
+        {pdf ? <PrintLink early file={pdf} name={title}>Print lesson</PrintLink>
           : <button className="btn ghost sm" onClick={() => printPage(title, <PrintLesson kicker={kicker} title={title} body={body} />)}><Icon name="print" size={16} />Print lesson</button>}
-        {pdf && handout && <PrintLink file={`${pdf}-handout`} name={`${handout.title} handout`}>Print student handout</PrintLink>}
+        {pdf && handout && <PrintLink early file={`${pdf}-handout`} name={`${handout.title} handout`}>Print student handout</PrintLink>}
         {pdf && <p className="hint">{PRINT_HINT}</p>}
       </div>
       <Md text={body} />
@@ -3792,7 +3814,7 @@ function CourseLibrary({ saved, onUse, onRemoveSaved, decks, saveDecks, groups, 
         <h3 className="lib-title">{course.title}</h3>
         {course.about && <p className="muted lib-about">{course.about}</p>}
         <div className="lib-print">
-          <PrintLink file={course.id} name={course.title}>Print all {items.length} lessons and pages</PrintLink>
+          <PrintLink early file={course.id} name={course.title}>Print all {items.length} lessons and pages</PrintLink>
         </div>
         {sections.map((sec) => (
           <div key={sec.name} className="day-block">
