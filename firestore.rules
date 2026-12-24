@@ -34,6 +34,15 @@ service cloud.firestore {
         && d.group is string && d.group.size() <= 120
         && d.at is string && d.at.size() <= 40;
     }
+    function validPush(d) {
+      return d.keys().hasOnly(['sid', 'code', 'token', 'lang', 'at'])
+        && d.code is string && d.code.size() <= 10
+        && exists(/databases/$(database)/documents/students/$(d.code))
+        && get(/databases/$(database)/documents/students/$(d.code)).data.id == d.sid
+        && d.token is string && d.token.size() > 20 && d.token.size() <= 1000
+        && d.lang in ['en', 'fr']
+        && d.at is string && d.at.size() <= 40;
+    }
     match /site/content {
       allow read: if true;
       allow write: if isTeacher();
@@ -70,6 +79,13 @@ service cloud.firestore {
         && request.resource.data.level in ['starter', 'elem', 'inter']
         && request.resource.data.at is string && request.resource.data.at.size() <= 40;
       allow read, delete: if isTeacher();
+    }
+    // A phone that asked for homework notifications: only for a real student code, and only these fields.
+    // Nobody but the teacher can read them; the random id is known only to that phone, so it can turn them off.
+    match /push/{pid} {
+      allow create, update: if isTeacher() || validPush(request.resource.data);
+      allow delete: if pid.size() >= 20;
+      allow read: if isTeacher();
     }
     match /data/users/{uid}/{rest=**} {
       allow read, write: if isTeacher() && request.auth.uid == uid;

@@ -279,7 +279,9 @@ var __rest = (this && this.__rest) || function (s, e) {
             cancelledOn: (d, t) => `${d} at ${t}: cancelled`, makeupOn: (d, t) => `Make-up class on ${d} at ${t}`,
             trialBadge: "Free trial", trialBanner: "You're trying Bright Minds for free. Students get their own lessons, homework and progress.",
             tabDiscover: "Discover", tabSignup: "Sign up", trialTagline: "English classes that keep going at home.",
-            discKicker: "English classes in Grand-Bassam", schoolHome: "at school / at home", discTest: "Test the level", discWa: "WhatsApp",
+            discKicker: "English classes in Grand-Bassam", notifTitle: "Get a notification for new homework", notifText: "Your phone tells you when the teacher adds homework.", notifGo: "Turn on", notifWait: "Turning on...", notifOn: "Homework notifications are on.", notifStop: "Turn off",
+            notifNo: "Your phone is blocking notifications for Bright Minds. Allow them in your phone's settings, then come back.", notifFail: "That didn't work. Check your connection and try again.",
+            notifNew: (n) => `New homework for ${n}`, notifDue: (d) => `for ${d}`, schoolHome: "at school / at home", discTest: "Test the level", discWa: "WhatsApp",
             hl1: "American teacher, fluent in French", hl2: "Children from age 3, and adults", hl3: "Small groups or one to one", hl4: "The app is included",
             discTeacherH: "Your teacher",
             discTeacher: "Your teacher is American and speaks fluent French. Classes are in English, with explanations in French when needed, so everyone feels at ease from day one. Children from age 3, and adults of every level.",
@@ -422,7 +424,9 @@ var __rest = (this && this.__rest) || function (s, e) {
             cancelledOn: (d, t) => `${cap(d)} à ${t} : annulé`, makeupOn: (d, t) => `Cours de rattrapage le ${d} à ${t}`,
             trialBadge: "Essai gratuit", trialBanner: "Vous essayez Bright Minds gratuitement. Les élèves ont leurs propres leçons, devoirs et progrès.",
             tabDiscover: "Découvrir", tabSignup: "S'inscrire", trialTagline: "Des cours d'anglais qui continuent à la maison.",
-            discKicker: "Cours d'anglais à Grand-Bassam", schoolHome: "à l'école / à domicile", discTest: "Tester le niveau", discWa: "WhatsApp",
+            discKicker: "Cours d'anglais à Grand-Bassam", notifTitle: "Recevoir une notification pour les devoirs", notifText: "Votre téléphone vous prévient quand le professeur ajoute un devoir.", notifGo: "Activer", notifWait: "Activation...", notifOn: "Notifications des devoirs activées.", notifStop: "Désactiver",
+            notifNo: "Votre téléphone bloque les notifications de Bright Minds. Autorisez-les dans les réglages du téléphone, puis revenez.", notifFail: "Ça n'a pas marché. Vérifiez votre connexion et réessayez.",
+            notifNew: (n) => `Nouveau devoir pour ${n}`, notifDue: (d) => `pour le ${d}`, schoolHome: "à l'école / à domicile", discTest: "Tester le niveau", discWa: "WhatsApp",
             hl1: "Professeur américain, bilingue français", hl2: "Enfants dès 3 ans, et adultes", hl3: "Petits groupes ou cours particuliers", hl4: "L'appli est incluse",
             discTeacherH: "Votre professeur",
             discTeacher: "Votre professeur est américain et parle couramment français. Les cours se font en anglais, avec des explications en français quand il le faut : chacun est à l'aise dès le premier jour. Enfants dès 3 ans, et adultes de tous niveaux.",
@@ -542,7 +546,7 @@ var __rest = (this && this.__rest) || function (s, e) {
     }
     function normSettings(s) {
         s = s && typeof s === "object" ? s : {};
-        return { showStatus: s.showStatus !== false };
+        return { showStatus: s.showStatus !== false, push: s.push === true };
     }
     /* WhatsApp wants the full international number as digits; Ivorian numbers are 10 digits locally. */
     function waDigits(raw) {
@@ -1375,6 +1379,303 @@ var __rest = (this && this.__rest) || function (s, e) {
             installSubs.forEach((f) => f());
         };
         return { can: !!installEvt, run };
+    }
+    /* ---------- homework notifications ----------
+       A student's phone turns them on and leaves its address in push/{id}. When the teacher saves new homework, the teacher's
+       own phone sends the notification through Firebase Cloud Messaging: there is no server. The sending key is a Firebase
+       service account key that the teacher picks once; it lives only in the private data/users/{uid}/push. */
+    const DB_RULES = "rules_version = '2';\n// Reference copy. The live rules are in the Firebase console (Firestore, Rules), with the teacher's real\n// Google address in place of TEACHER_GOOGLE_ADDRESS. Never commit the real address: this repository is public.\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    function isTeacher() {\n      return request.auth != null\n        && request.auth.token.email_verified == true\n        && request.auth.token.email.lower() in ['TEACHER_GOOGLE_ADDRESS'];\n    }\n    // A student's voice note: only for a real student code, and only these fields.\n    function validVoice(d) {\n      return d.keys().hasOnly(['sid', 'code', 'name', 'group', 'title', 'lessonId', 'mime', 'secs', 'parts', 'at'])\n        && d.code is string && d.code.size() <= 10\n        && exists(/databases/$(database)/documents/students/$(d.code))\n        && get(/databases/$(database)/documents/students/$(d.code)).data.id == d.sid\n        && d.parts is int && d.parts >= 1 && d.parts <= 6\n        && d.secs is number && d.secs <= 180\n        && d.title is string && d.title.size() <= 200\n        && d.name is string && d.name.size() <= 120\n        && d.mime is string && d.mime.size() <= 40\n        && d.at is string && d.at.size() <= 40;\n    }\n    // A student's written homework answer: only for a real student code, and only these fields.\n    function validAnswer(d) {\n      return d.keys().hasOnly(['sid', 'code', 'name', 'group', 'title', 'lessonId', 'text', 'at'])\n        && d.code is string && d.code.size() <= 10\n        && exists(/databases/$(database)/documents/students/$(d.code))\n        && get(/databases/$(database)/documents/students/$(d.code)).data.id == d.sid\n        && d.text is string && d.text.size() > 0 && d.text.size() <= 2000\n        && d.title is string && d.title.size() <= 200\n        && d.lessonId is string && d.lessonId.size() <= 60\n        && d.name is string && d.name.size() <= 120\n        && d.group is string && d.group.size() <= 120\n        && d.at is string && d.at.size() <= 40;\n    }\n    function validPush(d) {\n      return d.keys().hasOnly(['sid', 'code', 'token', 'lang', 'at'])\n        && d.code is string && d.code.size() <= 10\n        && exists(/databases/$(database)/documents/students/$(d.code))\n        && get(/databases/$(database)/documents/students/$(d.code)).data.id == d.sid\n        && d.token is string && d.token.size() > 20 && d.token.size() <= 1000\n        && d.lang in ['en', 'fr']\n        && d.at is string && d.at.size() <= 40;\n    }\n    match /site/content {\n      allow read: if true;\n      allow write: if isTeacher();\n    }\n    match /students/{code} {\n      allow get: if true;\n      allow list, write: if isTeacher();\n    }\n    match /progress/{sid} {\n      allow get: if true;\n      allow list, write: if isTeacher();\n    }\n    match /voice/{vid} {\n      allow create: if isTeacher() || validVoice(request.resource.data);\n      allow read, update, delete: if isTeacher();\n      match /parts/{n} {\n        allow create: if n in ['0', '1', '2', '3', '4', '5']\n          && existsAfter(/databases/$(database)/documents/voice/$(vid))\n          && request.resource.data.keys().hasOnly(['d'])\n          && request.resource.data.d is string\n          && request.resource.data.d.size() <= 700000;\n        allow read, delete: if isTeacher();\n      }\n    }\n    match /answers/{aid} {\n      allow create: if isTeacher() || validAnswer(request.resource.data);\n      allow read, update, delete: if isTeacher();\n    }\n    // An anonymous count of the free trial's level tests: who it was for and the level, nothing else.\n    match /tests/{tid} {\n      allow create: if request.resource.data.keys().hasAll(['who', 'level', 'at'])\n        && request.resource.data.keys().hasOnly(['who', 'level', 'at'])\n        && request.resource.data.who in ['child', 'adult']\n        && request.resource.data.level in ['starter', 'elem', 'inter']\n        && request.resource.data.at is string && request.resource.data.at.size() <= 40;\n      allow read, delete: if isTeacher();\n    }\n    // A phone that asked for homework notifications: only for a real student code, and only these fields.\n    // Nobody but the teacher can read them; the random id is known only to that phone, so it can turn them off.\n    match /push/{pid} {\n      allow create, update: if isTeacher() || validPush(request.resource.data);\n      allow delete: if pid.size() >= 20;\n      allow read: if isTeacher();\n    }\n    match /data/users/{uid}/{rest=**} {\n      allow read, write: if isTeacher() && request.auth.uid == uid;\n    }\n  }\n}\n";
+    const PUSH_SDK = "https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js";
+    const pushOk = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+    const pushState = () => { const p = ls.get("bm:push", {}) || {}; return { id: p.id || "", on: p.on || {} }; };
+    let pushSdk = null;
+    const loadPushSdk = () => {
+        if (firebase.messaging)
+            return Promise.resolve();
+        if (!pushSdk)
+            pushSdk = new Promise((ok, no) => {
+                const x = document.createElement("script");
+                x.src = PUSH_SDK;
+                x.onload = ok;
+                x.onerror = () => { pushSdk = null; x.remove(); no(new Error("offline")); };
+                document.head.appendChild(x);
+            });
+        return pushSdk;
+    };
+    async function pushToken() {
+        await loadPushSdk();
+        await navigator.serviceWorker.register("sw.js");
+        const reg = await navigator.serviceWorker.ready;
+        return firebase.messaging().getToken({ serviceWorkerRegistration: reg });
+    }
+    /* one record per student on each phone, so brothers and sisters who share a phone each get theirs */
+    async function pushSave(who, lang) {
+        const token = await pushToken();
+        const s = pushState();
+        const id = s.id || Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
+        await FB.db.doc(`push/${id}-${who.id}`).set({ sid: who.id, code: who.code, token, lang, at: new Date().toISOString() });
+        ls.set("bm:push", { id, on: Object.assign(Object.assign({}, s.on), { [who.id]: todayISO() }) });
+        return token;
+    }
+    async function pushStop(who) {
+        const s = pushState();
+        await FB.db.doc(`push/${s.id}-${who.id}`).delete();
+        const on = Object.assign({}, s.on);
+        delete on[who.id];
+        ls.set("bm:push", { id: s.id, on });
+    }
+    /* a slow or offline phone must not leave the button waiting for ever */
+    const within = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("slow")), ms))]);
+    function NotifyCard({ me, always }) {
+        const { t, lang } = useT();
+        const [on, setOn] = useState(() => !!pushState().on[me.id]);
+        const [busy, setBusy] = useState(false);
+        const [msg, setMsg] = useState("");
+        const can = pushOk() && (isHomeScreenApp() || deviceKind() === "android");
+        const who = { id: me.id, code: me.code };
+        useEffect(() => {
+            if (!can || !on || Notification.permission !== "granted" || pushState().on[me.id] === todayISO())
+                return;
+            pushSave(who, lang).catch(() => { });
+        }, []);
+        if (!can || !me.code)
+            return null;
+        const denied = Notification.permission === "denied";
+        const live = on && Notification.permission === "granted";
+        const start = async () => {
+            setMsg("");
+            const asked = Notification.requestPermission(); // straight from the tap, or iPhones refuse
+            setBusy(true);
+            try {
+                if ((await asked) !== "granted") {
+                    setMsg(t("notifNo"));
+                    return;
+                }
+                await within(pushSave(who, lang), 25000);
+                setOn(true);
+            }
+            catch (e) {
+                setMsg(t("notifFail"));
+            }
+            finally {
+                setBusy(false);
+            }
+        };
+        const stop = async () => {
+            setBusy(true);
+            setMsg("");
+            try {
+                await within(pushStop(who), 10000);
+                setOn(false);
+            }
+            catch (e) {
+                setMsg(t("notifFail"));
+            }
+            finally {
+                setBusy(false);
+            }
+        };
+        if (live)
+            return always ? React.createElement("p", { className: "notif-on" },
+                React.createElement("span", { "aria-hidden": "true" }, "\uD83D\uDD14"),
+                t("notifOn"),
+                React.createElement("button", { className: "link", onClick: stop, disabled: busy }, t("notifStop")),
+                msg && React.createElement("span", { className: "hint" }, msg)) : null;
+        return (React.createElement("div", { className: "install-card notif-card" },
+            React.createElement("span", { className: "notif-bell", "aria-hidden": "true" }, "\uD83D\uDD14"),
+            React.createElement("div", { className: "install-text" },
+                React.createElement("p", { className: "install-card-title" }, t("notifTitle")),
+                React.createElement("p", { className: "hint" }, denied ? t("notifNo") : t("notifText")),
+                !denied && React.createElement("div", { className: "pay-actions" },
+                    React.createElement("button", { className: "btn sm", onClick: start, disabled: busy }, busy ? t("notifWait") : t("notifGo"))),
+                msg && !denied && React.createElement("p", { className: "hint", role: "status" }, msg))));
+    }
+    const b64url = (v) => btoa(typeof v === "string" ? v : String.fromCharCode(...new Uint8Array(v))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    let pushPass = null; // Google's one-hour pass for sending, kept in memory only
+    async function pushAccess(key) {
+        if (pushPass && pushPass.email === key.email && pushPass.till > Date.now())
+            return pushPass.token;
+        const der = Uint8Array.from(atob(key.key.replace(/-----[^-]+-----|\s/g, "")), (c) => c.charCodeAt(0));
+        const k = await crypto.subtle.importKey("pkcs8", der, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+        const now = Math.floor(Date.now() / 1000), url = "https://oauth2.googleapis.com/token";
+        const head = b64url(JSON.stringify({ alg: "RS256", typ: "JWT" })) + "." + b64url(JSON.stringify({ iss: key.email, scope: "https://www.googleapis.com/auth/firebase.messaging", aud: url, iat: now - 30, exp: now + 3500 }));
+        const sig = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", k, new TextEncoder().encode(head));
+        const res = await fetch(url, { method: "POST", body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion: head + "." + b64url(sig) }) });
+        if (!res.ok)
+            throw new Error("key");
+        const d = await res.json();
+        pushPass = { email: key.email, token: d.access_token, till: Date.now() + 50 * 60000 };
+        return d.access_token;
+    }
+    /* list: [{ ref, token, data }]. Returns how many were sent; phones that removed the app are forgotten. */
+    async function pushSend(key, list) {
+        const pass = await pushAccess(key);
+        const ok = await Promise.all(list.map(async (x) => {
+            try {
+                const res = await fetch(`https://fcm.googleapis.com/v1/projects/${CONFIG.firebase.projectId}/messages:send`, {
+                    method: "POST", headers: { authorization: "Bearer " + pass, "content-type": "application/json" },
+                    body: JSON.stringify({ message: { token: x.token, data: x.data, webpush: { headers: { Urgency: "high", TTL: "259200" } } } }),
+                });
+                if (res.status === 404)
+                    x.ref.delete().catch(() => { });
+                return res.ok ? x : null;
+            }
+            catch (e) {
+                return null;
+            }
+        }));
+        return ok.filter(Boolean);
+    }
+    /* homework students haven't been told about: a new lesson with homework, or homework added to a lesson that had none */
+    const newHomework = (before, after) => after.filter((l) => {
+        if (!String(l.homework || "").trim() || (l.due && l.due < todayISO()))
+            return false;
+        const old = before.find((x) => x.id === l.id);
+        return !old || !String(old.homework || "").trim();
+    });
+    async function notifyHomework(userId, lessons, roster) {
+        const [k, qs] = await Promise.all([FB.db.doc(`data/users/${userId}/push`).get(), FB.db.collection("push").get()]);
+        if (!k.exists)
+            return null;
+        const list = [];
+        lessons.forEach((l) => qs.docs.forEach((d) => {
+            const p = d.data(), r = roster.find((x) => x.id === p.sid);
+            if (!r || !p.token || !forGroup(lessonGroups(l), r.group))
+                return;
+            const T = STR[p.lang === "fr" ? "fr" : "en"];
+            list.push({ ref: d.ref, sid: p.sid, token: p.token, data: { title: T.notifNew(r.name), body: l.title + (l.due ? " · " + T.notifDue(fmtDate(l.due, p.lang)) : ""), tag: "hw-" + l.id + "-" + p.sid, lang: p.lang } });
+        }));
+        return new Set((list.length ? await pushSend(k.data(), list) : []).map((x) => x.sid)).size;
+    }
+    /* Business, Settings: the teacher turns notifications on once */
+    function NotifySetup({ userId, user, settings, saveSettings, flash }) {
+        const [phones, setPhones] = useState(null); // null while checking, false when the rules are not in place yet
+        const [hasKey, setHasKey] = useState(null);
+        const [busy, setBusy] = useState(false);
+        const [err, setErr] = useState("");
+        const [n, setN] = useState(0);
+        const project = CONFIG.firebase.projectId, cons = "https://console.firebase.google.com/project/" + project;
+        const keyDoc = FB.db.doc(`data/users/${userId}/push`);
+        useEffect(() => {
+            let on = true;
+            FB.db.collection("push").get({ source: "server" }).then((q) => on && setPhones(q.docs.map((d) => d.data())), (e) => on && setPhones(e.code === "permission-denied" ? false : "offline"));
+            keyDoc.get().then((d) => on && setHasKey(d.exists), () => on && setHasKey(false));
+            return () => { on = false; };
+        }, [n]);
+        const rules = DB_RULES.replace(/^\/\/.*\n/gm, "").replace("['TEACHER_GOOGLE_ADDRESS']", () => "['" + String((user && user.email) || "").toLowerCase() + "']");
+        const pick = async (e) => {
+            const f = e.target.files && e.target.files[0];
+            e.target.value = "";
+            if (!f)
+                return;
+            setErr("");
+            setBusy(true);
+            try {
+                let j;
+                try {
+                    j = JSON.parse(await f.text());
+                }
+                catch (x) {
+                    j = {};
+                }
+                if (!j.private_key || !j.client_email || j.project_id !== project) {
+                    setErr("That isn't the right file. Choose the one Firebase just downloaded; its name starts with " + project + ".");
+                    return;
+                }
+                const key = { email: j.client_email, key: j.private_key };
+                await pushAccess(key);
+                await keyDoc.set(key);
+                setHasKey(true);
+                saveSettings(Object.assign(Object.assign({}, settings), { push: true }));
+                flash("Homework notifications are on.");
+            }
+            catch (x) {
+                setErr("Google didn't accept that file, or the connection dropped. Try again.");
+            }
+            finally {
+                setBusy(false);
+            }
+        };
+        const tryIt = async () => {
+            setErr("");
+            if (!pushOk()) {
+                setErr("This browser can't show notifications. On an iPhone, open Bright Minds from your home screen first.");
+                return;
+            }
+            const asked = Notification.requestPermission();
+            setBusy(true);
+            try {
+                if ((await asked) !== "granted") {
+                    setErr("Your phone is blocking notifications for Bright Minds. Allow them in its settings.");
+                    return;
+                }
+                const token = await within(pushToken(), 25000);
+                const k = await keyDoc.get();
+                const sent = await pushSend(k.data(), [{ token, ref: { delete: () => Promise.resolve() }, data: { title: "New homework", body: "This is what your students will see.", tag: "try", lang: "en" } }]);
+                if (sent.length)
+                    flash("Sent. It should appear in a few seconds.");
+                else
+                    setErr("It didn't go through. Try again in a minute.");
+            }
+            catch (x) {
+                setErr("It didn't go through. Check your connection and try again.");
+            }
+            finally {
+                setBusy(false);
+            }
+        };
+        const off = async () => {
+            saveSettings(Object.assign(Object.assign({}, settings), { push: false }));
+            try {
+                await keyDoc.delete();
+                setHasKey(false);
+                flash("Homework notifications are off.");
+            }
+            catch (x) {
+                setErr("That didn't save. Try again.");
+            }
+        };
+        const ready = Array.isArray(phones) && hasKey && settings.push;
+        return (React.createElement("div", { className: "notif-setup" },
+            React.createElement("p", { className: "sub-h", style: { marginTop: 24 } }, "Homework notifications"),
+            phones === null || hasKey === null ? React.createElement("p", { className: "hint" }, "Checking...") : phones === "offline" ? React.createElement("p", { className: "hint" }, "You're offline. Open this page again with a connection.") : ready ? (React.createElement(React.Fragment, null,
+                React.createElement("p", { className: "note" },
+                    "On. When you add homework, students who turned notifications on get one on their phone. Students with them on: ",
+                    React.createElement("strong", null, new Set(phones.map((p) => p.sid)).size)),
+                React.createElement("div", { className: "pay-actions" },
+                    React.createElement("button", { className: "btn sm", onClick: tryIt, disabled: busy }, "Try it on this phone"),
+                    React.createElement("button", { className: "btn ghost sm", onClick: off, disabled: busy }, "Turn off")))) : (React.createElement(React.Fragment, null,
+                React.createElement("p", { className: "hint", style: { marginTop: 0 } }, "Set up once, about 5 minutes. Then students get a notification when you add homework."),
+                React.createElement("ol", { className: "install-steps" },
+                    React.createElement("li", null,
+                        React.createElement("span", { className: "step-n", "aria-hidden": "true" }, phones === false ? 1 : "✓"),
+                        React.createElement("div", null, phones === false ? (React.createElement(React.Fragment, null,
+                            React.createElement("p", null,
+                                "Copy the rules. Open Firebase, delete everything in the box, paste, then tap ",
+                                React.createElement("strong", null, "Publish"),
+                                "."),
+                            React.createElement("div", { className: "pay-actions" },
+                                React.createElement(CopyButton, { text: rules, label: "Copy the rules", caption: "Copy the rules" }),
+                                React.createElement("a", { className: "btn ghost sm", href: cons + "/firestore/rules", target: "_blank", rel: "noopener noreferrer" }, "Open Firebase rules"),
+                                React.createElement("button", { className: "btn ghost sm", onClick: () => { setPhones(null); setN(n + 1); } }, "I published them")),
+                            React.createElement("p", { className: "hint" }, "New rules can take a minute to start working."))) : React.createElement("p", null, "Rules are in place."))),
+                    React.createElement("li", null,
+                        React.createElement("span", { className: "step-n", "aria-hidden": "true" }, "2"),
+                        React.createElement("div", null,
+                            React.createElement("p", null,
+                                "Open the key page, tap ",
+                                React.createElement("strong", null, "Generate new private key"),
+                                ", then ",
+                                React.createElement("strong", null, "Generate key"),
+                                ". A file downloads."),
+                            React.createElement("div", { className: "pay-actions" },
+                                React.createElement("a", { className: "btn ghost sm", href: cons + "/settings/serviceaccounts/adminsdk", target: "_blank", rel: "noopener noreferrer" }, "Open the key page")))),
+                    React.createElement("li", null,
+                        React.createElement("span", { className: "step-n", "aria-hidden": "true" }, "3"),
+                        React.createElement("div", null,
+                            React.createElement("p", null, "Choose that file here, then delete it from your phone. Never send it to anyone: it opens your whole database."),
+                            React.createElement("input", { id: "push-key", type: "file", accept: ".json,application/json", onChange: pick, disabled: busy || phones === false, "aria-label": "Choose the key file" })))))),
+            err && React.createElement("p", { className: "err", role: "alert" }, err)));
     }
     const openInstall = () => { window.location.hash = "#install"; window.scrollTo(0, 0); };
     function InstallGuide() {
@@ -5390,7 +5691,7 @@ Homework: (the task)`;
             React.createElement("p", { className: "hint", style: { marginTop: 10 } }, "Amounts in FCFA, from the payments you record. Online groups are students whose classes have an online link or take place online.")));
     }
     /* ---------- Business tab: settings ---------- */
-    function BizSettings({ biz, saveBiz, schedule, pay, flash }) {
+    function BizSettings({ biz, saveBiz, schedule, pay, flash, notify }) {
         const names = useMemo(() => {
             const seen = new Map();
             [...schedule.map((s) => placeName(s)), ...biz.places.map((p) => p.name), "Home"].forEach((n) => { if (n && !seen.has(placeKey(n)))
@@ -5427,6 +5728,7 @@ Homework: (the task)`;
                     React.createElement("input", { id: "pct-" + placeKey(n).replace(/[^a-z0-9]+/g, "-"), className: "inp", type: "number", inputMode: "numeric", min: "0", max: "100", "aria-label": `Share for ${n} (%)`, placeholder: "0", value: pcts[n] || "", onChange: (e) => setPcts(Object.assign(Object.assign({}, pcts), { [n]: e.target.value })) }),
                     "%"))))),
             React.createElement("button", { className: "btn", onClick: save }, "Save settings"),
+            notify,
             React.createElement(ImportBackup, null)));
     }
     /* ---------- join page ---------- */
@@ -5555,7 +5857,7 @@ Homework: (the task)`;
                     t("bookTrial")),
                 React.createElement("p", { className: "hint", style: { margin: "8px 0 0" } }, t("trialHint"))))));
     }
-    function BusinessTeacher({ bizH, db, userId, flash, pay, downloads, roster, schedule, changes, join, saveJoin, groups, onBack }) {
+    function BusinessTeacher({ notify, bizH, db, userId, flash, pay, downloads, roster, schedule, changes, join, saveJoin, groups, onBack }) {
         const [mode, setMode] = useState("schools");
         const modes = [["schools", "Schools"], ["income", "Income"], ["join", "Join page"], ["settings", "Settings"]];
         const placesNeedDb = mode !== "join" && !bizH.on;
@@ -5572,7 +5874,7 @@ Homework: (the task)`;
                             : mode === "join" ? React.createElement(React.Fragment, null,
                                 React.createElement(TrialTestStats, null),
                                 React.createElement(JoinSettings, { join: join, saveJoin: saveJoin, groups: groups, roster: roster, pay: pay, flash: flash }))
-                                : React.createElement(BizSettings, { biz: bizH.biz, saveBiz: bizH.save, schedule: schedule, pay: pay, flash: flash })));
+                                : React.createElement(BizSettings, { biz: bizH.biz, saveBiz: bizH.save, schedule: schedule, pay: pay, flash: flash, notify: notify })));
     }
     /* The teacher's header: Business opens as its own section; Student view and Sign out sit in a small menu. */
     function TeacherHeaderActions({ bizOpen, onBusiness, onStudentView, onSignOut }) {
@@ -6803,6 +7105,26 @@ Homework: (the task)`;
         }, []);
         /* brightmindsci.github.io/#essai (or #try) opens the free trial straight away, for links in ads.
            A student who already has a code, or the teacher, keeps their own view. */
+        /* a tap on a notification opens Homework */
+        useEffect(() => {
+            const go = () => { if (ls.get("bm:role") !== "teacher") {
+                setTab("homework");
+                window.scrollTo(0, 0);
+            } };
+            if (window.location.hash === "#homework") {
+                try {
+                    history.replaceState(null, "", window.location.pathname + window.location.search);
+                }
+                catch (e) { /* ignore */ }
+                go();
+            }
+            const onMsg = (e) => { if (e.data && e.data.open === "homework")
+                go(); };
+            if (!navigator.serviceWorker)
+                return undefined;
+            navigator.serviceWorker.addEventListener("message", onMsg);
+            return () => navigator.serviceWorker.removeEventListener("message", onMsg);
+        }, []);
         const openTrialFromLink = () => {
             const h = (window.location.hash || "").toLowerCase();
             if (h !== "#essai" && h !== "#try")
@@ -6884,12 +7206,17 @@ Homework: (the task)`;
                 flash("Still opening your lists. Try again in a moment.");
                 return;
             }
+            const told = key === "lessons" && content.settings.push ? newHomework(arr(fullH.cur.current.lessons), value) : [];
             const full = Object.assign(Object.assign({}, fullH.cur.current), { [key]: value });
             fullH.cur.current = full;
             const batch = FB.db.batch();
             batch.set(FB.db.doc(fullH.path), { [key]: value, updated }, { mergeFields: [key, "updated"] });
             batch.set(pub, Object.assign(Object.assign({}, publicPart(full, publicGroups)), { updated }), { mergeFields: [...SPLIT_KEYS, "updated"] });
-            batch.commit().catch(saveFail);
+            batch.commit().then(() => (told.length ? notifyHomework(userId, told, rosterH.roster) : null)).then((n) => { if (n)
+                flash(`Homework saved. Notification sent to ${n} student${n > 1 ? "s" : ""}.`); }, (e) => { if (e && e.code)
+                saveFail();
+            else
+                flash("Homework saved, but the notification didn't go out."); });
         };
         const [copyTry, setCopyTry] = useState(0);
         /* first time only: copy the lists as they are now into the private record, then trim the public one */
@@ -7046,7 +7373,7 @@ Homework: (the task)`;
         const fileR = isTeacher && fileOf ? people.find((r) => r.id === fileOf) : null;
         const bizOn = isTeacher && bizOpen && !fileR;
         if (bizOn) {
-            screen = (React.createElement(BusinessTeacher, { bizH: bizH, db: db, userId: userId, flash: flash, pay: view.pay, downloads: downloads, onBack: () => { setBizOpen(false); window.scrollTo(0, 0); }, roster: roster, schedule: view.schedule, changes: view.changes, join: view.join, saveJoin: saveContent("join"), groups: groups }));
+            screen = (React.createElement(BusinessTeacher, { notify: React.createElement(NotifySetup, { userId: userId, user: user, settings: content.settings, saveSettings: saveContent("settings"), flash: flash }), bizH: bizH, db: db, userId: userId, flash: flash, pay: view.pay, downloads: downloads, onBack: () => { setBizOpen(false); window.scrollTo(0, 0); }, roster: roster, schedule: view.schedule, changes: view.changes, join: view.join, saveJoin: saveContent("join"), groups: groups }));
         }
         else if (fileR) {
             screen = (React.createElement(StudentFile, { r: fileR, schedule: view.schedule, changes: view.changes, lessons: view.lessons, plans: plansH.on ? plansH.plans : {}, progress: progressAll.map[fileR.id], voiceList: handIns, hw: hwChecks, money: Object.assign(Object.assign({}, moneyNow), { rewards: rewardsBy }), records: records, flash: flash, onBack: () => { setFileOf(null); window.scrollTo(0, 0); }, onGo: goTab }));
@@ -7105,6 +7432,7 @@ Homework: (the task)`;
                         fresh && React.createElement("p", { className: "note" }, "Welcome to your own Bright Minds. To bring in everything from the Claude version, tap Business at the top, then Settings, and use Move in."),
                         trialOn && !["discover", "signup"].includes(current) && React.createElement(TrialBanner, { contact: view.join.contact || view.pay.whatsapp, onJoin: () => { setSignupStart(null); setTab("signup"); window.scrollTo(0, 0); } }),
                         !isTeacher && !trialOn && !installHidden && current === tabs[0].id && React.createElement(InstallCard, { onHide: () => { setInstallHidden(true); ls.set("bm:installHidden", true); } }),
+                        !isTeacher && !trialOn && content.settings.push && (current === tabs[0].id || current === "homework") && React.createElement(NotifyCard, { key: "notif-" + meR.id, me: Object.assign(Object.assign({}, meR), { code: meR.code || me.code }), always: current === "homework" }),
                         !isTeacher && React.createElement(StudentNotices, { notices: view.notices, me: meR }),
                         screen)),
                 React.createElement("div", { className: "dock" },
