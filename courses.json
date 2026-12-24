@@ -23,7 +23,16 @@
       "notes": "New words: red, blue, yellow, green\nKey sentences: \"What's your name?\" \"My name is ___.\" \"It's red.\"",
       "homework": "Ask \"What color?\" about her clothes and toys."
      },
-     "sectionIntro": "By Lesson 8 she can introduce herself: her name, her age, how she feels and a color she likes. Unit 1 also gives her colors, numbers 1–10 and body words, which come back in every later lesson."
+     "sectionIntro": "By Lesson 8 she can introduce herself: her name, her age, how she feels and a color she likes. Unit 1 also gives her colors, numbers 1–10 and body words, which come back in every later lesson.",
+     "sheets": {
+      "file": "kids-20/lesson-01",
+      "pages": [
+       "Color cards",
+       "Coloring page",
+       "Star chart",
+       "Puppet friend"
+      ]
+     }
     },
     {
      "id": "kids-20-lesson-2-more-colors",
@@ -34,6 +43,12 @@
       "title": "More colors",
       "notes": "New words: orange, purple, pink, black, white\nKey sentences: \"What color is it?\" \"It's pink.\"",
       "homework": "At meals, ask \"What color is it?\" about the food."
+     },
+     "sheets": {
+      "file": "kids-20/lesson-02",
+      "pages": [
+       "Color cards"
+      ]
      }
     },
     {
@@ -45,6 +60,13 @@
       "title": "Numbers 1–5",
       "notes": "New words: one, two, three, four, five\nKey sentences: \"How old are you?\" \"I'm six.\" \"How many?\" \"Three!\"",
       "homework": "Count stairs or plates together, 1 to 5."
+     },
+     "sheets": {
+      "file": "kids-20/lesson-03",
+      "pages": [
+       "Number cards",
+       "Count and color worksheet"
+      ]
      }
     },
     {
@@ -56,6 +78,12 @@
       "title": "Numbers 6–10",
       "notes": "New words: six, seven, eight, nine, ten\nKey sentences: \"How many red ones?\" \"Four!\"",
       "homework": "Count to 10 together every day during the break, and keep asking \"What color?\""
+     },
+     "sheets": {
+      "file": "kids-20/lesson-04",
+      "pages": [
+       "Number cards"
+      ]
      }
     },
     {
@@ -67,6 +95,13 @@
       "title": "My face",
       "notes": "New words: eyes, nose, mouth, ears, hair, teeth\nKey sentences: \"Touch your nose!\" \"This is my mouth.\"",
       "homework": "At bath or bedtime, ask \"Where's your nose?\""
+     },
+     "sheets": {
+      "file": "kids-20/lesson-05",
+      "pages": [
+       "Face cards",
+       "Face template"
+      ]
      }
     },
     {
@@ -78,6 +113,14 @@
       "title": "My body",
       "notes": "New words: head, shoulders, knees, toes, arms, hands, feet\nKey sentences: \"Simon says, touch your knees!\" \"Shake your hands!\"",
       "homework": "Sing \"Head, Shoulders, Knees and Toes\" together."
+     },
+     "sheets": {
+      "file": "kids-20/lesson-06",
+      "pages": [
+       "Body cards (sheet 1)",
+       "Body cards (sheet 2)",
+       "Body outline to color"
+      ]
      }
     },
     {
@@ -89,6 +132,13 @@
       "title": "Feelings",
       "notes": "New words: happy, sad, angry, scared, tired, hungry\nKey sentences: \"How are you?\" \"I'm happy.\" \"Are you sad?\" \"No!\"",
       "homework": "At dinner, ask \"How are you?\" and wait for a feeling word."
+     },
+     "sheets": {
+      "file": "kids-20/lesson-07",
+      "pages": [
+       "Feelings cards",
+       "Feelings drawing page"
+      ]
      }
     },
     {
@@ -100,6 +150,12 @@
       "title": "Review: All About Me",
       "notes": "Key sentences: \"Hello! My name is ___. I'm six. I'm happy. I like pink.\"",
       "homework": "She shows the poster to her parents and introduces herself in English."
+     },
+     "sheets": {
+      "file": "kids-20/lesson-08",
+      "pages": [
+       "All About Me poster"
+      ]
      }
     },
     {
@@ -112,7 +168,15 @@
       "notes": "New words: mom, dad, brother, sister, baby, grandma, grandpa\nKey sentences: \"Who's this?\" \"This is my mom.\"",
       "homework": "Parents point to family photos and ask \"Who's this?\""
      },
-     "sectionIntro": "By Lesson 16 she can talk about the people, animals, food, clothes and weather around her. The three sentence patterns of this unit are \"This is my ___,\" \"I like ___\" and \"Can I have ___, please?\""
+     "sectionIntro": "By Lesson 16 she can talk about the people, animals, food, clothes and weather around her. The three sentence patterns of this unit are \"This is my ___,\" \"I like ___\" and \"Can I have ___, please?\"",
+     "sheets": {
+      "file": "kids-20/lesson-09",
+      "pages": [
+       "Family cards (sheet 1)",
+       "Family cards (sheet 2)",
+       "My Family drawing page"
+      ]
+     }
     },
     {
      "id": "kids-20-lesson-10-animals-at-home-and-on-the-far",
@@ -123,6 +187,13 @@
       "title": "Animals at home and on the farm",
       "notes": "New words: dog, cat, chicken, goat, cow, duck, fish\nKey sentences: \"What's this?\" \"It's a dog.\" \"The cow says moo.\"",
       "homework": "Name the animals you see outside: dogs, chickens, goats."
+     },
+     "sheets": {
+      "file": "kids-20/lesson-10",
+      "pages": [
+       "Animal cards (sheet 1)",
+       "Animal cards (sheet 2)"
+      ]
      }
     },
     {

@@ -3357,7 +3357,7 @@ const lessonTopic = (title) => String(title || "").replace(/^(Lesson \d+|Bonus [
 /* ---------- printing ---------- */
 /* Everything in courses.json has a ready PDF in print/, made by src/pdfs.js from the Print* components below.
    A PDF opens on any phone; window.print() does nothing inside home-screen apps and many in-app browsers. */
-const pdfHref = (file) => `print/${file}.pdf${(/\?v=.*$/.exec(window.BM_COURSES || "") || [""])[0]}`;
+const pdfHref = (file) => `${file.startsWith("sheets/") ? "" : "print/"}${file}.pdf${(/\?v=.*$/.exec(window.BM_COURSES || "") || [""])[0]}`;
 /* PDFs are fetched before the tap (when a lesson opens, or as the finger lands), so printing starts at once on a slow connection */
 const pdfCache = {};
 function loadPdf(file) {
@@ -3372,7 +3372,7 @@ function loadPdf(file) {
   return pdfCache[file];
 }
 const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-function PrintLink({ file, name, label, early = false, children }) {
+function PrintLink({ file, name, label, early = false, main = false, children }) {
   const [busy, setBusy] = useState(false);
   useEffect(() => { if (early) loadPdf(file).ready.catch(() => {}); }, [file, early]);
   /* iPhones: the share sheet has Print in it, with no page to open first. Home-screen apps need it too, as a PDF there has no toolbar.
@@ -3392,7 +3392,7 @@ function PrintLink({ file, name, label, early = false, children }) {
       .finally(() => setBusy(false));
   };
   return (
-    <a className="btn ghost sm" href={pdfHref(file)} target="_blank" rel="noopener" aria-label={label} aria-busy={busy}
+    <a className={main ? "btn" : "btn ghost sm"} href={pdfHref(file)} target="_blank" rel="noopener" aria-label={label} aria-busy={busy}
       onPointerDown={() => loadPdf(file).ready.catch(() => {})} onClick={open}><Icon name="print" size={16} />{busy ? "Opening..." : children}</a>
   );
 }
@@ -3435,7 +3435,7 @@ const printables = ({ courses, wordLists }) => [
     { file: c.id, title: c.title, page: <>{c.items.map((it) => <PrintLesson key={it.id} kicker={it.section} title={it.title} body={it.body} />)}</> },
     ...c.items.flatMap((it) => [
       { file: `${c.id}/${it.id}`, title: it.title, page: <PrintLesson kicker={it.section} title={it.title} body={it.body} /> },
-      ...(it.send ? [{ file: `${c.id}/${it.id}-handout`, title: `${it.send.title} handout`, page: <PrintHandout send={it.send} draw={KID_LEVELS.includes(c.level)} /> }] : []),
+      ...(it.send && !it.sheets ? [{ file: `${c.id}/${it.id}-handout`, title: `${it.send.title} handout`, page: <PrintHandout send={it.send} draw={KID_LEVELS.includes(c.level)} /> }] : []),
     ]),
   ]),
   ...wordLists.map((w) => ({ file: `lists/${w.id}`, title: w.title, page: <PrintWordList list={w} /> })),
@@ -3508,17 +3508,32 @@ function PrintWordList({ list }) {
   );
 }
 
-function LessonPage({ pdf = null, handout = null, backLabel, onBack, kicker, title, actions, body, prev, next, onPrev, onNext }) {
+/* the teacher's own designed pages for a lesson (cards, coloring pages...), from sheets/ */
+function LessonSheets({ sheets, title }) {
+  return (
+    <div className="sheets">
+      <h4>Pages to print</h4>
+      <ul className="sheet-row">
+        {arr(sheets.pages).map((label, k) => (
+          <li key={k}><img src={`sheets/${sheets.file}-${k + 1}.webp`} alt="" width="360" height="509" /><span>{label}</span></li>
+        ))}
+      </ul>
+      <PrintLink early main file={`sheets/${sheets.file}`} name={title}>{sheets.pages.length === 1 ? "Print this page" : `Print these ${sheets.pages.length} pages`}</PrintLink>
+    </div>
+  );
+}
+function LessonPage({ pdf = null, sheets = null, handout = null, backLabel, onBack, kicker, title, actions, body, prev, next, onPrev, onNext }) {
   return (
     <article className="lib-item">
       <button className="back-link" onClick={onBack}><Icon name="left" />{backLabel}</button>
       {kicker && <p className="muted small">{kicker}</p>}
       <h3 className="lib-title">{title}</h3>
       {actions && <div className="lib-use">{actions}</div>}
+      {sheets && <LessonSheets sheets={sheets} title={title} />}
       <div className="lib-print">
-        {pdf ? <PrintLink early file={pdf} name={title}>Print lesson</PrintLink>
+        {pdf ? <PrintLink early file={pdf} name={title}>{sheets ? "Print teacher's plan" : "Print lesson"}</PrintLink>
           : <button className="btn ghost sm" onClick={() => printPage(title, <PrintLesson kicker={kicker} title={title} body={body} />)}><Icon name="print" size={16} />Print lesson</button>}
-        {pdf && handout && <PrintLink early file={`${pdf}-handout`} name={`${handout.title} handout`}>Print student handout</PrintLink>}
+        {pdf && handout && !sheets && <PrintLink early file={`${pdf}-handout`} name={`${handout.title} handout`}>Print student handout</PrintLink>}
         {pdf && <p className="hint">{PRINT_HINT}</p>}
       </div>
       <Md text={body} />
@@ -3649,7 +3664,7 @@ function CourseLibrary({ saved, onUse, onRemoveSaved, decks, saveDecks, groups, 
     }
     const f = findItem(p.course, p.item);
     if (!f) return { p, missing: true, title: "A lesson that's no longer in the library", from: "" };
-    return { p, title: f.it.title, from: f.c.title, body: f.it.body, pdf: `${f.c.id}/${f.it.id}`, handout: f.it.send, send: f.it.send || { title: lessonTopic(f.it.title), notes: "", homework: "" } };
+    return { p, title: f.it.title, from: f.c.title, body: f.it.body, pdf: `${f.c.id}/${f.it.id}`, sheets: f.it.sheets, handout: f.it.send, send: f.it.send || { title: lessonTopic(f.it.title), notes: "", homework: "" } };
   });
   const savePlan = (sid, items, msg) => plansH.save(sid, items).then(() => { if (msg) flash(msg); }, fail);
   const appendTo = (sid, list) => {
@@ -3718,7 +3733,7 @@ function CourseLibrary({ saved, onUse, onRemoveSaved, decks, saveDecks, groups, 
       if (!e) { setTimeout(() => go({ view: "student", studentId: r.id }), 0); return null; }
       const setUsed = (val) => savePlan(r.id, planOf(r.id).map((x) => (x.id === e.p.id ? { ...x, used: val || null } : x)), val ? "Marked as taught." : "Marked as not taught yet.");
       return (
-        <LessonPage pdf={e.pdf} handout={e.handout} backLabel={`${r.name}'s lessons`} onBack={() => go({ view: "student", studentId: r.id })}
+        <LessonPage pdf={e.pdf} sheets={e.sheets} handout={e.handout} backLabel={`${r.name}'s lessons`} onBack={() => go({ view: "student", studentId: r.id })}
           kicker={e.from + (e.p.used ? `. Taught ${fmtDate(e.p.used)}` : "")} title={e.title} body={e.body}
           actions={(
             <>
@@ -3785,7 +3800,7 @@ function CourseLibrary({ saved, onUse, onRemoveSaved, decks, saveDecks, groups, 
     const item = items[k];
     if (item) {
       return (
-        <LessonPage pdf={`${course.id}/${item.id}`} handout={item.send} backLabel={course.title} onBack={() => go({ view: "course", courseId: course.id })}
+        <LessonPage pdf={`${course.id}/${item.id}`} sheets={item.sheets} handout={item.send} backLabel={course.title} onBack={() => go({ view: "course", courseId: course.id })}
           kicker={item.section} title={item.title} body={item.body}
           actions={(
             <>
@@ -3827,6 +3842,7 @@ function CourseLibrary({ saved, onUse, onRemoveSaved, decks, saveDecks, groups, 
                     <span className="row-main">
                       <span className="row-title">{it.title}</span>
                       {it.send && it.send.notes && <span className="row-sub clamp">{it.send.notes.split("\n")[0]}</span>}
+                      {it.sheets && <span className="row-sub sheet-tag"><Icon name="print" size={14} />{it.sheets.pages.length === 1 ? "1 page to print" : `${it.sheets.pages.length} pages to print`}</span>}
                     </span>
                     <Icon name="right" />
                   </button>

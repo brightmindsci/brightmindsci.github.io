@@ -611,6 +611,12 @@ a.btn{text-decoration:none}
 
 /* printing (printPage in app.jsx): only .print-root goes on paper, always black on white */
 .lib-print{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.sheets{margin:0 0 16px}
+.sheets h4{font-size:17px;font-weight:700;margin:0 0 8px}
+.sheet-row{display:flex;gap:12px;overflow-x:auto;list-style:none;margin:0 0 12px;padding:2px 2px 8px}
+.sheet-row li{flex:0 0 132px;font-size:13px;line-height:1.35;color:var(--muted,inherit)}
+.sheet-row img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff;margin-bottom:6px}
+.sheet-tag{display:flex;align-items:center;gap:5px;margin-top:3px}
 .lib-students{display:flex;width:100%;justify-content:center;margin:0 0 20px}
 .print-root{display:none}
 @media print{

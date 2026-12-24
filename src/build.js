@@ -71,6 +71,13 @@ ${coursesTag}<script src="config.js?v=${hash(cfg)}"></script>
 fs.writeFileSync(out + "/index.html", html);
 console.log("built: app.js", js.length, "bytes; app.css", css.length);
 
+// Every lesson's own pages (sheets) must have its PDF and one preview picture per page.
+JSON.parse(fs.readFileSync(coursesPath, "utf8")).courses.forEach((c) => c.items.forEach((it) => {
+  if (!it.sheets) return;
+  [`${it.sheets.file}.pdf`, ...it.sheets.pages.map((_, k) => `${it.sheets.file}-${k + 1}.webp`)].forEach((f) => {
+    if (!fs.existsSync(out + "/sheets/" + f)) { console.error("missing sheets/" + f + " for " + it.title); process.exitCode = 1; }
+  });
+}));
 // The PDFs in print/ are made from courses.json by src/pdfs.js; say so when they're out of date.
 const stamp = out + "/print/made-from.txt";
 const want = hash(fs.readFileSync(coursesPath, "utf8"));

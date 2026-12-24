@@ -3576,7 +3576,7 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
     /* ---------- printing ---------- */
     /* Everything in courses.json has a ready PDF in print/, made by src/pdfs.js from the Print* components below.
        A PDF opens on any phone; window.print() does nothing inside home-screen apps and many in-app browsers. */
-    const pdfHref = (file) => `print/${file}.pdf${(/\?v=.*$/.exec(window.BM_COURSES || "") || [""])[0]}`;
+    const pdfHref = (file) => `${file.startsWith("sheets/") ? "" : "print/"}${file}.pdf${(/\?v=.*$/.exec(window.BM_COURSES || "") || [""])[0]}`;
     /* PDFs are fetched before the tap (when a lesson opens, or as the finger lands), so printing starts at once on a slow connection */
     const pdfCache = {};
     function loadPdf(file) {
@@ -3592,7 +3592,7 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
         return pdfCache[file];
     }
     const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-    function PrintLink({ file, name, label, early = false, children }) {
+    function PrintLink({ file, name, label, early = false, main = false, children }) {
         const [busy, setBusy] = useState(false);
         useEffect(() => { if (early)
             loadPdf(file).ready.catch(() => { }); }, [file, early]);
@@ -3619,7 +3619,7 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
                 window.location.href = pdfHref(file); })
                 .finally(() => setBusy(false));
         };
-        return (React.createElement("a", { className: "btn ghost sm", href: pdfHref(file), target: "_blank", rel: "noopener", "aria-label": label, "aria-busy": busy, onPointerDown: () => loadPdf(file).ready.catch(() => { }), onClick: open },
+        return (React.createElement("a", { className: main ? "btn" : "btn ghost sm", href: pdfHref(file), target: "_blank", rel: "noopener", "aria-label": label, "aria-busy": busy, onPointerDown: () => loadPdf(file).ready.catch(() => { }), onClick: open },
             React.createElement(Icon, { name: "print", size: 16 }),
             busy ? "Opening..." : children));
     }
@@ -3659,7 +3659,7 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
             { file: c.id, title: c.title, page: React.createElement(React.Fragment, null, c.items.map((it) => React.createElement(PrintLesson, { key: it.id, kicker: it.section, title: it.title, body: it.body }))) },
             ...c.items.flatMap((it) => [
                 { file: `${c.id}/${it.id}`, title: it.title, page: React.createElement(PrintLesson, { kicker: it.section, title: it.title, body: it.body }) },
-                ...(it.send ? [{ file: `${c.id}/${it.id}-handout`, title: `${it.send.title} handout`, page: React.createElement(PrintHandout, { send: it.send, draw: KID_LEVELS.includes(c.level) }) }] : []),
+                ...(it.send && !it.sheets ? [{ file: `${c.id}/${it.id}-handout`, title: `${it.send.title} handout`, page: React.createElement(PrintHandout, { send: it.send, draw: KID_LEVELS.includes(c.level) }) }] : []),
             ]),
         ]),
         ...wordLists.map((w) => ({ file: `lists/${w.id}`, title: w.title, page: React.createElement(PrintWordList, { list: w }) })),
@@ -3744,7 +3744,16 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
                     React.createElement("td", null, c.fr),
                     examples && React.createElement("td", null, c.ex)))))));
     }
-    function LessonPage({ pdf = null, handout = null, backLabel, onBack, kicker, title, actions, body, prev, next, onPrev, onNext }) {
+    /* the teacher's own designed pages for a lesson (cards, coloring pages...), from sheets/ */
+    function LessonSheets({ sheets, title }) {
+        return (React.createElement("div", { className: "sheets" },
+            React.createElement("h4", null, "Pages to print"),
+            React.createElement("ul", { className: "sheet-row" }, arr(sheets.pages).map((label, k) => (React.createElement("li", { key: k },
+                React.createElement("img", { src: `sheets/${sheets.file}-${k + 1}.webp`, alt: "", width: "360", height: "509" }),
+                React.createElement("span", null, label))))),
+            React.createElement(PrintLink, { early: true, main: true, file: `sheets/${sheets.file}`, name: title }, sheets.pages.length === 1 ? "Print this page" : `Print these ${sheets.pages.length} pages`)));
+    }
+    function LessonPage({ pdf = null, sheets = null, handout = null, backLabel, onBack, kicker, title, actions, body, prev, next, onPrev, onNext }) {
         return (React.createElement("article", { className: "lib-item" },
             React.createElement("button", { className: "back-link", onClick: onBack },
                 React.createElement(Icon, { name: "left" }),
@@ -3752,12 +3761,13 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
             kicker && React.createElement("p", { className: "muted small" }, kicker),
             React.createElement("h3", { className: "lib-title" }, title),
             actions && React.createElement("div", { className: "lib-use" }, actions),
+            sheets && React.createElement(LessonSheets, { sheets: sheets, title: title }),
             React.createElement("div", { className: "lib-print" },
-                pdf ? React.createElement(PrintLink, { early: true, file: pdf, name: title }, "Print lesson")
+                pdf ? React.createElement(PrintLink, { early: true, file: pdf, name: title }, sheets ? "Print teacher's plan" : "Print lesson")
                     : React.createElement("button", { className: "btn ghost sm", onClick: () => printPage(title, React.createElement(PrintLesson, { kicker: kicker, title: title, body: body })) },
                         React.createElement(Icon, { name: "print", size: 16 }),
                         "Print lesson"),
-                pdf && handout && React.createElement(PrintLink, { early: true, file: `${pdf}-handout`, name: `${handout.title} handout` }, "Print student handout"),
+                pdf && handout && !sheets && React.createElement(PrintLink, { early: true, file: `${pdf}-handout`, name: `${handout.title} handout` }, "Print student handout"),
                 pdf && React.createElement("p", { className: "hint" }, PRINT_HINT)),
             React.createElement(Md, { text: body }),
             React.createElement("div", { className: "lib-nav" },
@@ -3893,7 +3903,7 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
             const f = findItem(p.course, p.item);
             if (!f)
                 return { p, missing: true, title: "A lesson that's no longer in the library", from: "" };
-            return { p, title: f.it.title, from: f.c.title, body: f.it.body, pdf: `${f.c.id}/${f.it.id}`, handout: f.it.send, send: f.it.send || { title: lessonTopic(f.it.title), notes: "", homework: "" } };
+            return { p, title: f.it.title, from: f.c.title, body: f.it.body, pdf: `${f.c.id}/${f.it.id}`, sheets: f.it.sheets, handout: f.it.send, send: f.it.send || { title: lessonTopic(f.it.title), notes: "", homework: "" } };
         });
         const savePlan = (sid, items, msg) => plansH.save(sid, items).then(() => { if (msg)
             flash(msg); }, fail);
@@ -3958,7 +3968,7 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
                     return null;
                 }
                 const setUsed = (val) => savePlan(r.id, planOf(r.id).map((x) => (x.id === e.p.id ? Object.assign(Object.assign({}, x), { used: val || null }) : x)), val ? "Marked as taught." : "Marked as not taught yet.");
-                return (React.createElement(LessonPage, { pdf: e.pdf, handout: e.handout, backLabel: `${r.name}'s lessons`, onBack: () => go({ view: "student", studentId: r.id }), kicker: e.from + (e.p.used ? `. Taught ${fmtDate(e.p.used)}` : ""), title: e.title, body: e.body, actions: (React.createElement(React.Fragment, null,
+                return (React.createElement(LessonPage, { pdf: e.pdf, sheets: e.sheets, handout: e.handout, backLabel: `${r.name}'s lessons`, onBack: () => go({ view: "student", studentId: r.id }), kicker: e.from + (e.p.used ? `. Taught ${fmtDate(e.p.used)}` : ""), title: e.title, body: e.body, actions: (React.createElement(React.Fragment, null,
                         React.createElement("button", { className: "btn", onClick: () => onUse(e.send, { group: r.group, studentId: r.id, planId: e.p.id }) }, e.p.used ? `Use again for ${r.name}` : `Use for ${r.name}'s class`),
                         React.createElement("p", { className: "hint" },
                             "Opens a new lesson for ",
@@ -4008,7 +4018,7 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
             const k = items.findIndex((x) => x.id === nav.itemId);
             const item = items[k];
             if (item) {
-                return (React.createElement(LessonPage, { pdf: `${course.id}/${item.id}`, handout: item.send, backLabel: course.title, onBack: () => go({ view: "course", courseId: course.id }), kicker: item.section, title: item.title, body: item.body, actions: (React.createElement(React.Fragment, null,
+                return (React.createElement(LessonPage, { pdf: `${course.id}/${item.id}`, sheets: item.sheets, handout: item.send, backLabel: course.title, onBack: () => go({ view: "course", courseId: course.id }), kicker: item.section, title: item.title, body: item.body, actions: (React.createElement(React.Fragment, null,
                         item.send && React.createElement("button", { className: "btn", onClick: () => onUse(item.send) }, "Use for a class"),
                         item.send && React.createElement("p", { className: "hint" }, "Opens a new lesson with the words and home practice filled in, ready to pick the group and save for your students."),
                         plansOn && isLessonItem(item) && React.createElement(AddToStudent, { roster: students, onAdd: (sid) => appendTo(sid, [{ course: course.id, item: item.id }]) }))), prev: items[k - 1], next: items[k + 1], onPrev: () => go({ view: "item", courseId: course.id, itemId: items[k - 1].id }), onNext: () => go({ view: "item", courseId: course.id, itemId: items[k + 1].id }) }));
@@ -4044,7 +4054,10 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
                         React.createElement("button", { className: "row-btn", onClick: () => go({ view: "item", courseId: course.id, itemId: it.id }) },
                             React.createElement("span", { className: "row-main" },
                                 React.createElement("span", { className: "row-title" }, it.title),
-                                it.send && it.send.notes && React.createElement("span", { className: "row-sub clamp" }, it.send.notes.split("\n")[0])),
+                                it.send && it.send.notes && React.createElement("span", { className: "row-sub clamp" }, it.send.notes.split("\n")[0]),
+                                it.sheets && React.createElement("span", { className: "row-sub sheet-tag" },
+                                    React.createElement(Icon, { name: "print", size: 14 }),
+                                    it.sheets.pages.length === 1 ? "1 page to print" : `${it.sheets.pages.length} pages to print`)),
                             React.createElement(Icon, { name: "right" })))))))))));
         }
         /* the Library's first page */
