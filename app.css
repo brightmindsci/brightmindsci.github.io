@@ -773,3 +773,5 @@ button.class-top>svg{flex:none;color:var(--ink-soft);transition:transform .15s}
 .learn li{display:flex;align-items:center;gap:12px}
 .learn-pic{flex:none;font-size:30px;line-height:1}
 .learn strong,.learn .row-sub{display:block}
+.price-n.two{font-size:19px;letter-spacing:-.02em}.price-where{font-size:13px;font-weight:700}
+@media (max-width:340px){.price-n.two{font-size:15px}}

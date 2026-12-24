@@ -279,7 +279,7 @@ var __rest = (this && this.__rest) || function (s, e) {
             cancelledOn: (d, t) => `${d} at ${t}: cancelled`, makeupOn: (d, t) => `Make-up class on ${d} at ${t}`,
             trialBadge: "Free trial", trialBanner: "You're trying Bright Minds for free. Students get their own lessons, homework and progress.",
             tabDiscover: "Discover", tabSignup: "Sign up", trialTagline: "English classes that keep going at home.",
-            discKicker: "English classes in Grand-Bassam", discTest: "Test the level", discWa: "WhatsApp",
+            discKicker: "English classes in Grand-Bassam", schoolHome: "at school / at home", discTest: "Test the level", discWa: "WhatsApp",
             hl1: "American teacher, fluent in French", hl2: "Children from age 3, and adults", hl3: "Small groups or one to one", hl4: "The app is included",
             discTeacherH: "Your teacher",
             discTeacher: "Your teacher is American and speaks fluent French. Classes are in English, with explanations in French when needed, so everyone feels at ease from day one. Children from age 3, and adults of every level.",
@@ -422,7 +422,7 @@ var __rest = (this && this.__rest) || function (s, e) {
             cancelledOn: (d, t) => `${cap(d)} à ${t} : annulé`, makeupOn: (d, t) => `Cours de rattrapage le ${d} à ${t}`,
             trialBadge: "Essai gratuit", trialBanner: "Vous essayez Bright Minds gratuitement. Les élèves ont leurs propres leçons, devoirs et progrès.",
             tabDiscover: "Découvrir", tabSignup: "S'inscrire", trialTagline: "Des cours d'anglais qui continuent à la maison.",
-            discKicker: "Cours d'anglais à Grand-Bassam", discTest: "Tester le niveau", discWa: "WhatsApp",
+            discKicker: "Cours d'anglais à Grand-Bassam", schoolHome: "à l'école / à domicile", discTest: "Tester le niveau", discWa: "WhatsApp",
             hl1: "Professeur américain, bilingue français", hl2: "Enfants dès 3 ans, et adultes", hl3: "Petits groupes ou cours particuliers", hl4: "L'appli est incluse",
             discTeacherH: "Votre professeur",
             discTeacher: "Votre professeur est américain et parle couramment français. Les cours se font en anglais, avec des explications en français quand il le faut : chacun est à l'aise dès le premier jour. Enfants dès 3 ans, et adultes de tous niveaux.",
@@ -515,9 +515,18 @@ var __rest = (this && this.__rest) || function (s, e) {
         return { updated: d.updated || null, decks: arr(d.decks), lessons: arr(d.lessons), schedule: arr(d.schedule), pay: normPay(d.pay), notices: arr(d.notices), settings: normSettings(d.settings), changes: arr(d.changes), join: normJoin(d.join),
             groupCounts: d.groupCounts && typeof d.groupCounts === "object" ? d.groupCounts : {} };
     }
+    /* The teacher's class prices as saved before 24 Dec 2026 had French only and one price. Until they save the Join page again,
+       their English texts, and the higher price for one-to-one classes at the student's home, come from here. */
+    const OFFER_EXTRA = {
+        "Cours particuliers": { titleEn: "One-to-one classes", note: "2 cours par semaine, 1 heure", noteEn: "2 classes a week, 1 hour", priceHome: 65000 },
+        "Groupe en ligne (3 à 4 personnes)": { titleEn: "Online group (3 to 4 people)", noteEn: "2 classes a week, per person" },
+        "Cours individuel en ligne": { titleEn: "Online one-to-one", noteEn: "2 classes a week" },
+        "Groupe en personne": { titleEn: "In-person group", noteEn: "2 classes during the week" },
+    };
+    const fullOffer = (o) => (o && o.titleEn === undefined ? Object.assign(Object.assign({}, o), (OFFER_EXTRA[String(o.title || "").trim()] || {})) : o);
     function normJoin(j) {
         j = j && typeof j === "object" ? j : {};
-        return { intro: String(j.intro || ""), contact: String(j.contact || ""), offers: arr(j.offers), groups: arr(j.groups),
+        return { intro: String(j.intro || ""), contact: String(j.contact || ""), offers: arr(j.offers).filter(Boolean).map(fullOffer), groups: arr(j.groups),
             about: String(j.about || ""), place: String(j.place || ""),
             highlights: arr(j.highlights).map((x) => String(x || "").trim()).filter(Boolean).slice(0, 4),
             reviews: arr(j.reviews).filter((r) => r && String(r.text || "").trim()) };
@@ -5425,7 +5434,7 @@ Homework: (the task)`;
         const [form, setForm] = useState(() => ({
             intro: join.intro, contact: join.contact, about: join.about, place: join.place, highlights: join.highlights.join("\n"),
             reviews: join.reviews.map((r) => ({ id: r.id || uid(), text: r.text, who: r.who || "" })),
-            offers: (join.offers.length ? join.offers : DEFAULT_OFFERS).map((o) => ({ id: o.id || uid(), title: o.title, price: String(o.price || ""), per: o.per || "pack", note: o.note || "" })),
+            offers: (join.offers.length ? join.offers : DEFAULT_OFFERS.map(fullOffer)).map((o) => ({ id: o.id || uid(), title: o.title, titleEn: o.titleEn || "", price: String(o.price || ""), priceHome: String(o.priceHome || ""), per: o.per || "pack", note: o.note || "", noteEn: o.noteEn || "" })),
             groups: groups.filter((g) => g !== EVERYONE).map((g) => { const j = join.groups.find((x) => x.group === g); return { group: g, show: !!j, capacity: j ? String(j.capacity) : "4" }; }),
         }));
         const [err, setErr] = useState("");
@@ -5441,7 +5450,7 @@ Homework: (the task)`;
                 intro: form.intro.trim(), contact: form.contact.trim(), about: form.about.trim(), place: form.place.trim(),
                 highlights: form.highlights.split("\n").map((x) => x.trim()).filter(Boolean).slice(0, 4),
                 reviews: form.reviews.filter((r) => r.text.trim()).map((r) => ({ id: r.id, text: r.text.trim(), who: r.who.trim() })),
-                offers: form.offers.filter((o) => o.title.trim()).map((o) => ({ id: o.id, title: o.title.trim(), price: Number(o.price) || 0, per: o.per, note: o.note.trim() })),
+                offers: form.offers.filter((o) => o.title.trim()).map((o) => ({ id: o.id, title: o.title.trim(), titleEn: o.titleEn.trim(), price: Number(o.price) || 0, priceHome: Number(o.priceHome) || 0, per: o.per, note: o.note.trim(), noteEn: o.noteEn.trim() })),
                 groups: form.groups.filter((g) => g.show).map((g) => ({ group: g.group, capacity: Math.max(1, Number(g.capacity) || 1) })),
             });
             flash("Join page saved.");
@@ -5476,8 +5485,10 @@ Homework: (the task)`;
                 "Add a quote"),
             React.createElement("p", { className: "sub-h", style: { marginTop: 14 } }, "Classes and prices"),
             form.offers.map((o) => (React.createElement("div", { key: o.id, className: "method-edit" },
-                React.createElement(Field, { label: "Class" },
+                React.createElement(Field, { label: "Class, in French" },
                     React.createElement("input", { id: "of-title-" + o.id, className: "inp", value: o.title, onChange: updO(o.id, "title") })),
+                React.createElement(Field, { label: "Class, in English" },
+                    React.createElement("input", { id: "of-title-en-" + o.id, className: "inp", value: o.titleEn, onChange: updO(o.id, "titleEn") })),
                 React.createElement("div", { className: "grid2" },
                     React.createElement(Field, { label: "Price (FCFA)" },
                         React.createElement("input", { id: "of-price-" + o.id, className: "inp", type: "number", inputMode: "numeric", min: "0", step: "500", value: o.price, onChange: updO(o.id, "price") })),
@@ -5487,12 +5498,16 @@ Homework: (the task)`;
                             React.createElement("option", { value: "month" }, "Month"),
                             React.createElement("option", { value: "class" }, "Class"),
                             React.createElement("option", { value: "hour" }, "Hour")))),
-                React.createElement(Field, { label: "Details (optional)" },
+                React.createElement(Field, { label: "Price at their home, if different (FCFA)" },
+                    React.createElement("input", { id: "of-home-" + o.id, className: "inp", type: "number", inputMode: "numeric", min: "0", step: "500", value: o.priceHome, onChange: updO(o.id, "priceHome") })),
+                React.createElement(Field, { label: "Details, in French (optional)" },
                     React.createElement("input", { id: "of-note-" + o.id, className: "inp", value: o.note, onChange: updO(o.id, "note") })),
+                React.createElement(Field, { label: "Details, in English (optional)" },
+                    React.createElement("input", { id: "of-note-en-" + o.id, className: "inp", value: o.noteEn, onChange: updO(o.id, "noteEn") })),
                 React.createElement("button", { className: "btn ghost sm danger", onClick: () => setForm(Object.assign(Object.assign({}, form), { offers: form.offers.filter((x) => x.id !== o.id) })) },
                     React.createElement(Icon, { name: "trash", size: 15 }),
                     "Remove")))),
-            React.createElement("button", { className: "btn ghost sm", style: { marginBottom: 16 }, onClick: () => setForm(Object.assign(Object.assign({}, form), { offers: [...form.offers, { id: uid(), title: "", price: "", per: "pack", note: "" }] })) },
+            React.createElement("button", { className: "btn ghost sm", style: { marginBottom: 16 }, onClick: () => setForm(Object.assign(Object.assign({}, form), { offers: [...form.offers, { id: uid(), title: "", titleEn: "", price: "", priceHome: "", per: "pack", note: "", noteEn: "" }] })) },
                 React.createElement(Icon, { name: "plus", size: 16 }),
                 "Add a class type"),
             React.createElement("p", { className: "sub-h" }, "Groups with open spots"),
@@ -5727,24 +5742,29 @@ Homework: (the task)`;
     function JoinOffers({ join, schedule, counts = {}, onPick = null }) {
         const { t, lang } = useT();
         const per = { pack: t("perPack"), month: t("perMonth"), class: t("perClass"), hour: t("perHour") };
+        const offers = join.offers.map((o) => (Object.assign(Object.assign({}, o), { name: (lang === "en" && o.titleEn) || o.title, info: (lang === "en" && o.noteEn) || o.note, two: o.priceHome > 0 ? `${num(o.price)} / ${num(o.priceHome)}` : "" })));
         const groups = join.groups.map((g) => {
             const slots = schedule.filter((s) => s.group === g.group).sort((a, b) => a.day - b.day);
             const left = Math.max(0, (Number(g.capacity) || 0) - (Number(counts[g.group]) || 0));
             return Object.assign(Object.assign({}, g), { slots, left });
         });
         return (React.createElement(React.Fragment, null,
-            onPick && join.offers.length > 0 && (React.createElement("ul", { className: "price-cards" }, join.offers.map((o, k) => (React.createElement("li", { key: o.id },
+            onPick && join.offers.length > 0 && (React.createElement("ul", { className: "price-cards" }, offers.map((o, k) => (React.createElement("li", { key: o.id },
                 React.createElement("button", { className: "price-card " + tint(k), onClick: onPick },
-                    React.createElement("span", { className: "price-t" }, o.title),
-                    React.createElement("span", { className: "price-n" }, fcfa(o.price)),
-                    React.createElement("span", { className: "price-per" }, per[o.per] || ""),
-                    o.note && React.createElement("span", { className: "price-note" }, o.note))))))),
-            !onPick && join.offers.length > 0 && (React.createElement("ul", { className: "rows", style: { marginBottom: 20 } }, join.offers.map((o) => (React.createElement("li", { key: o.id, className: "offer" },
+                    React.createElement("span", { className: "price-t" }, o.name),
+                    React.createElement("span", { className: "price-n" + (o.two ? " two" : "") }, o.two || fcfa(o.price)),
+                    o.two && React.createElement("span", { className: "price-where" }, t("schoolHome")),
+                    React.createElement("span", { className: "price-per" },
+                        o.two ? "FCFA " : "",
+                        per[o.per] || ""),
+                    o.info && React.createElement("span", { className: "price-note" }, o.info))))))),
+            !onPick && join.offers.length > 0 && (React.createElement("ul", { className: "rows", style: { marginBottom: 20 } }, offers.map((o) => (React.createElement("li", { key: o.id, className: "offer" },
                 React.createElement("div", { className: "row-main" },
-                    React.createElement("span", { className: "row-title" }, o.title),
-                    o.note && React.createElement("span", { className: "row-sub" }, o.note)),
+                    React.createElement("span", { className: "row-title" }, o.name),
+                    o.info && React.createElement("span", { className: "row-sub" }, o.info)),
                 React.createElement("span", { className: "offer-price" },
-                    React.createElement("strong", null, fcfa(o.price)),
+                    React.createElement("strong", null, o.two ? `${o.two} FCFA` : fcfa(o.price)),
+                    o.two && React.createElement("span", { className: "small" }, t("schoolHome")),
                     React.createElement("span", { className: "muted small" }, per[o.per] || ""))))))),
             groups.length > 0 && (React.createElement(React.Fragment, null,
                 React.createElement("h3", { className: "today-h" }, t("openGroups")),
