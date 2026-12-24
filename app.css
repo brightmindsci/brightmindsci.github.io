@@ -743,3 +743,6 @@ button.class-top>svg{flex:none;color:var(--ink-soft);transition:transform .15s}
 @keyframes bm-rise{from{top:380px}}
 @keyframes bm-pop{30%{transform:scale(1.35)}100%{transform:scale(.2);opacity:0}}
 @media (prefers-reduced-motion:reduce){.jump,.shake,.balloon,.confetti i{animation:none}.balloon.popped{animation:none;opacity:.4}}
+.ask .field{margin-bottom:10px}
+.ask-go{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.ask-go .hint{flex-basis:100%;margin:0}

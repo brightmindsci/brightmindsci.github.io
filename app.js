@@ -2432,7 +2432,7 @@ var __rest = (this && this.__rest) || function (s, e) {
                     React.createElement("div", { className: "chip-pick", role: "group", "aria-label": "One-to-one students" }, all.filter((g) => solo.has(g)).map(chip))))),
             React.createElement("span", { className: "hint" }, value.length ? "Tap every student or group that gets this." : "Pick at least one student or group.")));
     }
-    function LessonsTeacher({ lessons, groups, saveLessons, flash, sample, db, userId, roster = [], voiceNotes = {}, progressMap = {}, plansH, hw, people = roster, start = null, openDeck = null, setOpenDeck = () => { } }) {
+    function LessonsTeacher({ lessons, groups, saveLessons, flash, db, userId, roster = [], voiceNotes = {}, progressMap = {}, plansH, hw, people = roster, start = null, openDeck = null, setOpenDeck = () => { } }) {
         const [mode, setMode] = useState(() => (start && start.mode) || "lessons");
         const [form, setForm] = useState(null);
         const lib = useLibrary(db, userId);
@@ -2442,9 +2442,15 @@ var __rest = (this && this.__rest) || function (s, e) {
         const [libKey, setLibKey] = useState(0); // tapping Library again goes back to its first page
         const blank = () => ({ id: null, date: todayISO(), groups: [groups[1] || EVERYONE], title: "", notes: "", homework: "", due: "" });
         const upd = (k) => (e) => setForm(Object.assign(Object.assign({}, form), { [k]: e.target.value }));
+        const canSave = !!form && !!form.title.trim() && !!(form.homework.trim() || form.notes.trim()) && arr(form.groups).length > 0;
+        /* Claude's whole answer pasted into Homework fills the title too */
+        const updHomework = (e) => {
+            const m = splitHomework(e.target.value);
+            setForm(Object.assign(Object.assign({}, form), (m ? { title: m.title, homework: m.homework } : { homework: e.target.value })));
+        };
         const submit = () => {
             const chosen = arr(form.groups).includes(EVERYONE) ? [EVERYONE] : arr(form.groups);
-            if (!form.title.trim() || !chosen.length)
+            if (!canSave || !chosen.length)
                 return;
             const { groups: _old } = form, rest = __rest(form, ["groups"]);
             const item = Object.assign(Object.assign({}, rest), { group: chosen[0], title: form.title.trim(), notes: form.notes.trim(), homework: form.homework.trim() });
@@ -2462,7 +2468,7 @@ var __rest = (this && this.__rest) || function (s, e) {
                     plansH.save(pend.studentId, list.map((x) => (x.id === pend.planId ? Object.assign(Object.assign({}, x), { used: form.date || todayISO() }) : x))).catch(() => { });
             }
             setForm(null);
-            flash("Lesson saved. Students can see it now.");
+            flash("Homework saved. Students can see it now.");
         };
         const saveToLib = (l, level) => lib.save({ id: uid(), title: l.title, level, notes: l.notes || "", homework: l.homework || "" })
             .then(() => flash(`Saved to your library under ${level}.`), () => flash("That didn't save. Check your connection and try again."));
@@ -2476,12 +2482,12 @@ var __rest = (this && this.__rest) || function (s, e) {
         const sorted = [...lessons].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
         return (React.createElement("section", null,
             React.createElement("div", { className: "h-row" },
-                React.createElement("h2", { className: "h" }, "Lessons"),
+                React.createElement("h2", { className: "h" }, "Homework"),
                 mode === "lessons" && !form && React.createElement("button", { className: "btn sm", onClick: () => setForm(blank()) },
                     React.createElement(Icon, { name: "plus", size: 16 }),
-                    "New lesson")),
+                    "New homework")),
             lib.on && (React.createElement("div", { className: "seg seg-lessons" },
-                React.createElement("button", { "aria-pressed": mode === "lessons", onClick: () => setMode("lessons") }, "Lessons"),
+                React.createElement("button", { "aria-pressed": mode === "lessons", onClick: () => setMode("lessons") }, "Homework"),
                 React.createElement("button", { "aria-pressed": mode === "words", onClick: () => { pending.current = null; setMode("words"); } }, "Vocab"),
                 React.createElement("button", { "aria-pressed": mode === "library", onClick: () => { pending.current = null; setMode("library"); setLibKey((k) => k + 1); } }, "Library"),
                 React.createElement("button", { "aria-pressed": mode === "voice", onClick: () => { pending.current = null; setMode("voice"); } },
@@ -2491,28 +2497,23 @@ var __rest = (this && this.__rest) || function (s, e) {
                 : mode === "voice" ? React.createElement(VoiceInbox, { notes: voiceNotes, progressMap: progressMap, flash: flash }) : mode === "library" ? (React.createElement("div", { className: "library" },
                     React.createElement(CourseLibrary, { key: libKey, startNav: libKey === 0 && start ? start.nav : null, progressMap: progressMap, saved: lib.items, onUse: usePlan, flash: flash, roster: roster, plansH: plansH, onRemoveSaved: (id) => lib.remove(id).catch(() => flash("That didn't save. Check your connection and try again.")) }))) : (React.createElement(React.Fragment, null,
                     form && (React.createElement("div", { className: "form" },
-                        React.createElement(AskClaude, { sample: sample, title: "Draft with Claude", label: "What's the lesson about?", placeholder: "Present continuous for adult beginners", button: "Draft", makePrompt: lessonPrompt, onResult: (d) => {
-                                if (!d || !d.title)
-                                    return false;
-                                setForm((f) => (Object.assign(Object.assign({}, f), { title: String(d.title), notes: String(d.notes || ""), homework: String(d.homework || "") })));
-                                return true;
-                            } }),
+                        !form.id && React.createElement(HomeworkPrompt, null),
                         React.createElement(Field, { label: "Title" },
                             React.createElement("input", { id: "lesson-title", className: "inp", value: form.title, placeholder: "Telling the time", onChange: upd("title") })),
                         React.createElement(GroupPicker, { id: "lesson-for", groups: groups, roster: roster, value: arr(form.groups), onChange: (gs) => setForm(Object.assign(Object.assign({}, form), { groups: gs })) }),
-                        React.createElement(Field, { label: "What we did" },
-                            React.createElement("textarea", { id: "lesson-notes", className: "inp", value: form.notes, placeholder: "New words, a song, a short dialogue...", onChange: upd("notes") })),
-                        React.createElement(Field, { label: "Homework (optional)" },
-                            React.createElement("textarea", { id: "lesson-hw", className: "inp", value: form.homework, placeholder: "Write 5 sentences with the new words.", onChange: upd("homework") })),
+                        React.createElement(Field, { label: "Homework" },
+                            React.createElement("textarea", { id: "lesson-hw", className: "inp", rows: 5, value: form.homework, placeholder: "Write 5 sentences with the new words.", onChange: updHomework })),
+                        React.createElement(Field, { label: "Notes to help them (optional)" },
+                            React.createElement("textarea", { id: "lesson-notes", className: "inp", value: form.notes, placeholder: "New words, a short dialogue...", onChange: upd("notes") })),
                         React.createElement("div", { className: "grid2" },
                             React.createElement(Field, { label: "Date" },
                                 React.createElement("input", { id: "lesson-date", className: "inp", type: "date", value: form.date, onChange: upd("date") })),
                             React.createElement(Field, { label: "Due date" },
                                 React.createElement("input", { id: "lesson-due", className: "inp", type: "date", value: form.due, onChange: upd("due") }))),
                         React.createElement("div", { className: "form-actions" },
-                            React.createElement("button", { className: "btn", onClick: submit, disabled: !form.title.trim() || !arr(form.groups).length }, "Save lesson"),
+                            React.createElement("button", { className: "btn", onClick: submit, disabled: !canSave }, "Save homework"),
                             React.createElement("button", { className: "btn ghost", onClick: () => { pending.current = null; setForm(null); } }, "Cancel")))),
-                    sorted.length === 0 ? (!form && React.createElement(Empty, { text: "Add your first lesson to give students their notes and homework, or open Library to use one of your lesson plans." })) : (React.createElement("ol", { className: "entries" }, sorted.map((l) => (React.createElement(LessonEntry, { key: l.id, lesson: l, teacher: true, onEdit: () => { setForm(Object.assign(Object.assign({}, l), { groups: lessonGroups(l) })); window.scrollTo(0, 0); }, onDelete: () => saveLessons(lessons.filter((x) => x.id !== l.id)), onSaveToLibrary: lib.on ? (level) => saveToLib(l, level) : null, hwCheck: l.homework && hw && hw.on ? React.createElement(HomeworkToggle, { lesson: l, people: people, hw: hw, voiceList: voiceList, flash: flash }) : null })))))))));
+                    sorted.length === 0 ? (!form && React.createElement(Empty, { text: "No homework yet. Tap New homework, or open Library to give one of your lessons." })) : (React.createElement("ol", { className: "entries" }, sorted.map((l) => (React.createElement(LessonEntry, { key: l.id, lesson: l, teacher: true, onEdit: () => { setForm(Object.assign(Object.assign({}, l), { groups: lessonGroups(l) })); window.scrollTo(0, 0); }, onDelete: () => saveLessons(lessons.filter((x) => x.id !== l.id)), onSaveToLibrary: lib.on ? (level) => saveToLib(l, level) : null, hwCheck: l.homework && hw && hw.on ? React.createElement(HomeworkToggle, { lesson: l, people: people, hw: hw, voiceList: voiceList, flash: flash }) : null })))))))));
     }
     /* ---------- voice notes: a student's recorded homework, kept in Firestore in parts ---------- */
     const VOICE_PART = 700000;
@@ -3700,63 +3701,38 @@ var __rest = (this && this.__rest) || function (s, e) {
         const remove = (id) => db.doc(path).collection("library").doc(id).delete();
         return { on: !!path, items, save, remove };
     }
-    /* ---------- Claude as a teaching helper (teacher only) ---------- */
-    const lessonPrompt = (topic) => `You help an English teacher in Côte d'Ivoire plan a lesson of about one hour for French-speaking learners.
-Request: ${topic}
-Write a short lesson title; lesson notes the students will read after class (key words with their French meaning, two or three example sentences, and one short dialogue or activity), under 130 words; and a homework task that takes about 15 minutes. For a conversation lesson, make the notes a list of discussion questions with useful phrases.
-Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework": "..."}`;
-    function AskClaude({ sample, title, label, placeholder, button, makePrompt, onResult }) {
-        const [text, setText] = useState("");
-        const [busy, setBusy] = useState(false);
-        const [msg, setMsg] = useState("");
-        const [gone, setGone] = useState(false);
-        const ctl = useRef(null);
-        if (!sample)
-            return null;
-        if (gone)
-            return React.createElement("p", { className: "hint" }, "Claude isn't available in this view. Reload the page to be asked again.");
-        const run = async () => {
-            if (!text.trim() || busy)
-                return;
-            setBusy(true);
-            setMsg("Thinking. This can take up to a minute.");
-            ctl.current = new AbortController();
-            try {
-                const data = await sample.json(makePrompt(text.trim()), { signal: ctl.current.signal, cache: false });
-                if (onResult(data) === false)
-                    setMsg("Claude's answer didn't come out right. Try again, or change the request.");
-                else {
-                    setMsg("");
-                    setText("");
-                }
-            }
-            catch (e) {
-                const code = e && e.code;
-                if (code === "cancelled")
-                    setMsg("");
-                else if (["not_granted", "sampling_disabled", "not_declared", "capability_disabled", "capability_removed"].includes(code))
-                    setGone(true);
-                else if (code === "rate_limited")
-                    setMsg("Claude is busy, or you've reached your usage limit. Try again later.");
-                else if (["invalid_json", "empty_completion", "refused"].includes(code))
-                    setMsg("Claude's answer didn't come out right. Try again, or change the request.");
-                else
-                    setMsg("Something went wrong. Check your connection and try again.");
-            }
-            finally {
-                setBusy(false);
-            }
-        };
+    /* ---------- homework written with Claude ---------- */
+    /* The site can't talk to Claude itself: this opens claude.ai with the prompt ready, and the teacher pastes the answer back. */
+    const homeworkPrompt = (topic, who) => `Write one homework task for an English student in Côte d'Ivoire who speaks French.
+Level: ${who}
+Topic: ${topic}
+The student does it alone at home on a phone, in about 15 minutes, with nothing to print. They answer by typing or by recording their voice.
+Give clear numbered steps in simple English that fits this level. For kids, add a short French line telling the parent what to do. Include at least one speaking step. Do not include the answers.
+Reply in plain text with no introduction, exactly like this:
+Title: (a short title)
+Homework: (the task)`;
+    function splitHomework(text) {
+        const m = String(text).match(/^\s*[*#\s]*title\s*[*]*\s*:\s*[*]*\s*(.+?)\s*\n[\s*#]*homework\s*[*]*\s*:\s*[*]*\s*([\s\S]+)$/i);
+        return m ? { title: m[1].replace(/\*+/g, "").trim(), homework: m[2].trim() } : null;
+    }
+    function HomeworkPrompt() {
+        const [topic, setTopic] = useState("");
+        const [who, setWho] = useState("Kids");
+        const text = homeworkPrompt(topic.trim(), who);
+        const ready = !!topic.trim();
         return (React.createElement("div", { className: "ask" },
             React.createElement("p", { className: "form-title" },
                 React.createElement(Icon, { name: "spark", size: 16 }),
-                title),
-            React.createElement("div", { className: "inline-add", style: { marginBottom: msg ? 8 : 0 } },
-                React.createElement("input", { className: "inp", "aria-label": label, placeholder: placeholder, value: text, disabled: busy, onChange: (e) => setText(e.target.value), onKeyDown: (e) => e.key === "Enter" && run() }),
-                busy
-                    ? React.createElement("button", { className: "btn ghost", onClick: () => ctl.current && ctl.current.abort() }, "Stop")
-                    : React.createElement("button", { className: "btn", onClick: run, disabled: !text.trim() }, button)),
-            msg && React.createElement("p", { className: "hint", role: "status", style: { margin: 0 } }, msg)));
+                "Write it with Claude"),
+            React.createElement(Field, { label: "What should they practice?" },
+                React.createElement("input", { id: "ask-topic", className: "inp", value: topic, placeholder: "Colors and clothes", onChange: (e) => setTopic(e.target.value) })),
+            React.createElement("div", { className: "chip-pick ask-who", role: "group", "aria-label": "Level" }, AUDIENCES.map((x) => React.createElement("button", { key: x, type: "button", "aria-pressed": who === x, onClick: () => setWho(x) }, x))),
+            ready && (React.createElement("div", { className: "ask-go" },
+                React.createElement("a", { className: "btn sm", href: "https://claude.ai/new?q=" + encodeURIComponent(text), target: "_blank", rel: "noopener noreferrer" },
+                    React.createElement(Icon, { name: "spark", size: 15 }),
+                    "Open Claude"),
+                React.createElement(CopyButton, { text: text, label: "Copy the homework prompt", caption: "Copy prompt" }),
+                React.createElement("span", { className: "hint" }, "Copy Claude's answer and paste it in Homework below. The title fills in by itself.")))));
     }
     /* ---------- lesson library ---------- */
     function Library({ items, onUse, onRemove }) {
@@ -4393,7 +4369,7 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
             const item = items[k];
             if (item) {
                 return (React.createElement(LessonPage, { pdf: `${course.id}/${item.id}`, sheets: item.sheets, handout: item.send, backLabel: course.title, onBack: () => go({ view: "course", courseId: course.id }), kicker: item.section, title: item.title, body: item.body, actions: (React.createElement(React.Fragment, null,
-                        item.send && React.createElement("button", { className: "btn", onClick: () => onUse(Object.assign(Object.assign({}, item.send), { plan: `${course.id}/${item.id}` })) }, "Use for a class"),
+                        item.send && React.createElement("button", { className: "btn", onClick: () => onUse(Object.assign(Object.assign({}, item.send), { plan: `${course.id}/${item.id}` })) }, "Give as homework"),
                         item.send && React.createElement("p", { className: "hint" }, "Opens a new lesson with the words and home practice filled in, ready to pick the group and save for your students. They can print its pages too, but not your teacher page."),
                         plansOn && isLessonItem(item) && React.createElement(AddToStudent, { roster: students, onAdd: (sid) => appendTo(sid, [{ course: course.id, item: item.id }]) }))), prev: items[k - 1], next: items[k + 1], onPrev: () => go({ view: "item", courseId: course.id, itemId: items[k - 1].id }), onNext: () => go({ view: "item", courseId: course.id, itemId: items[k + 1].id }) }));
             }
@@ -6946,7 +6922,7 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
         const uiLang = isTeacher ? "en" : lang;
         const T = (k) => STR[uiLang][k];
         const tabs = isTeacher
-            ? [{ id: "today", label: "Today", icon: "sun" }, { id: "classes", label: "Classes", icon: "calendar" }, { id: "lessons", label: "Lessons", icon: "clipboard" }, { id: "students", label: "Students", icon: "users" }]
+            ? [{ id: "today", label: "Today", icon: "sun" }, { id: "classes", label: "Classes", icon: "calendar" }, { id: "lessons", label: "Homework", icon: "clipboard" }, { id: "students", label: "Students", icon: "users" }]
             : [{ id: "words", label: T("tabWords"), icon: "book" }, { id: "homework", label: T("tabHomework"), icon: "clipboard" },
                 { id: "progress", label: T("tabProgress"), icon: "award" },
                 ...(me && me.id === "guest"
@@ -7009,7 +6985,7 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
                     React.createElement(NoticesTeacher, { notices: view.notices, groups: groups, saveNotices: saveContent("notices"), flash: flash }),
                     React.createElement(Classes, { schedule: view.schedule, changes: view.changes, saveChanges: saveContent("changes"), notices: view.notices, saveNotices: saveContent("notices"), isTeacher: true, groups: groups, saveSchedule: saveContent("schedule"), flash: flash, roster: people, att: attToday, lessons: view.lessons })));
             else if (current === "lessons")
-                screen = React.createElement(LessonsTeacher, { key: jump ? JSON.stringify(jump) : "lessons", start: jump && jump.lessons, lessons: view.lessons, groups: groups, saveLessons: saveContent("lessons"), flash: flash, sample: null, db: db, userId: userId, roster: roster, people: people, voiceNotes: handInMap, progressMap: progressAll.map, plansH: plansH, hw: hwChecks, openDeck: openDeck, setOpenDeck: setOpenDeck });
+                screen = React.createElement(LessonsTeacher, { key: jump ? JSON.stringify(jump) : "lessons", start: jump && jump.lessons, lessons: view.lessons, groups: groups, saveLessons: saveContent("lessons"), flash: flash, db: db, userId: userId, roster: roster, people: people, voiceNotes: handInMap, progressMap: progressAll.map, plansH: plansH, hw: hwChecks, openDeck: openDeck, setOpenDeck: setOpenDeck });
             else
                 screen = (React.createElement(StudentsTeacher, { roster: roster, saveRoster: saveRoster, pay: view.pay, savePay: saveContent("pay"), settings: view.settings, saveSettings: saveContent("settings"), lessons: view.lessons, decks: view.decks, schedule: view.schedule, changes: view.changes, places: bizH.biz.places, downloads: downloads, teacherName: bizH.biz.teacher.name || view.pay.accountName, money: moneyNow, records: records, flash: flash, startOpen: jump && jump.openId, onFile: openFile, key: jump && jump.openId ? "open-" + jump.openId : "students" }));
         }

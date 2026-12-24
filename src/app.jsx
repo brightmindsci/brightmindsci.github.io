@@ -2127,7 +2127,7 @@ function GroupPicker({ id, groups, value, onChange, roster = [] }) {
   );
 }
 
-function LessonsTeacher({ lessons, groups, saveLessons, flash, sample, db, userId, roster = [], voiceNotes = {}, progressMap = {}, plansH, hw, people = roster, start = null, openDeck = null, setOpenDeck = () => {} }) {
+function LessonsTeacher({ lessons, groups, saveLessons, flash, db, userId, roster = [], voiceNotes = {}, progressMap = {}, plansH, hw, people = roster, start = null, openDeck = null, setOpenDeck = () => {} }) {
   const [mode, setMode] = useState(() => (start && start.mode) || "lessons");
   const [form, setForm] = useState(null);
   const lib = useLibrary(db, userId);
@@ -2137,9 +2137,15 @@ function LessonsTeacher({ lessons, groups, saveLessons, flash, sample, db, userI
   const [libKey, setLibKey] = useState(0); // tapping Library again goes back to its first page
   const blank = () => ({ id: null, date: todayISO(), groups: [groups[1] || EVERYONE], title: "", notes: "", homework: "", due: "" });
   const upd = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+  const canSave = !!form && !!form.title.trim() && !!(form.homework.trim() || form.notes.trim()) && arr(form.groups).length > 0;
+  /* Claude's whole answer pasted into Homework fills the title too */
+  const updHomework = (e) => {
+    const m = splitHomework(e.target.value);
+    setForm({ ...form, ...(m ? { title: m.title, homework: m.homework } : { homework: e.target.value }) });
+  };
   const submit = () => {
     const chosen = arr(form.groups).includes(EVERYONE) ? [EVERYONE] : arr(form.groups);
-    if (!form.title.trim() || !chosen.length) return;
+    if (!canSave || !chosen.length) return;
     const { groups: _old, ...rest } = form;
     const item = { ...rest, group: chosen[0], title: form.title.trim(), notes: form.notes.trim(), homework: form.homework.trim() };
     if (chosen.length > 1) item.groups = chosen;
@@ -2151,7 +2157,7 @@ function LessonsTeacher({ lessons, groups, saveLessons, flash, sample, db, userI
       const list = arr(plansH.plans[pend.studentId]);
       if (list.some((x) => x.id === pend.planId)) plansH.save(pend.studentId, list.map((x) => (x.id === pend.planId ? { ...x, used: form.date || todayISO() } : x))).catch(() => {});
     }
-    setForm(null); flash("Lesson saved. Students can see it now.");
+    setForm(null); flash("Homework saved. Students can see it now.");
   };
   const saveToLib = (l, level) => lib.save({ id: uid(), title: l.title, level, notes: l.notes || "", homework: l.homework || "" })
     .then(() => flash(`Saved to your library under ${level}.`), () => flash("That didn't save. Check your connection and try again."));
@@ -2166,12 +2172,12 @@ function LessonsTeacher({ lessons, groups, saveLessons, flash, sample, db, userI
   return (
     <section>
       <div className="h-row">
-        <h2 className="h">Lessons</h2>
-        {mode === "lessons" && !form && <button className="btn sm" onClick={() => setForm(blank())}><Icon name="plus" size={16} />New lesson</button>}
+        <h2 className="h">Homework</h2>
+        {mode === "lessons" && !form && <button className="btn sm" onClick={() => setForm(blank())}><Icon name="plus" size={16} />New homework</button>}
       </div>
       {lib.on && (
         <div className="seg seg-lessons">
-          <button aria-pressed={mode === "lessons"} onClick={() => setMode("lessons")}>Lessons</button>
+          <button aria-pressed={mode === "lessons"} onClick={() => setMode("lessons")}>Homework</button>
           <button aria-pressed={mode === "words"} onClick={() => { pending.current = null; setMode("words"); }}>Vocab</button>
           <button aria-pressed={mode === "library"} onClick={() => { pending.current = null; setMode("library"); setLibKey((k) => k + 1); }}>Library</button>
           <button aria-pressed={mode === "voice"} onClick={() => { pending.current = null; setMode("voice"); }}>Answers{newVoice ? <span className="seg-count" aria-label={`${newVoice} new`}>{newVoice}</span> : ""}</button>
@@ -2187,28 +2193,22 @@ function LessonsTeacher({ lessons, groups, saveLessons, flash, sample, db, userI
         <>
           {form && (
             <div className="form">
-              <AskClaude sample={sample} title="Draft with Claude" label="What's the lesson about?" placeholder="Present continuous for adult beginners" button="Draft"
-                makePrompt={lessonPrompt}
-                onResult={(d) => {
-                  if (!d || !d.title) return false;
-                  setForm((f) => ({ ...f, title: String(d.title), notes: String(d.notes || ""), homework: String(d.homework || "") }));
-                  return true;
-                }} />
+              {!form.id && <HomeworkPrompt />}
               <Field label="Title"><input id="lesson-title" className="inp" value={form.title} placeholder="Telling the time" onChange={upd("title")} /></Field>
               <GroupPicker id="lesson-for" groups={groups} roster={roster} value={arr(form.groups)} onChange={(gs) => setForm({ ...form, groups: gs })} />
-              <Field label="What we did"><textarea id="lesson-notes" className="inp" value={form.notes} placeholder="New words, a song, a short dialogue..." onChange={upd("notes")} /></Field>
-              <Field label="Homework (optional)"><textarea id="lesson-hw" className="inp" value={form.homework} placeholder="Write 5 sentences with the new words." onChange={upd("homework")} /></Field>
+              <Field label="Homework"><textarea id="lesson-hw" className="inp" rows={5} value={form.homework} placeholder="Write 5 sentences with the new words." onChange={updHomework} /></Field>
+              <Field label="Notes to help them (optional)"><textarea id="lesson-notes" className="inp" value={form.notes} placeholder="New words, a short dialogue..." onChange={upd("notes")} /></Field>
               <div className="grid2">
                 <Field label="Date"><input id="lesson-date" className="inp" type="date" value={form.date} onChange={upd("date")} /></Field>
                 <Field label="Due date"><input id="lesson-due" className="inp" type="date" value={form.due} onChange={upd("due")} /></Field>
               </div>
               <div className="form-actions">
-                <button className="btn" onClick={submit} disabled={!form.title.trim() || !arr(form.groups).length}>Save lesson</button>
+                <button className="btn" onClick={submit} disabled={!canSave}>Save homework</button>
                 <button className="btn ghost" onClick={() => { pending.current = null; setForm(null); }}>Cancel</button>
               </div>
             </div>
           )}
-          {sorted.length === 0 ? (!form && <Empty text="Add your first lesson to give students their notes and homework, or open Library to use one of your lesson plans." />) : (
+          {sorted.length === 0 ? (!form && <Empty text="No homework yet. Tap New homework, or open Library to give one of your lessons." />) : (
             <ol className="entries">
               {sorted.map((l) => (
                 <LessonEntry key={l.id} lesson={l} teacher
@@ -3427,48 +3427,39 @@ function useLibrary(db, userId) {
   return { on: !!path, items, save, remove };
 }
 
-/* ---------- Claude as a teaching helper (teacher only) ---------- */
-const lessonPrompt = (topic) => `You help an English teacher in Côte d'Ivoire plan a lesson of about one hour for French-speaking learners.
-Request: ${topic}
-Write a short lesson title; lesson notes the students will read after class (key words with their French meaning, two or three example sentences, and one short dialogue or activity), under 130 words; and a homework task that takes about 15 minutes. For a conversation lesson, make the notes a list of discussion questions with useful phrases.
-Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework": "..."}`;
-
-function AskClaude({ sample, title, label, placeholder, button, makePrompt, onResult }) {
-  const [text, setText] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState("");
-  const [gone, setGone] = useState(false);
-  const ctl = useRef(null);
-  if (!sample) return null;
-  if (gone) return <p className="hint">Claude isn't available in this view. Reload the page to be asked again.</p>;
-  const run = async () => {
-    if (!text.trim() || busy) return;
-    setBusy(true); setMsg("Thinking. This can take up to a minute.");
-    ctl.current = new AbortController();
-    try {
-      const data = await sample.json(makePrompt(text.trim()), { signal: ctl.current.signal, cache: false });
-      if (onResult(data) === false) setMsg("Claude's answer didn't come out right. Try again, or change the request.");
-      else { setMsg(""); setText(""); }
-    } catch (e) {
-      const code = e && e.code;
-      if (code === "cancelled") setMsg("");
-      else if (["not_granted", "sampling_disabled", "not_declared", "capability_disabled", "capability_removed"].includes(code)) setGone(true);
-      else if (code === "rate_limited") setMsg("Claude is busy, or you've reached your usage limit. Try again later.");
-      else if (["invalid_json", "empty_completion", "refused"].includes(code)) setMsg("Claude's answer didn't come out right. Try again, or change the request.");
-      else setMsg("Something went wrong. Check your connection and try again.");
-    } finally { setBusy(false); }
-  };
+/* ---------- homework written with Claude ---------- */
+/* The site can't talk to Claude itself: this opens claude.ai with the prompt ready, and the teacher pastes the answer back. */
+const homeworkPrompt = (topic, who) => `Write one homework task for an English student in Côte d'Ivoire who speaks French.
+Level: ${who}
+Topic: ${topic}
+The student does it alone at home on a phone, in about 15 minutes, with nothing to print. They answer by typing or by recording their voice.
+Give clear numbered steps in simple English that fits this level. For kids, add a short French line telling the parent what to do. Include at least one speaking step. Do not include the answers.
+Reply in plain text with no introduction, exactly like this:
+Title: (a short title)
+Homework: (the task)`;
+function splitHomework(text) {
+  const m = String(text).match(/^\s*[*#\s]*title\s*[*]*\s*:\s*[*]*\s*(.+?)\s*\n[\s*#]*homework\s*[*]*\s*:\s*[*]*\s*([\s\S]+)$/i);
+  return m ? { title: m[1].replace(/\*+/g, "").trim(), homework: m[2].trim() } : null;
+}
+function HomeworkPrompt() {
+  const [topic, setTopic] = useState("");
+  const [who, setWho] = useState("Kids");
+  const text = homeworkPrompt(topic.trim(), who);
+  const ready = !!topic.trim();
   return (
     <div className="ask">
-      <p className="form-title"><Icon name="spark" size={16} />{title}</p>
-      <div className="inline-add" style={{ marginBottom: msg ? 8 : 0 }}>
-        <input className="inp" aria-label={label} placeholder={placeholder} value={text} disabled={busy}
-          onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === "Enter" && run()} />
-        {busy
-          ? <button className="btn ghost" onClick={() => ctl.current && ctl.current.abort()}>Stop</button>
-          : <button className="btn" onClick={run} disabled={!text.trim()}>{button}</button>}
+      <p className="form-title"><Icon name="spark" size={16} />Write it with Claude</p>
+      <Field label="What should they practice?"><input id="ask-topic" className="inp" value={topic} placeholder="Colors and clothes" onChange={(e) => setTopic(e.target.value)} /></Field>
+      <div className="chip-pick ask-who" role="group" aria-label="Level">
+        {AUDIENCES.map((x) => <button key={x} type="button" aria-pressed={who === x} onClick={() => setWho(x)}>{x}</button>)}
       </div>
-      {msg && <p className="hint" role="status" style={{ margin: 0 }}>{msg}</p>}
+      {ready && (
+        <div className="ask-go">
+          <a className="btn sm" href={"https://claude.ai/new?q=" + encodeURIComponent(text)} target="_blank" rel="noopener noreferrer"><Icon name="spark" size={15} />Open Claude</a>
+          <CopyButton text={text} label="Copy the homework prompt" caption="Copy prompt" />
+          <span className="hint">Copy Claude's answer and paste it in Homework below. The title fills in by itself.</span>
+        </div>
+      )}
     </div>
   );
 }
@@ -4111,7 +4102,7 @@ function CourseLibrary({ saved, onUse, onRemoveSaved, flash, roster = [], plansH
           kicker={item.section} title={item.title} body={item.body}
           actions={(
             <>
-              {item.send && <button className="btn" onClick={() => onUse({ ...item.send, plan: `${course.id}/${item.id}` })}>Use for a class</button>}
+              {item.send && <button className="btn" onClick={() => onUse({ ...item.send, plan: `${course.id}/${item.id}` })}>Give as homework</button>}
               {item.send && <p className="hint">Opens a new lesson with the words and home practice filled in, ready to pick the group and save for your students. They can print its pages too, but not your teacher page.</p>}
               {plansOn && isLessonItem(item) && <AddToStudent roster={students} onAdd={(sid) => appendTo(sid, [{ course: course.id, item: item.id }])} />}
             </>
@@ -6581,7 +6572,7 @@ function App() {
   const uiLang = isTeacher ? "en" : lang;
   const T = (k) => STR[uiLang][k];
   const tabs = isTeacher
-    ? [{ id: "today", label: "Today", icon: "sun" }, { id: "classes", label: "Classes", icon: "calendar" }, { id: "lessons", label: "Lessons", icon: "clipboard" }, { id: "students", label: "Students", icon: "users" }]
+    ? [{ id: "today", label: "Today", icon: "sun" }, { id: "classes", label: "Classes", icon: "calendar" }, { id: "lessons", label: "Homework", icon: "clipboard" }, { id: "students", label: "Students", icon: "users" }]
     : [{ id: "words", label: T("tabWords"), icon: "book" }, { id: "homework", label: T("tabHomework"), icon: "clipboard" },
       { id: "progress", label: T("tabProgress"), icon: "award" },
       ...(me && me.id === "guest"
@@ -6643,7 +6634,7 @@ function App() {
           isTeacher groups={groups} saveSchedule={saveContent("schedule")} flash={flash} roster={people} att={attToday} lessons={view.lessons} />
       </>
     );
-    else if (current === "lessons") screen = <LessonsTeacher key={jump ? JSON.stringify(jump) : "lessons"} start={jump && jump.lessons} lessons={view.lessons} groups={groups} saveLessons={saveContent("lessons")} flash={flash} sample={null} db={db} userId={userId} roster={roster} people={people} voiceNotes={handInMap} progressMap={progressAll.map} plansH={plansH} hw={hwChecks} openDeck={openDeck} setOpenDeck={setOpenDeck} />;
+    else if (current === "lessons") screen = <LessonsTeacher key={jump ? JSON.stringify(jump) : "lessons"} start={jump && jump.lessons} lessons={view.lessons} groups={groups} saveLessons={saveContent("lessons")} flash={flash} db={db} userId={userId} roster={roster} people={people} voiceNotes={handInMap} progressMap={progressAll.map} plansH={plansH} hw={hwChecks} openDeck={openDeck} setOpenDeck={setOpenDeck} />;
     else screen = (
       <StudentsTeacher roster={roster} saveRoster={saveRoster} pay={view.pay} savePay={saveContent("pay")}
         settings={view.settings} saveSettings={saveContent("settings")} lessons={view.lessons} decks={view.decks}
