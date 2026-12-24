@@ -219,9 +219,9 @@ const STR = {
     discKicker: "English classes in Grand-Bassam", tortNames: ["Egg", "Baby", "Curious", "Scholar", "Queen"], tortNext: (n) => `${n} more ${n === 1 ? "leaf" : "leaves"} to grow`, tortTop: "Fully grown. Amazing!", tortToday: "Play a game to feed your tortoise", tortKeep: "Play today to keep your flame",
     tortStreak: (n) => `${n} days in a row`, tortLeaves: (n) => `${n} leaves`, tortGrew: "Your tortoise grew!", tortNow: (n) => `It is now: ${n}. Well done!`, tortGo: "Continue",
     tortHow: { sent: "Send your homework", stars: "Get 3 stars from the teacher", vocab: "Get 3 stars in a new game", day: "Practice every day" },
-    notifTitle: "Get a notification for new homework", notifText: "Your phone tells you when the teacher adds homework.", notifGo: "Turn on", notifWait: "Turning on...", notifOn: "Homework notifications are on.", notifStop: "Turn off",
+    notifTitle: "Get a notification for new homework", notifText: "Your phone tells you when the teacher adds homework or replies to you.", notifGo: "Turn on", notifWait: "Turning on...", notifOn: "Homework notifications are on.", notifStop: "Turn off",
     notifNo: "Your phone is blocking notifications for Bright Minds. Allow them in your phone's settings, then come back.", notifFail: "That didn't work. Check your connection and try again.",
-    notifNew: (n) => `New homework for ${n}`, notifDue: (d) => `for ${d}`, schoolHome: "at school / at home", discTest: "Test the level", discWa: "WhatsApp",
+    notifNew: (n) => `New homework for ${n}`, notifReply: (n) => `Your teacher replied to ${n}`, notifDue: (d) => `for ${d}`, schoolHome: "at school / at home", discTest: "Test the level", discWa: "WhatsApp",
     hl1: "American teacher, fluent in French", hl2: "Children from age 3, and adults", hl3: "Small groups or one to one", hl4: "The app is included",
     discTeacherH: "Your teacher",
     discTeacher: "Your teacher is American and speaks fluent French. Classes are in English, with explanations in French when needed, so everyone feels at ease from day one. Children from age 3, and adults of every level.",
@@ -367,9 +367,9 @@ const STR = {
     discKicker: "Cours d'anglais à Grand-Bassam", tortNames: ["Œuf", "Bébé", "Curieuse", "Savante", "Reine"], tortNext: (n) => `Encore ${n} ${n === 1 ? "feuille" : "feuilles"} pour grandir`, tortTop: "Elle a fini de grandir. Bravo !", tortToday: "Jouez pour nourrir votre tortue", tortKeep: "Jouez aujourd'hui pour garder la flamme",
     tortStreak: (n) => `${n} jours de suite`, tortLeaves: (n) => `${n} feuilles`, tortGrew: "Votre tortue a grandi !", tortNow: (n) => `Nouvelle étape : ${n}. Bravo !`, tortGo: "Continuer",
     tortHow: { sent: "Envoyer un devoir", stars: "Recevoir 3 étoiles du professeur", vocab: "Avoir 3 étoiles à un nouveau jeu", day: "S'entraîner chaque jour" },
-    notifTitle: "Recevoir une notification pour les devoirs", notifText: "Votre téléphone vous prévient quand le professeur ajoute un devoir.", notifGo: "Activer", notifWait: "Activation...", notifOn: "Notifications des devoirs activées.", notifStop: "Désactiver",
+    notifTitle: "Recevoir une notification pour les devoirs", notifText: "Votre téléphone vous prévient quand le professeur ajoute un devoir ou vous répond.", notifGo: "Activer", notifWait: "Activation...", notifOn: "Notifications des devoirs activées.", notifStop: "Désactiver",
     notifNo: "Votre téléphone bloque les notifications de Bright Minds. Autorisez-les dans les réglages du téléphone, puis revenez.", notifFail: "Ça n'a pas marché. Vérifiez votre connexion et réessayez.",
-    notifNew: (n) => `Nouveau devoir pour ${n}`, notifDue: (d) => `pour le ${d}`, schoolHome: "à l'école / à domicile", discTest: "Tester le niveau", discWa: "WhatsApp",
+    notifNew: (n) => `Nouveau devoir pour ${n}`, notifReply: (n) => `Votre professeur a répondu à ${n}`, notifDue: (d) => `pour le ${d}`, schoolHome: "à l'école / à domicile", discTest: "Tester le niveau", discWa: "WhatsApp",
     hl1: "Professeur américain, bilingue français", hl2: "Enfants dès 3 ans, et adultes", hl3: "Petits groupes ou cours particuliers", hl4: "L'appli est incluse",
     discTeacherH: "Votre professeur",
     discTeacher: "Votre professeur est américain et parle couramment français. Les cours se font en anglais, avec des explications en français quand il le faut : chacun est à l'aise dès le premier jour. Enfants dès 3 ans, et adultes de tous niveaux.",
@@ -1289,6 +1289,17 @@ async function notifyHomework(userId, lessons, roster) {
   return new Set((list.length ? await pushSend(k.data(), list) : []).map((x) => x.sid)).size;
 }
 
+/* tells one student's phones about the teacher's reply. null: notifications aren't set up; 0: none of their phones has them on */
+async function notifyReply(userId, v, reply) {
+  const [k, qs] = await Promise.all([FB.db.doc(`data/users/${userId}/push`).get(), FB.db.collection("push").where("sid", "==", v.sid).get()]);
+  if (!k.exists) return null;
+  const list = qs.docs.filter((d) => d.data().token).map((d) => {
+    const p = d.data(), T = STR[p.lang === "fr" ? "fr" : "en"];
+    return { ref: d.ref, token: p.token, data: { title: T.notifReply(v.name), body: ["★".repeat(reply.stars), v.title].filter(Boolean).join(" · "), tag: "re-" + v.id, lang: p.lang === "fr" ? "fr" : "en" } };
+  });
+  return list.length ? (await pushSend(k.data(), list)).length : 0;
+}
+
 async function copyText(text) {
   try { await navigator.clipboard.writeText(text); return true; } catch (e) {
     const box = document.createElement("textarea");
@@ -1482,7 +1493,7 @@ function NotifySetup({ userId, user, settings, saveSettings, flash }) {
       <p className="sub-h" style={{ marginTop: 24 }}>Homework notifications</p>
       {phones === null || hasKey === null ? <p className="hint">Checking...</p> : phones === "offline" ? <p className="hint">You're offline. Open this page again with a connection.</p> : ready ? (
         <>
-          <p className="note">On. When you add homework, students who turned notifications on get one on their phone. Students with them on: <strong>{new Set(phones.map((p) => p.sid).filter((x) => x !== "teacher" && x !== "robot")).size}</strong></p>
+          <p className="note">On. When you add homework or reply to an answer, students who turned notifications on get one on their phone. Students with them on: <strong>{new Set(phones.map((p) => p.sid).filter((x) => x !== "teacher" && x !== "robot")).size}</strong></p>
           <div className="pay-actions">
             <button className="btn sm" onClick={tryIt} disabled={busy}>Try it on this phone</button>
             <button className="btn ghost sm" onClick={off} disabled={busy}>Turn off</button>
@@ -1491,7 +1502,7 @@ function NotifySetup({ userId, user, settings, saveSettings, flash }) {
         </>
       ) : (
         <>
-          <p className="hint" style={{ marginTop: 0 }}>Set up once, about 5 minutes. Then students get a notification when you add homework.</p>
+          <p className="hint" style={{ marginTop: 0 }}>Set up once, about 5 minutes. Then students get a notification when you add homework or reply.</p>
           <ol className="install-steps">
             <li><span className="step-n" aria-hidden="true">{phones === false ? 1 : "✓"}</span><div>
               {phones === false ? (
@@ -5007,7 +5018,17 @@ function HandInNote({ v, reply, student = null, replies = {}, flash }) {
     const r = { stars, note: note.trim(), title: v.title || "", lessonId: v.lessonId || "", at: todayISO() };
     if (canReward || (reply && reply.off)) { r.off = canReward && stars === 3 ? off : 0; r.offAt = (reply && Number(reply.off) > 0 && reply.offAt) || todayISO(); }
     Promise.all([saveReply(v.sid, v.id, r), FB.db.doc(handInPath(v)).set({ heard: true, replied: true }, { merge: true })])
-      .then(() => flash(r.off > 0 ? `Reply sent, and ${fcfa(r.off)} off for ${v.name}.` : `Reply sent. ${v.name} sees it under that homework.`), () => flash("That didn't save. Check your connection and try again."))
+      .then(() => {
+        const done = r.off > 0 ? `Reply sent, and ${fcfa(r.off)} off for ${v.name}.` : "Reply sent.";
+        flash(done);
+        /* tapping again without changing anything doesn't ring their phone twice */
+        const same = reply && (reply.stars || 0) === r.stars && (reply.note || "") === r.note && (Number(reply.off) || 0) === (r.off || 0);
+        const uid = FB.auth.currentUser && FB.auth.currentUser.uid;
+        if (same || !uid) return;
+        notifyReply(uid, v, r).then(
+          (n) => flash(n ? `${done} ${v.name} got a notification.` : n === 0 ? `${done} ${v.name} sees it in the app, but hasn't turned on notifications.` : `${done} ${v.name} sees it under that homework.`),
+          () => flash(`${done} The notification didn't go out.`));
+      }, () => flash("That didn't save. Check your connection and try again."))
       .then(() => setBusy(false));
   };
   const remove = () => (isText ? FB.db.doc(handInPath(v)).delete() : deleteVoice(v))
