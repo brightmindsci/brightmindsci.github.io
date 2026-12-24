@@ -216,7 +216,10 @@ const STR = {
     cancelledOn: (d, t) => `${d} at ${t}: cancelled`, makeupOn: (d, t) => `Make-up class on ${d} at ${t}`,
     trialBadge: "Free trial", trialBanner: "You're trying Bright Minds for free. Students get their own lessons, homework and progress.",
     tabDiscover: "Discover", tabSignup: "Sign up", trialTagline: "English classes that keep going at home.",
-    discKicker: "English classes in Grand-Bassam", notifTitle: "Get a notification for new homework", notifText: "Your phone tells you when the teacher adds homework.", notifGo: "Turn on", notifWait: "Turning on...", notifOn: "Homework notifications are on.", notifStop: "Turn off",
+    discKicker: "English classes in Grand-Bassam", tortNames: ["Egg", "Baby", "Curious", "Scholar", "Queen"], tortNext: (n) => `${n} more ${n === 1 ? "leaf" : "leaves"} to grow`, tortTop: "Fully grown. Amazing!", tortToday: "Play a game to feed your tortoise", tortKeep: "Play today to keep your flame",
+    tortStreak: (n) => `${n} days in a row`, tortLeaves: (n) => `${n} leaves`, tortGrew: "Your tortoise grew!", tortNow: (n) => `It is now: ${n}. Well done!`, tortGo: "Continue",
+    tortHow: { sent: "Send your homework", stars: "Get 3 stars from the teacher", vocab: "Get 3 stars in a new game", day: "Practice every day" },
+    notifTitle: "Get a notification for new homework", notifText: "Your phone tells you when the teacher adds homework.", notifGo: "Turn on", notifWait: "Turning on...", notifOn: "Homework notifications are on.", notifStop: "Turn off",
     notifNo: "Your phone is blocking notifications for Bright Minds. Allow them in your phone's settings, then come back.", notifFail: "That didn't work. Check your connection and try again.",
     notifNew: (n) => `New homework for ${n}`, notifDue: (d) => `for ${d}`, schoolHome: "at school / at home", discTest: "Test the level", discWa: "WhatsApp",
     hl1: "American teacher, fluent in French", hl2: "Children from age 3, and adults", hl3: "Small groups or one to one", hl4: "The app is included",
@@ -361,7 +364,10 @@ const STR = {
     cancelledOn: (d, t) => `${cap(d)} à ${t} : annulé`, makeupOn: (d, t) => `Cours de rattrapage le ${d} à ${t}`,
     trialBadge: "Essai gratuit", trialBanner: "Vous essayez Bright Minds gratuitement. Les élèves ont leurs propres leçons, devoirs et progrès.",
     tabDiscover: "Découvrir", tabSignup: "S'inscrire", trialTagline: "Des cours d'anglais qui continuent à la maison.",
-    discKicker: "Cours d'anglais à Grand-Bassam", notifTitle: "Recevoir une notification pour les devoirs", notifText: "Votre téléphone vous prévient quand le professeur ajoute un devoir.", notifGo: "Activer", notifWait: "Activation...", notifOn: "Notifications des devoirs activées.", notifStop: "Désactiver",
+    discKicker: "Cours d'anglais à Grand-Bassam", tortNames: ["Œuf", "Bébé", "Curieuse", "Savante", "Reine"], tortNext: (n) => `Encore ${n} ${n === 1 ? "feuille" : "feuilles"} pour grandir`, tortTop: "Elle a fini de grandir. Bravo !", tortToday: "Jouez pour nourrir votre tortue", tortKeep: "Jouez aujourd'hui pour garder la flamme",
+    tortStreak: (n) => `${n} jours de suite`, tortLeaves: (n) => `${n} feuilles`, tortGrew: "Votre tortue a grandi !", tortNow: (n) => `Nouvelle étape : ${n}. Bravo !`, tortGo: "Continuer",
+    tortHow: { sent: "Envoyer un devoir", stars: "Recevoir 3 étoiles du professeur", vocab: "Avoir 3 étoiles à un nouveau jeu", day: "S'entraîner chaque jour" },
+    notifTitle: "Recevoir une notification pour les devoirs", notifText: "Votre téléphone vous prévient quand le professeur ajoute un devoir.", notifGo: "Activer", notifWait: "Activation...", notifOn: "Notifications des devoirs activées.", notifStop: "Désactiver",
     notifNo: "Votre téléphone bloque les notifications de Bright Minds. Autorisez-les dans les réglages du téléphone, puis revenez.", notifFail: "Ça n'a pas marché. Vérifiez votre connexion et réessayez.",
     notifNew: (n) => `Nouveau devoir pour ${n}`, notifDue: (d) => `pour le ${d}`, schoolHome: "à l'école / à domicile", discTest: "Tester le niveau", discWa: "WhatsApp",
     hl1: "Professeur américain, bilingue français", hl2: "Enfants dès 3 ans, et adultes", hl3: "Petits groupes ou cours particuliers", hl4: "L'appli est incluse",
@@ -2029,6 +2035,103 @@ function saveStars(id, game, n) {
   const all = ls.get("bm:stars", {}) || {};
   const mine = all[id] || {};
   if ((mine[game] || 0) < n) ls.set("bm:stars", { ...all, [id]: { ...mine, [game]: n } });
+  tortDid("vocab", n === 3 ? id + "/" + game : "");
+}
+
+/* ---------- the student's tortoise: a light game around homework and Vocab ----------
+   The teacher asked for something "kind of like Duolingo", "just a bit" (24 Dec 2026). Leaves make it grow and never go down;
+   the flame counts days in a row. Kept on the phone, per student, in bm:tort:<id> = { days, sent, vocab, seen };
+   the teacher's stars come from the student's progress record, so nothing new is stored in the database. */
+/* egg, baby, curious, scholar, queen: the same tortoise as the app icon */
+const TORT_ART = ["<g transform=\"translate(256 430) scale(0.85) translate(-256 -430)\"><ellipse cx=\"256\" cy=\"424\" rx=\"120\" ry=\"16\" fill=\"#0002\"/><path d=\"M256 120c80 0 130 110 130 180a130 124 0 0 1-260 0c0-70 50-180 130-180z\" fill=\"#FFF3DA\" stroke=\"#E3AE62\" stroke-width=\"10\"/><circle cx=\"206\" cy=\"250\" r=\"20\" fill=\"#E3AE62\"/><circle cx=\"300\" cy=\"212\" r=\"15\" fill=\"#E3AE62\"/><circle cx=\"310\" cy=\"320\" r=\"24\" fill=\"#E3AE62\"/><circle cx=\"216\" cy=\"350\" r=\"14\" fill=\"#E3AE62\"/></g>","<g transform=\"translate(256 430) scale(0.68) translate(-256 -430)\"><ellipse cx=\"250\" cy=\"420\" rx=\"170\" ry=\"16\" fill=\"#0002\"/><path d=\"M92 352q-40 2-54 26q34 10 66-4z\" fill=\"#5BA64C\"/><rect x=\"128\" y=\"340\" width=\"66\" height=\"78\" rx=\"28\" fill=\"#5BA64C\"/><rect x=\"292\" y=\"340\" width=\"66\" height=\"78\" rx=\"28\" fill=\"#5BA64C\"/><path d=\"M318 356q58 0 66-74l72 20q-8 92-112 92z\" fill=\"#7CC36A\"/><circle cx=\"406\" cy=\"236\" r=\"82\" fill=\"#7CC36A\"/><path d=\"M78 362C78 232 146 150 226 150s148 82 148 212z\" fill=\"#C98A3C\"/><path d=\"M226 178l50 34v56l-50 32-50-32v-56z\" fill=\"#E3AE62\" stroke=\"#9A6426\" stroke-width=\"10\" stroke-linejoin=\"round\"/><path d=\"M276 212l44-10M276 268l70 34M226 300v58M176 268l-70 34M176 212l-44-10M226 178v-26\" stroke=\"#9A6426\" stroke-width=\"10\" stroke-linecap=\"round\"/><rect x=\"62\" y=\"340\" width=\"328\" height=\"36\" rx=\"18\" fill=\"#9A6426\"/><circle cx=\"380\" cy=\"228\" r=\"21\" fill=\"#fff\"/><circle cx=\"440\" cy=\"228\" r=\"21\" fill=\"#fff\"/><circle cx=\"385\" cy=\"231\" r=\"12\" fill=\"#14213D\"/><circle cx=\"444\" cy=\"231\" r=\"12\" fill=\"#14213D\"/><circle cx=\"389\" cy=\"226\" r=\"4\" fill=\"#fff\"/><circle cx=\"448\" cy=\"226\" r=\"4\" fill=\"#fff\"/><path d=\"M388 268q24 24 48 0\" fill=\"none\" stroke=\"#14213D\" stroke-width=\"10\" stroke-linecap=\"round\"/><circle cx=\"360\" cy=\"262\" r=\"12\" fill=\"#F49A8A\"/><circle cx=\"462\" cy=\"262\" r=\"12\" fill=\"#F49A8A\"/></g>","<g transform=\"translate(256 430) scale(0.85) translate(-256 -430)\"><ellipse cx=\"250\" cy=\"420\" rx=\"170\" ry=\"16\" fill=\"#0002\"/><path d=\"M92 352q-40 2-54 26q34 10 66-4z\" fill=\"#5BA64C\"/><rect x=\"128\" y=\"340\" width=\"66\" height=\"78\" rx=\"28\" fill=\"#5BA64C\"/><rect x=\"292\" y=\"340\" width=\"66\" height=\"78\" rx=\"28\" fill=\"#5BA64C\"/><path d=\"M318 356q58 0 66-74l72 20q-8 92-112 92z\" fill=\"#7CC36A\"/><circle cx=\"406\" cy=\"236\" r=\"74\" fill=\"#7CC36A\"/><path d=\"M78 362C78 232 146 150 226 150s148 82 148 212z\" fill=\"#C98A3C\"/><path d=\"M226 178l50 34v56l-50 32-50-32v-56z\" fill=\"#E3AE62\" stroke=\"#9A6426\" stroke-width=\"10\" stroke-linejoin=\"round\"/><path d=\"M276 212l44-10M276 268l70 34M226 300v58M176 268l-70 34M176 212l-44-10M226 178v-26\" stroke=\"#9A6426\" stroke-width=\"10\" stroke-linecap=\"round\"/><rect x=\"62\" y=\"340\" width=\"328\" height=\"36\" rx=\"18\" fill=\"#9A6426\"/><circle cx=\"380\" cy=\"228\" r=\"21\" fill=\"#fff\"/><circle cx=\"440\" cy=\"228\" r=\"21\" fill=\"#fff\"/><circle cx=\"385\" cy=\"231\" r=\"12\" fill=\"#14213D\"/><circle cx=\"444\" cy=\"231\" r=\"12\" fill=\"#14213D\"/><circle cx=\"389\" cy=\"226\" r=\"4\" fill=\"#fff\"/><circle cx=\"448\" cy=\"226\" r=\"4\" fill=\"#fff\"/><path d=\"M388 268q24 24 48 0\" fill=\"none\" stroke=\"#14213D\" stroke-width=\"10\" stroke-linecap=\"round\"/><circle cx=\"360\" cy=\"262\" r=\"12\" fill=\"#F49A8A\"/><circle cx=\"462\" cy=\"262\" r=\"12\" fill=\"#F49A8A\"/></g>","<ellipse cx=\"250\" cy=\"420\" rx=\"170\" ry=\"16\" fill=\"#0002\"/><path d=\"M92 352q-40 2-54 26q34 10 66-4z\" fill=\"#5BA64C\"/><rect x=\"128\" y=\"340\" width=\"66\" height=\"78\" rx=\"28\" fill=\"#5BA64C\"/><rect x=\"292\" y=\"340\" width=\"66\" height=\"78\" rx=\"28\" fill=\"#5BA64C\"/><path d=\"M318 356q58 0 66-74l72 20q-8 92-112 92z\" fill=\"#7CC36A\"/><circle cx=\"406\" cy=\"236\" r=\"74\" fill=\"#7CC36A\"/><path d=\"M78 362C78 232 146 150 226 150s148 82 148 212z\" fill=\"#C98A3C\"/><path d=\"M226 178l50 34v56l-50 32-50-32v-56z\" fill=\"#E3AE62\" stroke=\"#9A6426\" stroke-width=\"10\" stroke-linejoin=\"round\"/><path d=\"M276 212l44-10M276 268l70 34M226 300v58M176 268l-70 34M176 212l-44-10M226 178v-26\" stroke=\"#9A6426\" stroke-width=\"10\" stroke-linecap=\"round\"/><rect x=\"62\" y=\"340\" width=\"328\" height=\"36\" rx=\"18\" fill=\"#9A6426\"/><circle cx=\"380\" cy=\"228\" r=\"21\" fill=\"#fff\"/><circle cx=\"440\" cy=\"228\" r=\"21\" fill=\"#fff\"/><circle cx=\"385\" cy=\"231\" r=\"12\" fill=\"#14213D\"/><circle cx=\"444\" cy=\"231\" r=\"12\" fill=\"#14213D\"/><circle cx=\"389\" cy=\"226\" r=\"4\" fill=\"#fff\"/><circle cx=\"448\" cy=\"226\" r=\"4\" fill=\"#fff\"/><path d=\"M388 268q24 24 48 0\" fill=\"none\" stroke=\"#14213D\" stroke-width=\"10\" stroke-linecap=\"round\"/><circle cx=\"360\" cy=\"262\" r=\"12\" fill=\"#F49A8A\"/><circle cx=\"462\" cy=\"262\" r=\"12\" fill=\"#F49A8A\"/><path d=\"M406 118l96 40-96 40-96-40z\" fill=\"#14213D\"/><path d=\"M362 180v22q44 20 88 0v-22l-44 18z\" fill=\"#22345C\"/><path d=\"M490 162v44\" stroke=\"#FFC93C\" stroke-width=\"8\"/><circle cx=\"490\" cy=\"212\" r=\"10\" fill=\"#FFC93C\"/>","<ellipse cx=\"250\" cy=\"420\" rx=\"170\" ry=\"16\" fill=\"#0002\"/><path d=\"M92 352q-40 2-54 26q34 10 66-4z\" fill=\"#5BA64C\"/><rect x=\"128\" y=\"340\" width=\"66\" height=\"78\" rx=\"28\" fill=\"#5BA64C\"/><rect x=\"292\" y=\"340\" width=\"66\" height=\"78\" rx=\"28\" fill=\"#5BA64C\"/><path d=\"M318 356q58 0 66-74l72 20q-8 92-112 92z\" fill=\"#7CC36A\"/><circle cx=\"406\" cy=\"236\" r=\"74\" fill=\"#7CC36A\"/><path d=\"M78 362C78 232 146 150 226 150s148 82 148 212z\" fill=\"#C98A3C\"/><path d=\"M226 178l50 34v56l-50 32-50-32v-56z\" fill=\"#E3AE62\" stroke=\"#9A6426\" stroke-width=\"10\" stroke-linejoin=\"round\"/><path d=\"M276 212l44-10M276 268l70 34M226 300v58M176 268l-70 34M176 212l-44-10M226 178v-26\" stroke=\"#9A6426\" stroke-width=\"10\" stroke-linecap=\"round\"/><rect x=\"62\" y=\"340\" width=\"328\" height=\"36\" rx=\"18\" fill=\"#9A6426\"/><circle cx=\"380\" cy=\"228\" r=\"21\" fill=\"#fff\"/><circle cx=\"440\" cy=\"228\" r=\"21\" fill=\"#fff\"/><circle cx=\"385\" cy=\"231\" r=\"12\" fill=\"#14213D\"/><circle cx=\"444\" cy=\"231\" r=\"12\" fill=\"#14213D\"/><circle cx=\"389\" cy=\"226\" r=\"4\" fill=\"#fff\"/><circle cx=\"448\" cy=\"226\" r=\"4\" fill=\"#fff\"/><path d=\"M388 268q24 24 48 0\" fill=\"none\" stroke=\"#14213D\" stroke-width=\"10\" stroke-linecap=\"round\"/><circle cx=\"360\" cy=\"262\" r=\"12\" fill=\"#F49A8A\"/><circle cx=\"462\" cy=\"262\" r=\"12\" fill=\"#F49A8A\"/><path d=\"M352 176l-10-74 38 30 26-44 26 44 38-30-10 74z\" fill=\"#FFC93C\" stroke=\"#D99A0B\" stroke-width=\"7\" stroke-linejoin=\"round\"/>"];
+const LEAF = { sent: 3, stars: 2, vocab: 1, day: 1 };
+const TORT_AT = [0, 3, 10, 25, 50];
+let tortWho = null; // the student using this phone now; empty on the teacher's side, where games don't count
+const tortSubs = new Set();
+const tortKey = (id) => "bm:tort:" + id;
+function tortOf(id) {
+  const x = ls.get(tortKey(id), null);
+  if (x) return { days: arr(x.days), sent: arr(x.sent), vocab: arr(x.vocab), seen: x.seen };
+  /* first time: count what was already done on this phone */
+  const had = (k) => Object.entries(ls.get(k, {}) || {}).filter(([, v]) => arr(v).length).map(([l]) => l);
+  const vocab = Object.entries(ls.get("bm:stars", {}) || {}).flatMap(([d, g]) => Object.entries(g || {}).filter(([, n]) => n === 3).map(([k]) => d + "/" + k));
+  return { days: [], sent: id === "guest" ? [] : [...new Set([...had("bm:written"), ...had("bm:voice")])], vocab };
+}
+function tortDid(kind, key) {
+  if (!tortWho) return;
+  const x = tortOf(tortWho), today = todayISO();
+  let won = 0;
+  if (key && !x[kind].includes(key)) { x[kind].push(key); won += LEAF[kind]; }
+  if (!x.days.includes(today)) { x.days = [...x.days, today].slice(-400); won += LEAF.day; }
+  ls.set(tortKey(tortWho), x);
+  tortSubs.forEach((f) => f(won));
+}
+function tortScore(x, prog) {
+  const replies = Object.values((prog && prog.replies) || {}).filter((r) => r && r.lessonId);
+  const sent = new Set([...x.sent, ...replies.map((r) => r.lessonId)]);
+  const starred = new Set(replies.filter((r) => r.stars === 3).map((r) => r.lessonId));
+  const leaves = sent.size * LEAF.sent + starred.size * LEAF.stars + x.vocab.length * LEAF.vocab + x.days.length * LEAF.day;
+  const stage = TORT_AT.reduce((a, n, k) => (leaves >= n ? k : a), 0);
+  const today = todayISO(), now = x.days.includes(today);
+  let streak = 0;
+  for (let d = now ? today : addDays(today, -1); x.days.includes(d); d = addDays(d, -1)) streak++;
+  return { leaves, stage, streak, now };
+}
+function TortPic({ stage, size }) {
+  return <svg className="tort-pic" viewBox="0 0 512 512" width={size} height={size} aria-hidden="true" dangerouslySetInnerHTML={{ __html: TORT_ART[stage] }} />;
+}
+function Tortoise({ me, prog = null }) {
+  const { t } = useT();
+  const [, bump] = useState(0);
+  const [open, setOpen] = useState(false);
+  useEffect(() => { const f = () => bump((n) => n + 1); tortSubs.add(f); return () => { tortSubs.delete(f); }; }, []);
+  const x = tortOf(me.id), s = tortScore(x, prog), names = t("tortNames");
+  useEffect(() => { if (x.seen === undefined) ls.set(tortKey(me.id), { ...x, seen: s.stage }); }, []);
+  const grew = x.seen !== undefined && s.stage > x.seen;
+  const ok = () => { ls.set(tortKey(me.id), { ...tortOf(me.id), seen: s.stage }); bump((n) => n + 1); };
+  const next = TORT_AT[s.stage + 1];
+  const pct = next ? Math.round(((s.leaves - TORT_AT[s.stage]) / (next - TORT_AT[s.stage])) * 100) : 100;
+  return (
+    <div className="tort">
+      <button className="tort-main" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <TortPic stage={s.stage} size={84} />
+        <span className="tort-info">
+          <span className="tort-top"><strong>{names[s.stage]}</strong><span className={"tort-flame" + (s.now ? " on" : "")} aria-label={t("tortStreak", s.streak)}>🔥 {s.streak}</span><span aria-label={t("tortLeaves", s.leaves)}>🍃 {s.leaves}</span></span>
+          <span className="tort-bar"><i style={{ width: pct + "%" }} /></span>
+          <span className="tort-say">{s.now ? (next ? t("tortNext", next - s.leaves) : t("tortTop")) : s.streak ? t("tortKeep") : t("tortToday")}</span>
+        </span>
+      </button>
+      {open && (
+        <div className="tort-more">
+          <ol className="tort-steps">{names.map((n, k) => <li key={k} className={k <= s.stage ? "on" : ""}><TortPic stage={k} size={48} /><span>{n}</span><small>🍃 {TORT_AT[k]}</small></li>)}</ol>
+          <ul className="tort-how">
+            {[["sent", "✏️"], ["stars", "⭐"], ["vocab", "🎈"], ["day", "🔥"]].map(([k, pic]) => <li key={k}><span aria-hidden="true">{pic}</span>{t("tortHow")[k]}<b>+{LEAF[k]} 🍃</b></li>)}
+          </ul>
+        </div>
+      )}
+      {grew && (
+        <div className="tort-pop" role="dialog" aria-modal="true" aria-label={t("tortGrew")}>
+          <div className="tort-card">
+            <TortPic stage={s.stage} size={190} />
+            <h3>{t("tortGrew")}</h3>
+            <p>{t("tortNow", names[s.stage])}</p>
+            <button className="btn" autoFocus onClick={ok}>{t("tortGo")}</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+/* "+2" with a leaf, over any screen, when leaves are won */
+function LeafPop() {
+  const [won, setWon] = useState(null);
+  useEffect(() => {
+    let id;
+    const f = (n) => { if (!n) return; clearTimeout(id); setWon({ n, k: Date.now() }); id = setTimeout(() => setWon(null), 2200); };
+    tortSubs.add(f);
+    return () => { tortSubs.delete(f); clearTimeout(id); };
+  }, []);
+  return won ? <div className="leaf-pop" key={won.k} role="status">+{won.n} 🍃</div> : null;
 }
 function StarRow({ n, of = 3, size = 16 }) {
   return <span className="star-row" aria-hidden="true">{Array.from({ length: of }, (_, k) => <span key={k} className={k < n ? "on" : ""}><Icon name="star" size={size} /></span>)}</span>;
@@ -2334,7 +2437,7 @@ function VocabFolders({ lists, folder, setFolder, onOpen }) {
 }
 const deckPrint = (deck) => (deck.ready ? `lists/${deck.id}` : null);
 
-function WordsStudent({ me }) {
+function WordsStudent({ me, prog = null }) {
   const { t, lang } = useT();
   const { status, data } = useCourses();
   const [openId, setOpenId] = useState(null);
@@ -2346,6 +2449,7 @@ function WordsStudent({ me }) {
   return (
     <section>
       <h2 className="h">{t("words")}</h2>
+      {!folder && <Tortoise me={me} prog={prog} />}
       {me.level && !folder && <p className="level-chip">{t("yourLevel", levelName(me.level, lang))}</p>}
       {lists.length === 0 && status !== "loading" && <Empty text={t(status === "error" ? "offline" : "noLists")} />}
       <VocabFolders lists={lists} folder={folder} setFolder={setFolder} onOpen={open} />
@@ -2985,6 +3089,7 @@ function HomeworkStudent({ lessons, me, st = null, done, onToggle, prog, voiceSe
     <section>
       <h2 className="h">{t("homework")}</h2>
       {me.rewards && prog && <RewardCard me={me} prog={prog} st={st} />}
+      <Tortoise me={me} prog={prog} />
       {list.length === 0 ? <Empty text={t("noLessons")} /> : (
         <ol className="entries">
           {list.map((l) => (
@@ -7067,11 +7172,14 @@ function App() {
 
   const meR = !me ? null : me.id === "guest" ? GUEST : studentRec || null;
   const progDoc = useProgressDoc(!isTeacher && meR && meR.id !== "guest" ? meR.id : null);
+  tortWho = !isTeacher && meR ? meR.id : null;
   const addVoiceSent = (lessonId, x) => {
+    tortDid("sent", lessonId);
     const next = { ...voiceSent, [lessonId]: [...arr(voiceSent[lessonId]), x].slice(-5) };
     setVoiceSent(next); ls.set("bm:voice", next);
   };
   const addWritten = (lessonId, x) => {
+    tortDid("sent", lessonId);
     const next = { ...writtenSent, [lessonId]: [...arr(writtenSent[lessonId]), x].slice(-5) };
     setWrittenSent(next); ls.set("bm:written", next);
   };
@@ -7177,7 +7285,7 @@ function App() {
       else if (current === "homework") screen = <HomeworkStudent lessons={[trialLesson(lang), ...view.lessons]} me={meR} done={done} onToggle={toggleDone} prog={null} />;
       else screen = <TrialSignup key={signupStart || "form"} startTest={signupStart === "test"} onTestDone={canTeach ? null : countTest} join={view.join} pay={view.pay} schedule={view.schedule} counts={view.groupCounts} />;
     }
-    else if (current === "words") screen = <WordsStudent me={meR} />;
+    else if (current === "words") screen = <WordsStudent me={meR} prog={progDoc} />;
     else if (current === "homework") screen = <HomeworkStudent lessons={view.lessons} me={meR} st={st} done={done} onToggle={toggleDone} prog={progDoc} voiceSent={voiceSent} onVoiceSent={addVoiceSent} written={writtenSent} onWritten={addWritten} />;
     else if (current === "progress") screen = <ProgressStudent me={meR} prog={progDoc} />;
     else if (current === "pay") screen = <PayStudent pay={view.pay} me={meR} st={st} />;
@@ -7217,6 +7325,7 @@ function App() {
           {screen}
         </main>
       </div>
+      {!isTeacher && <LeafPop />}
       <div className="dock">
         {toast && <div className="toast" role="status">{toast}</div>}
         <nav className="tabbar" aria-label="Sections">
