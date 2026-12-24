@@ -216,7 +216,7 @@ const STR = {
     cancelledOn: (d, t) => `${d} at ${t}: cancelled`, makeupOn: (d, t) => `Make-up class on ${d} at ${t}`,
     trialBadge: "Free trial", trialBanner: "You're trying Bright Minds for free. Students get their own lessons, homework and progress.",
     tabDiscover: "Discover", tabSignup: "Sign up", trialTagline: "English classes that keep going at home.",
-    discKicker: "English classes in Grand-Bassam", discTest: "Test the level",
+    discKicker: "English classes in Grand-Bassam", discTest: "Test the level", discWa: "WhatsApp",
     hl1: "American teacher, fluent in French", hl2: "Children from age 3, and adults", hl3: "Small groups or one to one", hl4: "The app is included",
     discTeacherH: "Your teacher",
     discTeacher: "Your teacher is American and speaks fluent French. Classes are in English, with explanations in French when needed, so everyone feels at ease from day one. Children from age 3, and adults of every level.",
@@ -243,7 +243,6 @@ const STR = {
     faq6q: "How do I pay?", faq6a: (m) => (m ? `By ${m}.` : "You get the payment details when you sign up."),
     faq7q: "Does the app cost extra?", faq7a: "No, it's included with the classes. What you see here is the free trial.",
     faq8q: "How do I follow the progress?", faq8a: "In the app: the homework, the teacher's replies and the \"What I can do\" page, updated after classes.",
-    discFinal: "Ready to start?",
     signupH: "Sign up", signupIntro: "Fill this in and send it on WhatsApp. The teacher replies with the times and books your free trial class.",
     suFor: "Who is it for?", suChild: "My child", suMe: "Me", suName: "First name", suAge: "Age", suLevel: "Level",
     lvl_starter: "Beginner", lvl_elem: "Elementary", lvl_inter: "Intermediate", lvl_unknown: "I don't know",
@@ -361,7 +360,7 @@ const STR = {
     cancelledOn: (d, t) => `${cap(d)} à ${t} : annulé`, makeupOn: (d, t) => `Cours de rattrapage le ${d} à ${t}`,
     trialBadge: "Essai gratuit", trialBanner: "Vous essayez Bright Minds gratuitement. Les élèves ont leurs propres leçons, devoirs et progrès.",
     tabDiscover: "Découvrir", tabSignup: "S'inscrire", trialTagline: "Des cours d'anglais qui continuent à la maison.",
-    discKicker: "Cours d'anglais à Grand-Bassam", discTest: "Tester le niveau",
+    discKicker: "Cours d'anglais à Grand-Bassam", discTest: "Tester le niveau", discWa: "WhatsApp",
     hl1: "Professeur américain, bilingue français", hl2: "Enfants dès 3 ans, et adultes", hl3: "Petits groupes ou cours particuliers", hl4: "L'appli est incluse",
     discTeacherH: "Votre professeur",
     discTeacher: "Votre professeur est américain et parle couramment français. Les cours se font en anglais, avec des explications en français quand il le faut : chacun est à l'aise dès le premier jour. Enfants dès 3 ans, et adultes de tous niveaux.",
@@ -388,7 +387,6 @@ const STR = {
     faq6q: "Comment payer ?", faq6a: (m) => (m ? `Par ${m}.` : "Les moyens de paiement vous sont donnés à l'inscription."),
     faq7q: "L'appli est-elle payante ?", faq7a: "Non, elle est incluse dans les cours. Ce que vous voyez ici est la version d'essai.",
     faq8q: "Comment suivre les progrès ?", faq8a: "Dans l'appli : les devoirs, les réponses du professeur et la page « Ce que je sais faire », mise à jour après les cours.",
-    discFinal: "Prêt à commencer ?",
     signupH: "S'inscrire", signupIntro: "Remplissez ces quelques lignes et envoyez-les sur WhatsApp. Le professeur répond avec les horaires et réserve votre cours d'essai gratuit.",
     suFor: "Pour qui ?", suChild: "Mon enfant", suMe: "Moi-même", suName: "Prénom", suAge: "Âge", suLevel: "Niveau",
     lvl_starter: "Débutant", lvl_elem: "Élémentaire", lvl_inter: "Intermédiaire", lvl_unknown: "Je ne sais pas",
@@ -5346,7 +5344,8 @@ function TrialTestStats() {
 }
 
 /* Classes and prices, and groups with open spots: shared by the free trial and the #join page. */
-function JoinOffers({ join, schedule, counts = {} }) {
+/* onPick: the trial's Discover page shows the prices as cards that open the sign-up */
+function JoinOffers({ join, schedule, counts = {}, onPick = null }) {
   const { t, lang } = useT();
   const per = { pack: t("perPack"), month: t("perMonth"), class: t("perClass"), hour: t("perHour") };
   const groups = join.groups.map((g) => {
@@ -5356,7 +5355,21 @@ function JoinOffers({ join, schedule, counts = {} }) {
   });
   return (
     <>
-      {join.offers.length > 0 && (
+      {onPick && join.offers.length > 0 && (
+        <ul className="price-cards">
+          {join.offers.map((o, k) => (
+            <li key={o.id}>
+              <button className={"price-card " + tint(k)} onClick={onPick}>
+                <span className="price-t">{o.title}</span>
+                <span className="price-n">{fcfa(o.price)}</span>
+                <span className="price-per">{per[o.per] || ""}</span>
+                {o.note && <span className="price-note">{o.note}</span>}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {!onPick && join.offers.length > 0 && (
         <ul className="rows" style={{ marginBottom: 20 }}>
           {join.offers.map((o) => (
             <li key={o.id} className="offer">
@@ -5402,6 +5415,7 @@ function TrialDiscover({ join, pay, schedule, counts, onTab, onSignup, onTest })
   const { t, lang } = useT();
   const { data } = useCourses();
   const [prog, setProg] = useState("kids-20");
+  const [more, setMore] = useState("");
   const contact = join.contact || pay.whatsapp;
   const highlights = join.highlights.length ? join.highlights : [t("hl1"), t("hl2"), t("hl3"), t("hl4")];
   const methods = pay.methods.map((m) => m.label || m.kind).filter(Boolean);
@@ -5423,19 +5437,11 @@ function TrialDiscover({ join, pay, schedule, counts, onTab, onSignup, onTest })
   const feats = [["words", "book", "appWords"], ["words", "spark", "appGames"], ["homework", "mic", "appHw"], ["progress", "award", "appProgress"]];
   return (
     <section className="disc">
-      <div className="panel rings welcome-page disc-hero">
-        <p className="disc-kicker">{t("discKicker")}</p>
-        <h1 className="welcome-title">Bright Minds</h1>
-        <p className="welcome-sub">{join.intro || t("trialTagline")}</p>
-        <ul className="disc-hl">{highlights.map((h) => <li key={h}><Icon name="check" size={16} />{h}</li>)}</ul>
-        <div className="disc-cta">
-          <button className="btn" onClick={onSignup}>{t("bookTrial")}</button>
-          <button className="btn ghost" onClick={onTest}>{t("discTest")}</button>
-        </div>
-      </div>
+      <p className="disc-kicker">{t("discKicker")}</p>
+      <h1 className="disc-title">{join.intro || t("trialTagline")}</h1>
+      <p className="disc-who">{join.highlights.length ? join.highlights.slice(0, 2).join(" · ") : `${t("hl1")} · ${t("hl2")}`}</p>
 
-      <h2 className="h">{t("discClassesH")}</h2>
-      {join.offers.length > 0 || join.groups.length > 0 ? <JoinOffers join={join} schedule={schedule} counts={counts} /> : (
+      {join.offers.length > 0 || join.groups.length > 0 ? <JoinOffers join={join} schedule={schedule} counts={counts} onPick={onSignup} /> : (
         <ul className="aud-cards">
           {[["audLittle", "audLittleTxt"], ["audKids", "audKidsTxt"], ["audAdults", "audAdultsTxt"]].map(([h, x]) => (
             <li key={h}><p className="aud-h">{t(h)}</p><p className="row-sub">{t(x)}</p><p className="aud-price">{t("priceAsk")}</p></li>
@@ -5443,23 +5449,35 @@ function TrialDiscover({ join, pay, schedule, counts, onTab, onSignup, onTest })
         </ul>
       )}
 
+      <div className="disc-cta">
+        <button className="btn disc-book" onClick={onSignup}>{t("bookTrial")}</button>
+        {contact && <a className="btn ghost sm" href={waLink(contact, t("trialWaMsg"))} target="_blank" rel="noopener noreferrer"><Icon name="chat" size={16} />{t("discWa")}</a>}
+        <button className="btn ghost sm" onClick={onTest}>{t("discTest")}</button>
+      </div>
+
       <TrialReviews reviews={join.reviews.slice(0, 2)} />
 
-      {/* Everything else stays one tap away, so the page reads in a few seconds. */}
-      <h2 className="h">{t("discMoreH")}</h2>
-      <div className="faq disc-more">
-        <details>
-          <summary><Icon name="star" />{t("discTeacherH")}</summary>
+      {/* Everything else is one tap away: the page must fit one phone screen, prices first. */}
+      <h2 className="disc-more-h">{t("discMoreH")}</h2>
+      <div className="disc-tabs">
+        {["discTeacherH", "discHowH", "discProgH", "discAppH", "discFaqH"].map((key) => (
+          <button key={key} type="button" aria-expanded={more === key} onClick={() => setMore(more === key ? "" : key)}>{t(key)}</button>
+        ))}
+      </div>
+      {more === "discTeacherH" && (
+        <div className="disc-panel">
           <p className="disc-p">{join.about || t("discTeacher")}</p>
-        </details>
-        <details>
-          <summary><Icon name="calendar" />{t("discHowH")}</summary>
+        </div>
+      )}
+      {more === "discHowH" && (
+        <div className="disc-panel">
           <ol className="disc-steps">
             {[1, 2, 3, 4].map((k) => <li key={k}><span className="step-n">{k}</span><span>{t("discHow" + k)}</span></li>)}
           </ol>
-        </details>
-        <details>
-          <summary><Icon name="award" />{t("discProgH")}</summary>
+        </div>
+      )}
+      {more === "discProgH" && (
+        <div className="disc-panel">
           <p className="hint">{t("discProgSub")}</p>
           <div className="chip-pick" role="group" aria-label={t("discProgH")}>
             {TRIAL_PROGRAMMES.map(([id, key]) => <button key={id} type="button" aria-pressed={prog === id} onClick={() => setProg(id)}>{t(key)}</button>)}
@@ -5473,9 +5491,10 @@ function TrialDiscover({ join, pay, schedule, counts, onTab, onSignup, onTest })
               </div>
             ))}
           </div>
-        </details>
-        <details>
-          <summary><Icon name="spark" />{t("discAppH")}</summary>
+        </div>
+      )}
+      {more === "discAppH" && (
+        <div className="disc-panel">
           <ul className="app-feats">
             {feats.map(([tab, icon, key]) => (
               <li key={key}>
@@ -5485,22 +5504,15 @@ function TrialDiscover({ join, pay, schedule, counts, onTab, onSignup, onTest })
               </li>
             ))}
           </ul>
-        </details>
-        <details>
-          <summary><Icon name="chat" />{t("discFaqH")}</summary>
+        </div>
+      )}
+      {more === "discFaqH" && (
+        <div className="disc-panel">
           <dl className="faq-list">
             {faqs.map(([q, ans]) => <div key={q}><dt>{q}</dt><dd>{ans}</dd></div>)}
           </dl>
-        </details>
-      </div>
-
-      <div className="panel rings disc-final">
-        <p className="disc-final-t">{t("discFinal")}</p>
-        <div className="disc-cta">
-          <button className="btn" onClick={onSignup}>{t("bookTrial")}</button>
-          {contact && <a className="btn ghost" href={waLink(contact, t("trialWaMsg"))} target="_blank" rel="noopener noreferrer"><Icon name="chat" size={16} />{t("trialWrite")}</a>}
         </div>
-      </div>
+      )}
     </section>
   );
 }
