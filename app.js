@@ -1700,7 +1700,7 @@ var __rest = (this && this.__rest) || function (s, e) {
         return (React.createElement("div", { className: "ans-alerts" },
             React.createElement("p", { className: "sub-h", style: { marginTop: 18 } }, "When a student sends homework"),
             live && seen ? (React.createElement("p", { className: "note" },
-                "On for this phone. You get a notification a few minutes after a student sends an answer, from 6 in the morning to 11 at night. Last check: ",
+                "On for this phone. You get a notification after a student sends an answer. It can take up to an hour or so, from 6 in the morning to 11 at night. Last check: ",
                 React.createElement("strong", null,
                     fmtDate(isoOf(seen)),
                     ", ",
@@ -1709,7 +1709,7 @@ var __rest = (this && this.__rest) || function (s, e) {
                 React.createElement("p", null, "Get a notification on this phone when a student sends homework."),
                 React.createElement("button", { className: "btn", onClick: start, disabled: busy }, busy ? "Turning on..." : "Turn on"))) : sent ? (React.createElement("div", { className: "one-step" },
                 React.createElement("p", { className: "one-step-n" }, "Almost there"),
-                React.createElement("p", null, "Waiting for the first check. It usually takes 5 to 20 minutes, and you can close the app."),
+                React.createElement("p", null, "Waiting for the first check. It can take an hour or so, and you can close the app."),
                 React.createElement("button", { className: "btn ghost sm", onClick: () => setSent(false) }, "Show step 2 again"))) : (React.createElement("div", { className: "one-step" },
                 React.createElement("p", { className: "one-step-n" }, "Step 2 of 2"),
                 !copied ? (React.createElement(React.Fragment, null,
@@ -2596,10 +2596,46 @@ var __rest = (this && this.__rest) || function (s, e) {
         let streak = 0;
         for (let d = now ? today : addDays(today, -1); x.days.includes(d); d = addDays(d, -1))
             streak++;
-        return { leaves, stage, streak, now };
+        return { leaves, stage, streak, now, last: [...x.days].sort().slice(-1)[0] || "" };
     }
     function TortPic({ stage, size }) {
         return React.createElement("svg", { className: "tort-pic", viewBox: "0 0 512 512", width: size, height: size, "aria-hidden": "true", dangerouslySetInnerHTML: { __html: TORT_ART[stage] } });
+    }
+    /* the teacher sees each student's tortoise next to their name (asked on 24 Dec 2026): TortCtx gives a student's score, or null for students */
+    const TortCtx = React.createContext(null);
+    const useTortFor = (r) => { const f = useContext(TortCtx); return f && r ? f(r) : null; };
+    function TortMini({ r }) {
+        const s = useTortFor(r);
+        return s ? React.createElement(TortPic, { stage: s.stage, size: 46 }) : null;
+    }
+    function TortCount({ r }) {
+        const s = useTortFor(r);
+        return s ? React.createElement("span", { className: "tort-count" },
+            React.createElement("span", { className: "tort-flame" + (s.streak ? " on" : ""), "aria-label": `${s.streak} days in a row` },
+                "\uD83D\uDD25 ",
+                s.streak),
+            " ",
+            React.createElement("span", { "aria-label": `${s.leaves} leaves` },
+                "\uD83C\uDF43 ",
+                s.leaves)) : null;
+    }
+    function TortTeacher({ r }) {
+        const s = useTortFor(r);
+        if (!s)
+            return null;
+        const names = STR.en.tortNames, next = TORT_AT[s.stage + 1], from = TORT_AT[s.stage];
+        return (React.createElement("div", { className: "tort" },
+            React.createElement("div", { className: "tort-main still" },
+                React.createElement(TortPic, { stage: s.stage, size: 84 }),
+                React.createElement("span", { className: "tort-info" },
+                    React.createElement("span", { className: "tort-top" },
+                        React.createElement("strong", null, names[s.stage]),
+                        React.createElement(TortCount, { r: r })),
+                    React.createElement("span", { className: "tort-bar" },
+                        React.createElement("i", { style: { width: (next ? Math.round(((s.leaves - from) / (next - from)) * 100) : 100) + "%" } })),
+                    React.createElement("span", { className: "tort-say" },
+                        next ? `${next - s.leaves} more to become ${names[s.stage + 1]}. ` : "Fully grown. ",
+                        s.last ? `Last practiced ${fmtDate(s.last)}.` : "No practice yet.")))));
     }
     function Tortoise({ me, prog = null }) {
         const { t } = useT();
@@ -3222,8 +3258,11 @@ var __rest = (this && this.__rest) || function (s, e) {
             const last = p.mine[0] && p.mine[0].date;
             return (React.createElement("li", { key: p.id, style: { "--t": FOLDER_TINTS[k % FOLDER_TINTS.length] } },
                 React.createElement("button", { className: "folder slim", "aria-expanded": open, onClick: () => { setWho(open ? null : p.id); setOpenId(null); } },
+                    React.createElement(TortMini, { r: p.r }),
                     React.createElement("span", { className: "row-main" },
-                        React.createElement("span", { className: "row-title" }, p.name),
+                        React.createElement("span", { className: "row-title" },
+                            p.name,
+                            React.createElement(TortCount, { r: p.r })),
                         React.createElement("span", { className: "row-sub" }, !p.mine.length ? "No homework yet" : `${p.r ? (p.open ? `${p.open} of ${p.mine.length} to do` : `All ${p.mine.length} done`) : `${p.mine.length} homework`}${last ? `. Last one ${fmtDate(last)}` : ""}`)),
                     React.createElement("span", { className: "ans-arrow" + (open ? " open" : ""), "aria-hidden": "true" }, "\u203A")),
                 open && p.r && React.createElement("div", { className: "ans-new" },
@@ -4416,8 +4455,11 @@ var __rest = (this && this.__rest) || function (s, e) {
                 (!moneyOn || ready) && React.createElement(ShortCodes, { rows: rows, onChange: (id, code) => saveRoster(roster.map((x) => (x.id === id ? Object.assign(Object.assign({}, x), { code }) : x))) }),
                 React.createElement("ul", { className: "rows" }, rows.map((r) => (React.createElement("li", { key: r.id },
                     React.createElement("button", { className: "row-btn", "aria-expanded": openId === r.id, onClick: () => setOpenId(openId === r.id ? null : r.id) },
+                        React.createElement(TortMini, { r: r }),
                         React.createElement("span", { className: "row-main" },
-                            React.createElement("span", { className: "row-title" }, r.name),
+                            React.createElement("span", { className: "row-title" },
+                                r.name,
+                                React.createElement(TortCount, { r: r })),
                             React.createElement("span", { className: "row-sub" },
                                 r.group,
                                 ", code ",
@@ -5388,6 +5430,10 @@ Homework: (the task)`;
             React.createElement("p", { className: "sub-h" }, "Your reply"),
             React.createElement("div", { className: "star-pick", role: "group", "aria-label": "Stars" }, [1, 2, 3].map((n) => (React.createElement("button", { key: n, className: "star-btn" + (stars >= n ? " on" : ""), "aria-label": `${n} ${n === 1 ? "star" : "stars"}`, "aria-pressed": stars === n, onClick: () => setStars(stars === n ? 0 : n) },
                 React.createElement(Icon, { name: "star", size: 26 }))))),
+            stars === 3 && React.createElement("p", { className: "hint" },
+                "\uD83C\uDF43 3 stars feed ",
+                v.name,
+                "'s tortoise 2 leaves."),
             student && student.rewards && stars === 3 && (already ? React.createElement("p", { className: "hint" }, "This homework already earned its reward.") : (React.createElement("div", { className: "off-pick" },
                 React.createElement("p", { className: "sub-h" }, "Take off their payment"),
                 React.createElement("div", { className: "chip-pick", role: "group", "aria-label": "Take off their payment" }, [...REWARDS, 0].map((x) => React.createElement("button", { key: x, type: "button", "aria-pressed": off === x, onClick: () => setOff(x) }, x ? fcfa(x) : "Nothing")))))),
@@ -7154,6 +7200,7 @@ Homework: (the task)`;
                 "Back"),
             React.createElement("h2", { className: "h file-name" }, r.name),
             React.createElement("p", { className: "muted file-sub" }, [r.group && r.group !== r.name ? r.group : null, "code " + r.code, r.level ? levelName(r.level) : null].filter(Boolean).join(", ")),
+            React.createElement(TortTeacher, { r: r }),
             React.createElement("div", { className: "file-grid" },
                 React.createElement("div", { className: "file-card" },
                     React.createElement("span", { className: "muted small" }, "Next class"),
@@ -7529,6 +7576,8 @@ Homework: (the task)`;
         const bizH = useBiz(isTeacher ? db : null, userId);
         const progressAll = useCollectionMap("progress", isTeacher);
         const rewardsBy = useMemo(() => Object.fromEntries(Object.entries(progressAll.map).map(([sid, d]) => [sid, rewardsOf(d)])), [progressAll.map]);
+        const tortAll = useCollectionMap("tort", isTeacher);
+        const tortFor = useMemo(() => (isTeacher ? (r) => { const d = tortAll.map[r.code] || {}; return tortScore({ days: arr(d.days), sent: arr(d.sent), vocab: arr(d.vocab) }, progressAll.map[r.id]); } : null), [isTeacher, tortAll.map, progressAll.map]);
         const voiceAll = useCollectionMap("voice", isTeacher);
         const answersAll = useCollectionMap("answers", isTeacher);
         /* what students handed in: voice notes and written answers together */
@@ -7880,32 +7929,33 @@ Homework: (the task)`;
         const voiceNew = isTeacher ? handIns.filter((v) => !v.heard).length : 0;
         const hwCount = isTeacher ? 0 : (trialOn ? [trialLesson(lang), ...view.lessons] : view.lessons).filter((l) => l.homework && forGroup(lessonGroups(l), meR.group) && !done[l.id] && (!l.due || l.due >= today)).length;
         const fresh = isTeacher && rosterH.ready && roster.length === 0 && !view.lessons.length && !view.schedule.length;
-        return (React.createElement(SoloCtx.Provider, { value: solo },
-            React.createElement(LangCtx.Provider, { value: uiLang },
-                React.createElement("div", { className: "shell" },
-                    React.createElement("header", { className: "top" },
-                        React.createElement("span", { className: "brand" }, "Bright Minds"),
-                        React.createElement("div", { className: "who" }, isTeacher ? (React.createElement(TeacherHeaderActions, { bizOpen: bizOn, onBusiness: openBusiness, onStudentView: () => { setBizOpen(false); setFileOf(null); toStudentView(); }, onSignOut: () => { setBizOpen(false); setFileOf(null); signOut(); } })) : (React.createElement(React.Fragment, null,
-                            meR.id === "guest" ? React.createElement("span", { className: "trial-chip" }, STR[lang].trialBadge) : React.createElement("span", null, meR.name),
-                            React.createElement("button", { className: "link", onClick: toggleLang, "aria-label": STR[lang].otherLangName }, STR[lang].otherLang),
-                            React.createElement("button", { className: "link", onClick: switchStudent }, STR[lang].switchUser),
-                            canTeach && React.createElement("button", { className: "link", onClick: toTeacher }, "Teacher view"))))),
-                    React.createElement("main", null,
-                        fresh && React.createElement("p", { className: "note" }, "Welcome to your own Bright Minds. To bring in everything from the Claude version, tap Business at the top, then Settings, and use Move in."),
-                        trialOn && !["discover", "signup"].includes(current) && React.createElement(TrialBanner, { contact: view.join.contact || view.pay.whatsapp, onJoin: () => { setSignupStart(null); setTab("signup"); window.scrollTo(0, 0); } }),
-                        !isTeacher && !trialOn && !installHidden && current === tabs[0].id && React.createElement(InstallCard, { onHide: () => { setInstallHidden(true); ls.set("bm:installHidden", true); } }),
-                        !isTeacher && !trialOn && content.settings.push && (current === tabs[0].id || current === "homework") && React.createElement(NotifyCard, { key: "notif-" + meR.id, me: Object.assign(Object.assign({}, meR), { code: meR.code || me.code }), always: current === "homework" }),
-                        !isTeacher && React.createElement(StudentNotices, { notices: view.notices, me: meR }),
-                        screen)),
-                !isTeacher && React.createElement(LeafPop, null),
-                React.createElement("div", { className: "dock" },
-                    toast && React.createElement("div", { className: "toast", role: "status" }, toast),
-                    React.createElement("nav", { className: "tabbar", "aria-label": "Sections" },
-                        React.createElement("div", { className: "dock-in" }, tabs.map((t) => (React.createElement("button", { key: t.id, className: "tab", "aria-current": current === t.id && !fileR && !bizOn ? "page" : undefined, onClick: () => goTab(t.id) },
-                            React.createElement(Icon, { name: t.icon, size: 22 }),
-                            React.createElement("span", { className: "tab-label" }, t.label),
-                            t.id === "homework" && hwCount > 0 && React.createElement("span", { className: "badge", "aria-label": `${hwCount}` }, hwCount),
-                            t.id === "lessons" && voiceNew > 0 && React.createElement("span", { className: "badge", "aria-label": `${voiceNew} new answers` }, voiceNew))))))))));
+        return (React.createElement(TortCtx.Provider, { value: tortFor },
+            React.createElement(SoloCtx.Provider, { value: solo },
+                React.createElement(LangCtx.Provider, { value: uiLang },
+                    React.createElement("div", { className: "shell" },
+                        React.createElement("header", { className: "top" },
+                            React.createElement("span", { className: "brand" }, "Bright Minds"),
+                            React.createElement("div", { className: "who" }, isTeacher ? (React.createElement(TeacherHeaderActions, { bizOpen: bizOn, onBusiness: openBusiness, onStudentView: () => { setBizOpen(false); setFileOf(null); toStudentView(); }, onSignOut: () => { setBizOpen(false); setFileOf(null); signOut(); } })) : (React.createElement(React.Fragment, null,
+                                meR.id === "guest" ? React.createElement("span", { className: "trial-chip" }, STR[lang].trialBadge) : React.createElement("span", null, meR.name),
+                                React.createElement("button", { className: "link", onClick: toggleLang, "aria-label": STR[lang].otherLangName }, STR[lang].otherLang),
+                                React.createElement("button", { className: "link", onClick: switchStudent }, STR[lang].switchUser),
+                                canTeach && React.createElement("button", { className: "link", onClick: toTeacher }, "Teacher view"))))),
+                        React.createElement("main", null,
+                            fresh && React.createElement("p", { className: "note" }, "Welcome to your own Bright Minds. To bring in everything from the Claude version, tap Business at the top, then Settings, and use Move in."),
+                            trialOn && !["discover", "signup"].includes(current) && React.createElement(TrialBanner, { contact: view.join.contact || view.pay.whatsapp, onJoin: () => { setSignupStart(null); setTab("signup"); window.scrollTo(0, 0); } }),
+                            !isTeacher && !trialOn && !installHidden && current === tabs[0].id && React.createElement(InstallCard, { onHide: () => { setInstallHidden(true); ls.set("bm:installHidden", true); } }),
+                            !isTeacher && !trialOn && content.settings.push && (current === tabs[0].id || current === "homework") && React.createElement(NotifyCard, { key: "notif-" + meR.id, me: Object.assign(Object.assign({}, meR), { code: meR.code || me.code }), always: current === "homework" }),
+                            !isTeacher && React.createElement(StudentNotices, { notices: view.notices, me: meR }),
+                            screen)),
+                    !isTeacher && React.createElement(LeafPop, null),
+                    React.createElement("div", { className: "dock" },
+                        toast && React.createElement("div", { className: "toast", role: "status" }, toast),
+                        React.createElement("nav", { className: "tabbar", "aria-label": "Sections" },
+                            React.createElement("div", { className: "dock-in" }, tabs.map((t) => (React.createElement("button", { key: t.id, className: "tab", "aria-current": current === t.id && !fileR && !bizOn ? "page" : undefined, onClick: () => goTab(t.id) },
+                                React.createElement(Icon, { name: t.icon, size: 22 }),
+                                React.createElement("span", { className: "tab-label" }, t.label),
+                                t.id === "homework" && hwCount > 0 && React.createElement("span", { className: "badge", "aria-label": `${hwCount}` }, hwCount),
+                                t.id === "lessons" && voiceNew > 0 && React.createElement("span", { className: "badge", "aria-label": `${voiceNew} new answers` }, voiceNew)))))))))));
     }
     ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(App, null));
 })();

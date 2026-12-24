@@ -1382,7 +1382,7 @@ function AnswerAlerts({ keyDoc, robot, onChange, flash }) {
     <div className="ans-alerts">
       <p className="sub-h" style={{ marginTop: 18 }}>When a student sends homework</p>
       {live && seen ? (
-        <p className="note">On for this phone. You get a notification a few minutes after a student sends an answer, from 6 in the morning to 11 at night. Last check: <strong>{fmtDate(isoOf(seen))}, {seen.toTimeString().slice(0, 5)}</strong></p>
+        <p className="note">On for this phone. You get a notification after a student sends an answer. It can take up to an hour or so, from 6 in the morning to 11 at night. Last check: <strong>{fmtDate(isoOf(seen))}, {seen.toTimeString().slice(0, 5)}</strong></p>
       ) : !live ? (
         <div className="one-step">
           <p className="one-step-n">{seen ? "One tap" : "Step 1 of 2"}</p>
@@ -1392,7 +1392,7 @@ function AnswerAlerts({ keyDoc, robot, onChange, flash }) {
       ) : sent ? (
         <div className="one-step">
           <p className="one-step-n">Almost there</p>
-          <p>Waiting for the first check. It usually takes 5 to 20 minutes, and you can close the app.</p>
+          <p>Waiting for the first check. It can take an hour or so, and you can close the app.</p>
           <button className="btn ghost sm" onClick={() => setSent(false)}>Show step 2 again</button>
         </div>
       ) : (
@@ -2157,10 +2157,36 @@ function tortScore(x, prog) {
   const today = todayISO(), now = x.days.includes(today);
   let streak = 0;
   for (let d = now ? today : addDays(today, -1); x.days.includes(d); d = addDays(d, -1)) streak++;
-  return { leaves, stage, streak, now };
+  return { leaves, stage, streak, now, last: [...x.days].sort().slice(-1)[0] || "" };
 }
 function TortPic({ stage, size }) {
   return <svg className="tort-pic" viewBox="0 0 512 512" width={size} height={size} aria-hidden="true" dangerouslySetInnerHTML={{ __html: TORT_ART[stage] }} />;
+}
+/* the teacher sees each student's tortoise next to their name (asked on 24 Dec 2026): TortCtx gives a student's score, or null for students */
+const TortCtx = React.createContext(null);
+const useTortFor = (r) => { const f = useContext(TortCtx); return f && r ? f(r) : null; };
+function TortMini({ r }) {
+  const s = useTortFor(r);
+  return s ? <TortPic stage={s.stage} size={46} /> : null;
+}
+function TortCount({ r }) {
+  const s = useTortFor(r);
+  return s ? <span className="tort-count"><span className={"tort-flame" + (s.streak ? " on" : "")} aria-label={`${s.streak} days in a row`}>🔥 {s.streak}</span> <span aria-label={`${s.leaves} leaves`}>🍃 {s.leaves}</span></span> : null;
+}
+function TortTeacher({ r }) {
+  const s = useTortFor(r);
+  if (!s) return null;
+  const names = STR.en.tortNames, next = TORT_AT[s.stage + 1], from = TORT_AT[s.stage];
+  return (
+    <div className="tort"><div className="tort-main still">
+      <TortPic stage={s.stage} size={84} />
+      <span className="tort-info">
+        <span className="tort-top"><strong>{names[s.stage]}</strong><TortCount r={r} /></span>
+        <span className="tort-bar"><i style={{ width: (next ? Math.round(((s.leaves - from) / (next - from)) * 100) : 100) + "%" }} /></span>
+        <span className="tort-say">{next ? `${next - s.leaves} more to become ${names[s.stage + 1]}. ` : "Fully grown. "}{s.last ? `Last practiced ${fmtDate(s.last)}.` : "No practice yet."}</span>
+      </span>
+    </div></div>
+  );
 }
 function Tortoise({ me, prog = null }) {
   const { t } = useT();
@@ -2789,8 +2815,9 @@ function HomeworkByStudent({ lessons, people, hw, voiceList, progressMap, flash,
         return (
           <li key={p.id} style={{ "--t": FOLDER_TINTS[k % FOLDER_TINTS.length] }}>
             <button className="folder slim" aria-expanded={open} onClick={() => { setWho(open ? null : p.id); setOpenId(null); }}>
+              <TortMini r={p.r} />
               <span className="row-main">
-                <span className="row-title">{p.name}</span>
+                <span className="row-title">{p.name}<TortCount r={p.r} /></span>
                 <span className="row-sub">{!p.mine.length ? "No homework yet" : `${p.r ? (p.open ? `${p.open} of ${p.mine.length} to do` : `All ${p.mine.length} done`) : `${p.mine.length} homework`}${last ? `. Last one ${fmtDate(last)}` : ""}`}</span>
               </span>
               <span className={"ans-arrow" + (open ? " open" : "")} aria-hidden="true">›</span>
@@ -3977,8 +4004,9 @@ function StudentsTeacher({ roster, saveRoster, pay, savePay, settings, saveSetti
             {rows.map((r) => (
               <li key={r.id}>
                 <button className="row-btn" aria-expanded={openId === r.id} onClick={() => setOpenId(openId === r.id ? null : r.id)}>
+                  <TortMini r={r} />
                   <span className="row-main">
-                    <span className="row-title">{r.name}</span>
+                    <span className="row-title">{r.name}<TortCount r={r} /></span>
                     <span className="row-sub">{r.group}, code {r.code}</span>
                     {moneyOn && ready && (
                       <span className={"left-line" + (r.finished || (r.size > 0 && r.left <= 0) ? " out" : r.size > 0 && r.left <= 2 ? " low" : "")}>
@@ -4997,6 +5025,7 @@ function HandInNote({ v, reply, student = null, replies = {}, flash }) {
           </button>
         ))}
       </div>
+      {stars === 3 && <p className="hint">🍃 3 stars feed {v.name}'s tortoise 2 leaves.</p>}
       {student && student.rewards && stars === 3 && (already ? <p className="hint">This homework already earned its reward.</p> : (
         <div className="off-pick">
           <p className="sub-h">Take off their payment</p>
@@ -6692,6 +6721,7 @@ function StudentFile({ r, schedule, changes, lessons, plans, progress, voiceList
       <button className="back-link" onClick={onBack}><Icon name="left" />Back</button>
       <h2 className="h file-name">{r.name}</h2>
       <p className="muted file-sub">{[r.group && r.group !== r.name ? r.group : null, "code " + r.code, r.level ? levelName(r.level) : null].filter(Boolean).join(", ")}</p>
+      <TortTeacher r={r} />
       <div className="file-grid">
         <div className="file-card">
           <span className="muted small">Next class</span>
@@ -7098,6 +7128,8 @@ function App() {
   const bizH = useBiz(isTeacher ? db : null, userId);
   const progressAll = useCollectionMap("progress", isTeacher);
   const rewardsBy = useMemo(() => Object.fromEntries(Object.entries(progressAll.map).map(([sid, d]) => [sid, rewardsOf(d)])), [progressAll.map]);
+  const tortAll = useCollectionMap("tort", isTeacher);
+  const tortFor = useMemo(() => (isTeacher ? (r) => { const d = tortAll.map[r.code] || {}; return tortScore({ days: arr(d.days), sent: arr(d.sent), vocab: arr(d.vocab) }, progressAll.map[r.id]); } : null), [isTeacher, tortAll.map, progressAll.map]);
   const voiceAll = useCollectionMap("voice", isTeacher);
   const answersAll = useCollectionMap("answers", isTeacher);
   /* what students handed in: voice notes and written answers together */
@@ -7382,6 +7414,7 @@ function App() {
   const fresh = isTeacher && rosterH.ready && roster.length === 0 && !view.lessons.length && !view.schedule.length;
 
   return (
+    <TortCtx.Provider value={tortFor}>
     <SoloCtx.Provider value={solo}>
     <LangCtx.Provider value={uiLang}>
       <div className="shell">
@@ -7427,6 +7460,7 @@ function App() {
       </div>
     </LangCtx.Provider>
     </SoloCtx.Provider>
+    </TortCtx.Provider>
   );
 }
 
