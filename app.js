@@ -1829,7 +1829,7 @@ var __rest = (this && this.__rest) || function (s, e) {
             React.createElement("div", { className: "welcome-lang between" },
                 React.createElement("button", { className: "link", onClick: onBack }, t("back")),
                 React.createElement("button", { className: "link", onClick: onLang, "aria-label": t("otherLangName") }, t("otherLang"))),
-            React.createElement("img", { src: "icon-192.png", alt: "", width: "64", height: "64", className: "install-icon big" }),
+            React.createElement("img", { src: "icon-192.png?v=2", alt: "", width: "64", height: "64", className: "install-icon big" }),
             React.createElement("h1", { className: "install-h" }, t("installTitle")),
             isHomeScreenApp() ? React.createElement("p", { className: "note" }, t("installDone")) : React.createElement("p", { className: "hint" }, t("installLead")),
             React.createElement(InstallGuide, null),
@@ -1848,7 +1848,7 @@ var __rest = (this && this.__rest) || function (s, e) {
         if (isHomeScreenApp())
             return null;
         return (React.createElement("div", { className: "install-card" },
-            React.createElement("img", { src: "icon-192.png", alt: "", width: "44", height: "44", className: "install-icon" }),
+            React.createElement("img", { src: "icon-192.png?v=2", alt: "", width: "44", height: "44", className: "install-icon" }),
             React.createElement("div", { className: "install-text" },
                 React.createElement("p", { className: "install-card-title" }, t("installTitle")),
                 React.createElement("p", { className: "hint" }, t("installLead")),

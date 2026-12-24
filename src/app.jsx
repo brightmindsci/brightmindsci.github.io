@@ -1497,7 +1497,7 @@ function InstallPage({ onBack, onLang }) {
         <button className="link" onClick={onBack}>{t("back")}</button>
         <button className="link" onClick={onLang} aria-label={t("otherLangName")}>{t("otherLang")}</button>
       </div>
-      <img src="icon-192.png" alt="" width="64" height="64" className="install-icon big" />
+      <img src="icon-192.png?v=2" alt="" width="64" height="64" className="install-icon big" />
       <h1 className="install-h">{t("installTitle")}</h1>
       {isHomeScreenApp() ? <p className="note">{t("installDone")}</p> : <p className="hint">{t("installLead")}</p>}
       <InstallGuide />
@@ -1519,7 +1519,7 @@ function InstallCard({ onHide }) {
   if (isHomeScreenApp()) return null;
   return (
     <div className="install-card">
-      <img src="icon-192.png" alt="" width="44" height="44" className="install-icon" />
+      <img src="icon-192.png?v=2" alt="" width="44" height="44" className="install-icon" />
       <div className="install-text">
         <p className="install-card-title">{t("installTitle")}</p>
         <p className="hint">{t("installLead")}</p>

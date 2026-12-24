@@ -5,7 +5,7 @@ self.addEventListener("push", (e) => {
   let d = {};
   try { const p = e.data.json(); d = p.data || p.notification || {}; } catch (err) { /* still show something: phones require it */ }
   e.waitUntil(self.registration.showNotification(d.title || "Bright Minds", {
-    body: d.body || "", icon: "icon-192.png", badge: "icon-192.png", tag: d.tag || undefined, lang: d.lang || undefined, data: { open: d.open === "answers" ? "answers" : "homework" },
+    body: d.body || "", icon: "icon-192.png?v=2", badge: "icon-192.png?v=2", tag: d.tag || undefined, lang: d.lang || undefined, data: { open: d.open === "answers" ? "answers" : "homework" },
   }));
 });
 self.addEventListener("notificationclick", (e) => {
