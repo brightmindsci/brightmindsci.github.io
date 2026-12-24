@@ -659,3 +659,16 @@ a.btn{text-decoration:none}
   .print-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6pt;height:64mm;border:1px dashed #999;break-inside:avoid;font-size:24pt;font-weight:700}
   .print-pic{font-size:72pt;line-height:1.15;font-weight:400}
 }
+
+/* Vocab: folders, then picture tiles */
+.folders,.tiles{list-style:none;margin:0 0 16px;padding:0}
+.folders{display:grid;gap:12px}
+.folder{width:100%;display:flex;align-items:center;gap:14px;padding:18px 16px;background:var(--surface);border:1px solid var(--line);border-radius:18px;text-align:left;cursor:pointer;color:var(--ink)}
+.folder-pic{flex:none;font-size:32px;line-height:1;width:40px;text-align:center}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}
+.tiles li{display:flex}
+.tile{width:100%;padding:14px 6px;background:var(--surface);border:1px solid var(--line);border-radius:16px;text-align:center;cursor:pointer;color:var(--ink);font-size:14px;font-weight:700;line-height:1.25}
+.tile span{display:block;font-size:32px;line-height:1.1;margin-bottom:8px}
+
+/* Library: every word of a title, heading or button starts with a capital, as the teacher asked. Lesson text stays as written. */
+.library :is(.row-title,.day-name,.lib-title,.back-link,.btn,.sheet-tag,.lib-item>.muted,.sheets h4,.sheet-row span){text-transform:capitalize}
