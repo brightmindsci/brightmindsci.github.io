@@ -82,7 +82,8 @@ function makeStore(kind) {
 const ls = makeStore("localStorage");
 const ss = makeStore("sessionStorage");
 
-const canSpeak = "speechSynthesis" in window;
+const hasSynth = "speechSynthesis" in window;
+const canSpeak = hasSynth || "Audio" in window;
 let enVoice = null;
 function pickVoice() {
   try {
@@ -91,17 +92,55 @@ function pickVoice() {
       || vs.find((v) => /^en[-_]US/i.test(v.lang)) || vs.find((v) => /^en[-_]GB/i.test(v.lang)) || vs[0] || null;
   } catch (e) { enVoice = null; }
 }
-if (canSpeak) { pickVoice(); try { window.speechSynthesis.addEventListener("voiceschanged", pickVoice); } catch (e) { /* older browser */ } }
+if (hasSynth) { pickVoice(); try { window.speechSynthesis.addEventListener("voiceschanged", pickVoice); } catch (e) { /* older browser */ } }
 let lastSaid = { text: "", at: 0 };
+/* Recorded words: voice/voice.json maps what is said to a file in voice/. The Vocab lists all have one, because the phone's
+   own speech goes silent next to the games' sounds on iPhones. One player is reused: iPhones let it play again later,
+   without a tap, once a tap has started it. */
+let voiceFiles = {};
+let voiceLoad = null;
+let player = null;
+function loadWordVoice() {
+  if (!voiceLoad) {
+    voiceLoad = fetch("voice/voice.json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+      .then((m) => { voiceFiles = m || {}; }).catch(() => { voiceLoad = null; });
+  }
+  return voiceLoad;
+}
+const voiceKey = (text) => String(text).replace(/_{2,}/g, "…").replace(/→/g, ",");
+const voiceUrl = (text) => { const f = voiceFiles[voiceKey(text)]; return f ? `voice/${f}.mp3` : null; };
+/* fetch a list's words ahead of the game */
+function warmVoice(texts) {
+  loadWordVoice().then(() => texts.map(voiceUrl).filter(Boolean).forEach((u) => fetch(u).catch(() => {})));
+}
 /* Saying the same thing again within a few seconds says it slowly. */
 function speak(text) {
   if (!canSpeak || !text) return;
+  const clean = voiceKey(text);
+  const now = Date.now();
+  const again = lastSaid.text === clean && now - lastSaid.at < 5000;
+  lastSaid = { text: clean, at: now };
+  const url = voiceUrl(clean);
+  if (hasSynth) { try { window.speechSynthesis.cancel(); } catch (e) { /* nothing playing */ } }
+  if (!url || !("Audio" in window)) { if (player) player.pause(); synthSay(clean, again); return; }
   try {
-    const clean = String(text).replace(/_{2,}/g, "…").replace(/→/g, ",");
-    const now = Date.now();
-    const again = lastSaid.text === clean && now - lastSaid.at < 5000;
-    lastSaid = { text: clean, at: now };
-    window.speechSynthesis.cancel();
+    if (navigator.audioSession) navigator.audioSession.type = "playback"; // heard with the iPhone's ring switch on silent too
+  } catch (e) { /* older iPhone */ }
+  if (!player) player = new Audio();
+  player.src = url;
+  player.playbackRate = again ? 0.75 : 1;
+  const started = player.play();
+  /* AbortError: a newer word took over. Anything else: say it with the phone's voice. */
+  if (started) started.catch((e) => { if (e && e.name !== "AbortError" && lastSaid.at === now) synthSay(clean, again); });
+}
+/* before the microphone opens: stop any voice, and give iPhones back a sound mode that can record */
+function hushForMic() {
+  try { if (hasSynth) window.speechSynthesis.cancel(); if (player) player.pause(); } catch (e) { /* nothing playing */ }
+  try { if (navigator.audioSession) navigator.audioSession.type = "auto"; } catch (e) { /* older iPhone */ }
+}
+function synthSay(clean, again) {
+  if (!hasSynth) return;
+  try {
     const u = new SpeechSynthesisUtterance(clean);
     u.lang = enVoice ? enVoice.lang : "en-US";
     if (enVoice) u.voice = enVoice;
@@ -1234,7 +1273,7 @@ function useRecorder(maxSecs) {
   }, []);
   const start = async () => {
     setError("");
-    try { if (canSpeak) window.speechSynthesis.cancel(); } catch (e) { /* nothing playing */ }
+    hushForMic();
     let stream;
     try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
     catch (e) { setError(e && (e.name === "NotAllowedError" || e.name === "SecurityError") ? t("micBlocked") : t("micNo")); return; }
@@ -1300,7 +1339,7 @@ function SayIt({ text, compact = false }) {
   if (!canSay(text)) return null;
   if (!SpeechRec) return compact ? null : <RecordCompare text={text} />;
   const start = () => {
-    try { if (canSpeak) window.speechSynthesis.cancel(); } catch (e) { /* nothing playing */ }
+    hushForMic();
     let r;
     try { r = new SpeechRec(); } catch (e) { setState("error"); setErr(t("micNo")); return; }
     recRef.current = r;
@@ -1812,6 +1851,7 @@ const gamesFor = (deck) => GAMES.filter((g) => g.fits(deck));
 function Study({ deck, onBack, backLabel, print = null }) {
   const { t } = useT();
   const [mode, setMode] = useState(null);
+  useEffect(() => { warmVoice(deck.cards.map((c) => c.en)); }, [deck.id]);
   /* a list or game starts at the top of the screen, past the notices and the Home Screen card */
   const top = useRef(null);
   useEffect(() => { if (top.current) window.scrollTo(0, Math.max(0, top.current.getBoundingClientRect().top + window.scrollY - 8)); }, [mode]);
@@ -1882,6 +1922,7 @@ const tint = (k) => "tint-" + (((k % 6) + 6) % 6);
 const FOLDER_TITLE = { pics: "picLists", verbs: "verbLists" };
 function VocabFolders({ lists, folder, setFolder, onOpen }) {
   const { t } = useT();
+  useEffect(() => { loadWordVoice(); }, []);
   const pics = lists.filter((d) => d.pictures);
   const verbs = lists.filter((d) => !d.pictures);
   const go = (f) => { setFolder(f); window.scrollTo(0, 0); };
@@ -2279,7 +2320,7 @@ function useDictation(onText) {
   useEffect(() => () => { try { if (ref.current) ref.current.abort(); } catch (e) { /* stopped */ } }, []);
   const start = () => {
     setErr("");
-    try { if (canSpeak) window.speechSynthesis.cancel(); } catch (e) { /* nothing playing */ }
+    hushForMic();
     let r;
     try { r = new SpeechRec(); } catch (e) { setErr(t("micNo")); return; }
     ref.current = r;

@@ -71,6 +71,12 @@ ${coursesTag}<script src="config.js?v=${hash(cfg)}"></script>
 fs.writeFileSync(out + "/index.html", html);
 console.log("built: app.js", js.length, "bytes; app.css", css.length);
 
+// Every Vocab word must have its recording, and every recording its file.
+const voice = JSON.parse(fs.readFileSync(out + "/voice/voice.json", "utf8"));
+JSON.parse(fs.readFileSync(coursesPath, "utf8")).wordLists.flatMap((w) => w.cards).forEach((c) => {
+  if (!voice[c.en.replace(/→/g, ",")]) { console.error("no recording in voice/ for: " + c.en); process.exitCode = 1; }
+});
+Object.values(voice).forEach((f) => { if (!fs.existsSync(`${out}/voice/${f}.mp3`)) { console.error("missing voice/" + f + ".mp3"); process.exitCode = 1; } });
 // Every lesson's own pages (sheets) must have its PDF and one preview picture per page.
 JSON.parse(fs.readFileSync(coursesPath, "utf8")).courses.forEach((c) => c.items.forEach((it) => {
   if (!it.sheets) return;
