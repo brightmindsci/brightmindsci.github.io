@@ -22,6 +22,7 @@ The teacher asked that their real name and personal Google address never appear 
 The teacher's lesson plans. The Library and the plans themselves show to the teacher only; students get the student pages of the lessons they're given. The file itself is public like the rest of the site, so it holds no student names, client details or term dates.
 
 - Shape: `{ updated, courses: [{ id, title, level, about, items: [{ id, section, sectionIntro?, title, body, send? }] }], wordLists: [{ id, title, about, cards: [{ en, fr, ex }] }] }`. Keep ids stable; items show in file order, grouped by `section`.
+- `retired: true` on a course takes it out of the Library, search and course pickers while its lessons and skills still open for students who already have them (the teacher asked to delete `kids-24`, the 3-month plan, on 24 Dec 2026). The Library's lists show titles only, no descriptions, as the teacher asked.
 - `level` is the Library heading: Little kids, Kids, Teens, Adults, or Conversation (`AUDIENCES`). The teacher doesn't want gym plans here, and wants students' names off the Library's first page: they're behind its My students button.
 - `body` is light markdown: `###` headings, `**bold**`, `_italic_`, `- ` and `1. ` lists (indent 2+ spaces for a sub-item), `| tables |` (the first row is the header).
 - `send` is what "Use for a class" fills into a new lesson for students: `{ title, notes, homework }`. Leave it out for pages that aren't a class (routines, checklists, quizzes).

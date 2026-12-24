@@ -3698,9 +3698,10 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
     /* these handouts get a box to draw each word instead of a line to write it in French */
     const KID_LEVELS = ["Little kids", "Kids"];
     /* the Library's headings, youngest first */
+    /* a course with "retired" in courses.json is out of the Library, but its lessons still open for a student who has them */
     function coursesByLevel(courses) {
         const levelOf = (c) => (AUDIENCES.includes(c.level) ? c.level : "Other");
-        return [...AUDIENCES, "Other"].map((level) => ({ level, list: courses.filter((c) => levelOf(c) === level) })).filter((g) => g.list.length);
+        return [...AUDIENCES, "Other"].map((level) => ({ level, list: courses.filter((c) => !c.retired && levelOf(c) === level) })).filter((g) => g.list.length);
     }
     const lessonTopic = (title) => String(title || "").replace(/^(Lesson \d+|Bonus [A-Z]|Week \d+)\s*[–:-]\s*/, "");
     /* ---------- printing ---------- */
@@ -4184,7 +4185,6 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
                         React.createElement("button", { className: "row-btn", onClick: () => go({ view: "item", courseId: course.id, itemId: it.id }) },
                             React.createElement("span", { className: "row-main" },
                                 React.createElement("span", { className: "row-title" }, it.title),
-                                it.send && it.send.notes && React.createElement("span", { className: "row-sub clamp" }, it.send.notes.split("\n")[0]),
                                 it.sheets && React.createElement("span", { className: "row-sub sheet-tag" },
                                     React.createElement(Icon, { name: "print", size: 14 }),
                                     it.sheets.pages.length === 1 ? "1 page to print" : `${it.sheets.pages.length} pages to print`)),
@@ -4193,7 +4193,7 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
         /* the Library's first page */
         const ql = q.trim().toLowerCase();
         const hits = ql.length >= 2
-            ? courses.flatMap((c) => arr(c.items).filter((it) => (it.title + "\n" + it.body).toLowerCase().includes(ql)).map((it) => ({ c, it }))).slice(0, 40)
+            ? courses.filter((c) => !c.retired).flatMap((c) => arr(c.items).filter((it) => (it.title + "\n" + it.body).toLowerCase().includes(ql)).map((it) => ({ c, it }))).slice(0, 40)
             : [];
         return (React.createElement(React.Fragment, null,
             React.createElement("input", { className: "inp lib-search", type: "search", "aria-label": "Search your lesson plans", placeholder: "Search, e.g. colors or airport", value: q, onChange: (e) => setQ(e.target.value) }),
@@ -4211,8 +4211,7 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
                     React.createElement("ul", { className: "rows" }, list.map((c) => (React.createElement("li", { key: c.id },
                         React.createElement("button", { className: "row-btn", onClick: () => go({ view: "course", courseId: c.id }) },
                             React.createElement("span", { className: "row-main" },
-                                React.createElement("span", { className: "row-title" }, c.title),
-                                React.createElement("span", { className: "row-sub" }, c.about)),
+                                React.createElement("span", { className: "row-title" }, c.title)),
                             React.createElement(Icon, { name: "right" }))))))))),
                 savedBlock))));
     }
@@ -4266,7 +4265,7 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
         const [extra, setExtra] = useState([]);
         const shownIds = [...new Set([...planCourseIds, ...arr(prog && prog.courses), ...extra])];
         const shown = skillRows(courses, skills, shownIds);
-        const others = courses.filter((c) => arr(c.skills).length && !shown.some((x) => x.id === c.id));
+        const others = courses.filter((c) => !c.retired && arr(c.skills).length && !shown.some((x) => x.id === c.id));
         const save = (nextSkills, ids) => FB.db.doc("progress/" + student.id).set({ skills: nextSkills, courses: ids, updated: new Date().toISOString() }, { mergeFields: ["skills", "courses", "updated"] })
             .catch(() => flash("That didn't save. Check your connection and try again."));
         const toggle = (key) => {

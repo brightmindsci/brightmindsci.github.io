@@ -3462,9 +3462,10 @@ const isLessonItem = (it) => !PLAN_SKIP.includes(it.section);
 /* these handouts get a box to draw each word instead of a line to write it in French */
 const KID_LEVELS = ["Little kids", "Kids"];
 /* the Library's headings, youngest first */
+/* a course with "retired" in courses.json is out of the Library, but its lessons still open for a student who has them */
 function coursesByLevel(courses) {
   const levelOf = (c) => (AUDIENCES.includes(c.level) ? c.level : "Other");
-  return [...AUDIENCES, "Other"].map((level) => ({ level, list: courses.filter((c) => levelOf(c) === level) })).filter((g) => g.list.length);
+  return [...AUDIENCES, "Other"].map((level) => ({ level, list: courses.filter((c) => !c.retired && levelOf(c) === level) })).filter((g) => g.list.length);
 }
 const lessonTopic = (title) => String(title || "").replace(/^(Lesson \d+|Bonus [A-Z]|Week \d+)\s*[–:-]\s*/, "");
 
@@ -3956,7 +3957,6 @@ function CourseLibrary({ saved, onUse, onRemoveSaved, flash, roster = [], plansH
                   <button className="row-btn" onClick={() => go({ view: "item", courseId: course.id, itemId: it.id })}>
                     <span className="row-main">
                       <span className="row-title">{it.title}</span>
-                      {it.send && it.send.notes && <span className="row-sub clamp">{it.send.notes.split("\n")[0]}</span>}
                       {it.sheets && <span className="row-sub sheet-tag"><Icon name="print" size={14} />{it.sheets.pages.length === 1 ? "1 page to print" : `${it.sheets.pages.length} pages to print`}</span>}
                     </span>
                     <Icon name="right" />
@@ -3973,7 +3973,7 @@ function CourseLibrary({ saved, onUse, onRemoveSaved, flash, roster = [], plansH
   /* the Library's first page */
   const ql = q.trim().toLowerCase();
   const hits = ql.length >= 2
-    ? courses.flatMap((c) => arr(c.items).filter((it) => (it.title + "\n" + it.body).toLowerCase().includes(ql)).map((it) => ({ c, it }))).slice(0, 40)
+    ? courses.filter((c) => !c.retired).flatMap((c) => arr(c.items).filter((it) => (it.title + "\n" + it.body).toLowerCase().includes(ql)).map((it) => ({ c, it }))).slice(0, 40)
     : [];
   return (
     <>
@@ -4001,7 +4001,7 @@ function CourseLibrary({ saved, onUse, onRemoveSaved, flash, roster = [], plansH
                 {list.map((c) => (
                   <li key={c.id}>
                     <button className="row-btn" onClick={() => go({ view: "course", courseId: c.id })}>
-                      <span className="row-main"><span className="row-title">{c.title}</span><span className="row-sub">{c.about}</span></span>
+                      <span className="row-main"><span className="row-title">{c.title}</span></span>
                       <Icon name="right" />
                     </button>
                   </li>
@@ -4072,7 +4072,7 @@ function SkillsEditor({ student, courses, planCourseIds, prog, onBack, flash }) 
   const [extra, setExtra] = useState([]);
   const shownIds = [...new Set([...planCourseIds, ...arr(prog && prog.courses), ...extra])];
   const shown = skillRows(courses, skills, shownIds);
-  const others = courses.filter((c) => arr(c.skills).length && !shown.some((x) => x.id === c.id));
+  const others = courses.filter((c) => !c.retired && arr(c.skills).length && !shown.some((x) => x.id === c.id));
   const save = (nextSkills, ids) => FB.db.doc("progress/" + student.id).set({ skills: nextSkills, courses: ids, updated: new Date().toISOString() }, { mergeFields: ["skills", "courses", "updated"] })
     .catch(() => flash("That didn't save. Check your connection and try again."));
   const toggle = (key) => {
