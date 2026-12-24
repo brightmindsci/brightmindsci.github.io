@@ -993,12 +993,13 @@ const owedText = (r) => (r.finished ? `Next ${r.size} classes: ${fcfa(r.owed)}` 
 /* Messages the teacher sends on WhatsApp, in each family's language. */
 const SITE_URL = (() => { try { return window.location.origin + window.location.pathname.replace(/index\.html$/, ""); } catch (e) { return ""; } })();
 const SITE_HOST = (() => { try { return window.location.host || "brightmindsci.github.io"; } catch (e) { return "brightmindsci.github.io"; } })();
+/* kept to the code and the link: the teacher found the longer one, with how to install the app, too long (24 Dec 2026) */
 const codeText = (r, lang) => (lang === "fr"
-  ? `Bonjour ${r.name} ! Votre code Bright Minds est ${r.code}. Ouvrez ${SITE_URL} et tapez ce code.\n\nPour la garder sur votre téléphone comme une application : ${SITE_URL}#install`
-  : `Hi ${r.name}! Your Bright Minds code is ${r.code}. Open ${SITE_URL} and type it in.\n\nTo keep it on your phone like an app: ${SITE_URL}#install`);
+  ? `Bonjour ${r.name} ! Votre code Bright Minds : ${r.code}\n${SITE_URL}`
+  : `Hi ${r.name}! Your Bright Minds code: ${r.code}\n${SITE_URL}`);
 const newCodeText = (r, lang) => (lang === "fr"
-  ? `Bonjour ${r.name} ! Pour mieux protéger vos informations, votre code Bright Minds a changé. Votre nouveau code : ${r.code}\n\nOuvrez ${SITE_URL} et tapez-le une fois. L'ancien code ne marche plus. Vos devoirs et vos progrès sont toujours là.`
-  : `Hi ${r.name}! To keep your information safer, your Bright Minds code has changed. Your new code: ${r.code}\n\nOpen ${SITE_URL} and type it in once. The old code no longer works. Your homework and progress are still there.`);
+  ? `Bonjour ${r.name} ! Votre nouveau code Bright Minds : ${r.code}\nL'ancien ne marche plus.\n${SITE_URL}`
+  : `Hi ${r.name}! Your new Bright Minds code: ${r.code}\nThe old one no longer works.\n${SITE_URL}`);
 function reminderText(r, pay) {
   const fr = r.lang === "fr";
   const n = r.size || DEFAULT_CLASSES;
