@@ -2474,20 +2474,85 @@ function LessonsTeacher({ lessons, groups, saveLessons, flash, db, userId, roste
               </div>
             </div>
           )}
-          {sorted.length === 0 ? (!form && <Empty text="No homework yet. Tap New homework, or open Library to give one of your lessons." />) : (
-            <ol className="entries">
-              {sorted.map((l) => (
-                <LessonEntry key={l.id} lesson={l} teacher
-                  onEdit={() => { setForm({ ...l, groups: lessonGroups(l) }); window.scrollTo(0, 0); }}
-                  onDelete={() => saveLessons(lessons.filter((x) => x.id !== l.id))}
-                  onSaveToLibrary={lib.on ? (level) => saveToLib(l, level) : null}
-                  hwCheck={l.homework && hw && hw.on ? <HomeworkToggle lesson={l} people={people} hw={hw} voiceList={voiceList} flash={flash} /> : null} />
-              ))}
-            </ol>
+          {sorted.length === 0 && !people.length ? (!form && <Empty text="No homework yet. Tap New homework, or open Library to give one of your lessons." />) : (
+            <HomeworkByStudent lessons={sorted} people={people} hw={hw} voiceList={voiceList} progressMap={progressMap} flash={flash}
+              onNew={(g) => { setForm({ ...blank(), groups: [g] }); window.scrollTo(0, 0); }}
+              onEdit={(l) => { setForm({ ...l, groups: lessonGroups(l) }); window.scrollTo(0, 0); }}
+              onDelete={(l) => saveLessons(lessons.filter((x) => x.id !== l.id))}
+              onSaveToLibrary={lib.on ? saveToLib : null} />
           )}
         </>
       )}
     </section>
+  );
+}
+
+/* The teacher's homework list: one folder per student, by name, with their homework under the day it was given, newest first,
+   and their own answers inside each one (the teacher asked, 24 Dec 2026). */
+function HomeworkByStudent({ lessons, people, hw, voiceList, progressMap, flash, onNew, onEdit, onDelete, onSaveToLibrary }) {
+  const [who, setWho] = useState(null);
+  const [openId, setOpenId] = useState(null);
+  const checks = (hw && hw.checks) || {};
+  const folders = people.map((r) => {
+    const mine = lessons.filter((l) => forGroup(lessonGroups(l), r.group));
+    return { id: r.id, r, name: r.name, mine, open: mine.filter((l) => l.homework && !handedIn(hwStatus(l, r, checks, voiceList))).length };
+  }).sort((a, b) => String(a.name).localeCompare(String(b.name)));
+  const lost = lessons.filter((l) => !people.some((r) => forGroup(lessonGroups(l), r.group)));
+  if (lost.length) folders.push({ id: "none", r: null, name: "No student", mine: lost, open: 0 });
+  return (
+    <ul className="folders ans-folders">
+      {folders.map((p, k) => {
+        const open = who === p.id;
+        const last = p.mine[0] && p.mine[0].date;
+        return (
+          <li key={p.id} style={{ "--t": FOLDER_TINTS[k % FOLDER_TINTS.length] }}>
+            <button className="folder slim" aria-expanded={open} onClick={() => { setWho(open ? null : p.id); setOpenId(null); }}>
+              <span className="row-main">
+                <span className="row-title">{p.name}</span>
+                <span className="row-sub">{!p.mine.length ? "No homework yet" : `${p.r ? (p.open ? `${p.open} of ${p.mine.length} to do` : `All ${p.mine.length} done`) : `${p.mine.length} homework`}${last ? `. Last one ${fmtDate(last)}` : ""}`}</span>
+              </span>
+              <span className={"ans-arrow" + (open ? " open" : "")} aria-hidden="true">›</span>
+            </button>
+            {open && p.r && <div className="ans-new"><button className="btn ghost sm" onClick={() => onNew(p.r.group || EVERYONE)}><Icon name="plus" size={15} />New homework for {p.r.group || p.name}</button></div>}
+            {open && byDay(p.mine, (l) => l.date || "").map((d) => (
+              <div key={d.day} className="ans-day">
+                <p className="day-name">{d.day ? longDate(d.day) : "No date"}</p>
+                <ul className="rows">
+                  {d.items.map((l) => {
+                    const isOpen = openId === l.id;
+                    const st = p.r && l.homework ? hwStatus(l, p.r, checks, voiceList) : null;
+                    const sent = p.r ? voiceList.filter((v) => v.lessonId === l.id && v.sid === p.id).sort((a, b) => String(b.at || "").localeCompare(String(a.at || ""))) : [];
+                    const others = p.r ? studentsIn(lessonGroups(l), people).filter((x) => x.id !== p.id).map((x) => x.name) : [];
+                    return (
+                      <li key={l.id}>
+                        <button className="row-btn" aria-expanded={isOpen} onClick={() => setOpenId(isOpen ? null : l.id)}>
+                          <span className="row-main">
+                            <span className="row-title">{l.title}{sent.some((v) => !v.heard) && <span className="new-chip">New answer</span>}</span>
+                            <span className="row-sub">{l.due ? `Due ${fmtDate(l.due)}` : "No due date"}{st !== null && <>. <span className={"hw-st " + (st || "open")}>{HW_STATE[st]}</span></>}</span>
+                          </span>
+                          <Icon name={isOpen ? "x" : "clipboard"} size={16} />
+                        </button>
+                        {isOpen && (
+                          <div className="hw-one">
+                            {sent.length > 0 && <><p className="sub-h">{p.name}'s {sent.length > 1 ? "answers" : "answer"}</p><AnswerRows items={sent} progressMap={progressMap} student={p.r} flash={flash} dated /></>}
+                            <ol className="entries">
+                              <LessonEntry lesson={l} teacher onEdit={() => onEdit(l)} onDelete={() => onDelete(l)}
+                                onSaveToLibrary={onSaveToLibrary ? (level) => onSaveToLibrary(l, level) : null}
+                                hwCheck={l.homework && p.r && hw && hw.on ? <HomeworkCheck lesson={l} people={[p.r]} hw={hw} voiceList={voiceList} flash={flash} /> : null} />
+                            </ol>
+                            {others.length > 0 && <p className="hint">Also given to {others.join(", ")}. If you edit or delete it, it changes for them too.</p>}
+                          </div>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -4668,18 +4733,50 @@ function HandInNote({ v, reply, student = null, replies = {}, flash }) {
   );
 }
 const snippet = (x, n = 60) => { const s = String(x || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; };
+const FOLDER_TINTS = ["var(--c1)", "var(--c2)", "var(--c3)", "var(--star)", "#7B57B8", "#D06A2B"];
+/* [{ day, items }] in the order given */
+const byDay = (list, dayOf) => {
+  const days = [];
+  list.forEach((x) => { const day = dayOf(x), d = days.find((y) => y.day === day); if (d) d.items.push(x); else days.push({ day, items: [x] }); });
+  return days;
+};
+/* a student's answers, each opening to read or play it and reply */
+function AnswerRows({ items, progressMap, student, flash, dated = false }) {
+  const [openId, setOpenId] = useState(null);
+  return (
+    <ul className="rows voice-list">
+      {items.map((v) => {
+        const key = v.kind + ":" + v.id;
+        const replies = (progressMap[v.sid] || {}).replies || {}, reply = replies[v.id];
+        const isOpen = openId === key;
+        const what = v.kind === "text" ? `Wrote: “${snippet(v.text)}”` : `Voice note, ${mmss(v.secs || 0)}`;
+        const at = v.at ? new Date(v.at) : null;
+        return (
+          <li key={key}>
+            <button className="row-btn" aria-expanded={isOpen} onClick={() => setOpenId(isOpen ? null : key)}>
+              <span className="row-main">
+                <span className="row-title">{dated && at ? fmtDate(isoOf(at)) : v.title || "Homework"}{!v.heard && <span className="new-chip">New</span>}</span>
+                <span className="row-sub">{at ? at.toTimeString().slice(0, 5) + ". " : ""}{what}</span>
+                {reply && <span className="row-sub">Replied{reply.stars ? " " + "★".repeat(reply.stars) : ""}{reply.off > 0 ? `, ${fcfa(reply.off)} off` : ""}</span>}
+              </span>
+              <Icon name={isOpen ? "x" : v.kind === "text" ? "pencil" : "play"} size={16} />
+            </button>
+            {isOpen && <HandInNote v={v} reply={reply} student={student} replies={replies} flash={flash} />}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
 /* One folder per student, by name; inside, their answers under the day they sent them, newest first (the teacher asked, 24 Dec 2026). */
 function VoiceInbox({ notes, progressMap, roster = [], flash }) {
   const [who, setWho] = useState(null);
-  const [openId, setOpenId] = useState(null);
   const list = Object.values(notes).sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")));
   if (!list.length) return <Empty text="When students write or record their homework, their answers show up here." />;
   const byName = (a, b) => String(a.name).localeCompare(String(b.name));
   const people = [...new Set(list.map((v) => v.sid))].map((sid) => {
     const mine = list.filter((v) => v.sid === sid), r = roster.find((x) => x.id === sid) || null;
-    const days = [];
-    mine.forEach((v) => { const day = v.at ? isoOf(new Date(v.at)) : ""; const d = days.find((x) => x.day === day); if (d) d.items.push(v); else days.push({ day, items: [v] }); });
-    return { sid, r, name: (r && r.name) || mine[0].name || "Student", mine, days, fresh: mine.filter((v) => !v.heard).length };
+    return { sid, r, name: (r && r.name) || mine[0].name || "Student", mine, days: byDay(mine, (v) => (v.at ? isoOf(new Date(v.at)) : "")), fresh: mine.filter((v) => !v.heard).length };
   }).sort(byName);
   const none = roster.filter((r) => !people.some((p) => p.sid === r.id)).sort(byName);
   return (
@@ -4689,8 +4786,8 @@ function VoiceInbox({ notes, progressMap, roster = [], flash }) {
           const open = who === p.sid || people.length === 1;
           const last = p.days[0].day;
           return (
-            <li key={p.sid} style={{ "--t": ["var(--c1)", "var(--c2)", "var(--c3)", "var(--star)", "#7B57B8", "#D06A2B"][k % 6] }}>
-              <button className="folder slim" aria-expanded={open} onClick={() => { setWho(open ? null : p.sid); setOpenId(null); }}>
+            <li key={p.sid} style={{ "--t": FOLDER_TINTS[k % FOLDER_TINTS.length] }}>
+              <button className="folder slim" aria-expanded={open} onClick={() => { setWho(open ? null : p.sid); }}>
                 <span className="row-main">
                   <span className="row-title">{p.name}{p.fresh > 0 && <span className="new-chip">{p.fresh} new</span>}</span>
                   <span className="row-sub">{p.mine.length} {p.mine.length === 1 ? "answer" : "answers"}{last ? `. Last one ${fmtDate(last)}` : ""}</span>
@@ -4700,27 +4797,7 @@ function VoiceInbox({ notes, progressMap, roster = [], flash }) {
               {open && p.days.map((d) => (
                 <div key={d.day} className="ans-day">
                   <p className="day-name">{d.day ? longDate(d.day) : "No date"}</p>
-                  <ul className="rows voice-list">
-                    {d.items.map((v) => {
-                      const key = v.kind + ":" + v.id;
-                      const replies = (progressMap[v.sid] || {}).replies || {}, reply = replies[v.id];
-                      const isOpen = openId === key;
-                      const what = v.kind === "text" ? `Wrote: “${snippet(v.text)}”` : `Voice note, ${mmss(v.secs || 0)}`;
-                      return (
-                        <li key={key}>
-                          <button className="row-btn" aria-expanded={isOpen} onClick={() => setOpenId(isOpen ? null : key)}>
-                            <span className="row-main">
-                              <span className="row-title">{v.title || "Homework"}{!v.heard && <span className="new-chip">New</span>}</span>
-                              <span className="row-sub">{v.at ? new Date(v.at).toTimeString().slice(0, 5) + ". " : ""}{what}</span>
-                              {reply && <span className="row-sub">Replied{reply.stars ? " " + "★".repeat(reply.stars) : ""}{reply.off > 0 ? `, ${fcfa(reply.off)} off` : ""}</span>}
-                            </span>
-                            <Icon name={isOpen ? "x" : v.kind === "text" ? "pencil" : "play"} size={16} />
-                          </button>
-                          {isOpen && <HandInNote v={v} reply={reply} student={p.r} replies={replies} flash={flash} />}
-                        </li>
-                      );
-                    })}
-                  </ul>
+                  <AnswerRows items={d.items} progressMap={progressMap} student={p.r} flash={flash} />
                 </div>
               ))}
             </li>
@@ -6164,19 +6241,6 @@ function HomeworkCheck({ lesson, people, hw, voiceList, flash }) {
     </ul>
   );
 }
-function HomeworkToggle({ lesson, people, hw, voiceList, flash }) {
-  const [open, setOpen] = useState(false);
-  const t = hwTally(lesson, people, hw.checks, voiceList);
-  if (!t.total) return null;
-  const label = t.open === t.total ? `Check homework (${t.total})` : `Homework: ${t.done} of ${t.total} done${t.missing ? `, ${t.missing} not done` : ""}`;
-  return (
-    <div className="hw-toggle">
-      <button className="btn ghost sm" aria-expanded={open} onClick={() => setOpen(!open)}><Icon name="clipboard" size={15} />{open ? "Close" : label}</button>
-      {open && <HomeworkCheck lesson={lesson} people={people} hw={hw} voiceList={voiceList} flash={flash} />}
-    </div>
-  );
-}
-
 /* ---------- getting ready: what to print and bring for the next classes ---------- */
 /* What to pack and print for one class, shown when that class is opened on Today. */
 function GetReady({ occ, people, plans, courses }) {
