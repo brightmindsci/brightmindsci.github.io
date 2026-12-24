@@ -284,17 +284,16 @@ var __rest = (this && this.__rest) || function (s, e) {
             discTeacherH: "Your teacher",
             discTeacher: "Your teacher is American and speaks fluent French. Classes are in English, with explanations in French when needed, so everyone feels at ease from day one. Children from age 3, and adults of every level.",
             discClassesH: "The classes",
-            audLittle: "Little ones (3 to 5)", audLittleTxt: "Songs, colours, animals and games to discover English.",
-            audKids: "Children", audKidsTxt: "Speaking, words and reading, step by step, with homework in the app.",
-            audAdults: "Adults", audAdultsTxt: "Everyday English, for work and travel, at your own pace.",
+            audLittle: "Little ones (3 to 5)", audLittleTxt: "Songs, colors, animals and games.",
+            audKids: "Children", audKidsTxt: "Speaking, new words and reading.",
+            audAdults: "Adults", audAdultsTxt: "English for daily life, work and travel.",
             priceAsk: "Prices on WhatsApp",
             discHowH: "How it works",
             discHow1: "A free trial class, to meet and see the level.",
             discHow2: "Classes in small groups or one to one: conversation, games and songs.",
             discHow3: "After each class, the lesson, the words and the homework are in the app.",
             discHow4: "Parents follow the progress: homework, the teacher's replies and what the child can now do.",
-            discProgH: "What students learn", discProgSub: "Examples from the programme. After each class, the teacher ticks what each student can now do.",
-            progLittle: "Little ones", progKids: "Children", progAdults: "Adults", progMore: (n) => `and ${n} more`,
+            discProgH: "What students learn",
             discAppH: "The app, included", discTry: "Try it",
             appWords: "Words with pictures and sound", appGames: "Games: listen and tap, memory", appHw: "Homework, even by voice note", appProgress: "Progress that parents can see",
             discReviewsH: "What families say", discFaqH: "Your questions", discMoreH: "Want to know more?",
@@ -428,17 +427,16 @@ var __rest = (this && this.__rest) || function (s, e) {
             discTeacherH: "Votre professeur",
             discTeacher: "Votre professeur est américain et parle couramment français. Les cours se font en anglais, avec des explications en français quand il le faut : chacun est à l'aise dès le premier jour. Enfants dès 3 ans, et adultes de tous niveaux.",
             discClassesH: "Les cours",
-            audLittle: "Les petits (3 à 5 ans)", audLittleTxt: "Chansons, couleurs, animaux et jeux pour découvrir l'anglais.",
-            audKids: "Les enfants", audKidsTxt: "Parler, les mots et la lecture, pas à pas, avec des devoirs dans l'appli.",
-            audAdults: "Les adultes", audAdultsTxt: "L'anglais de tous les jours, pour le travail et les voyages, à votre rythme.",
+            audLittle: "Les petits (3 à 5 ans)", audLittleTxt: "Chansons, couleurs, animaux et jeux.",
+            audKids: "Les enfants", audKidsTxt: "Parler, apprendre des mots et lire.",
+            audAdults: "Les adultes", audAdultsTxt: "L'anglais du quotidien, du travail et des voyages.",
             priceAsk: "Prix sur WhatsApp",
             discHowH: "Comment ça marche",
             discHow1: "Un cours d'essai gratuit, pour se rencontrer et voir le niveau.",
             discHow2: "Des cours en petits groupes ou en particulier : conversation, jeux et chansons.",
             discHow3: "Après chaque cours, la leçon, les mots et les devoirs sont dans l'appli.",
             discHow4: "Les parents suivent les progrès : les devoirs, les réponses du professeur et ce que l'enfant sait faire.",
-            discProgH: "Ce qu'on apprend", discProgSub: "Des exemples du programme. Après chaque cours, le professeur coche ce que chaque élève sait faire.",
-            progLittle: "Les petits", progKids: "Les enfants", progAdults: "Les adultes", progMore: (n) => (n === 1 ? "et 1 autre" : `et ${n} autres`),
+            discProgH: "Ce qu'on apprend",
             discAppH: "L'appli, incluse", discTry: "Essayer",
             appWords: "Des mots en images et en sons", appGames: "Des jeux : écoute et touche, mémoire", appHw: "Les devoirs, même par message vocal", appProgress: "Des progrès visibles par les parents",
             discReviewsH: "L'avis des familles", discFaqH: "Vos questions", discMoreH: "En savoir plus",
@@ -5646,7 +5644,6 @@ Homework: (the task)`;
     }
     /* ---------- the free trial's showcase for new families: Découvrir (what a new client wants to know) and S'inscrire
        (a level test and a sign-up that becomes a WhatsApp message). Nothing here writes to the database. ---------- */
-    const TRIAL_PROGRAMMES = [["preschool", "progLittle"], ["kids-20", "progKids"], ["adults-10", "progAdults"]];
     const KIDS_TEST = [
         { say: "cat", opts: ["🐶", "🐱", "🐔", "🐟"], ans: 1, pics: true },
         { say: "red", opts: ["🔵", "🟢", "🔴", "🟡"], ans: 2, pics: true },
@@ -5777,8 +5774,6 @@ Homework: (the task)`;
     }
     function TrialDiscover({ join, pay, schedule, counts, onTab, onSignup, onTest }) {
         const { t, lang } = useT();
-        const { data } = useCourses();
-        const [prog, setProg] = useState("kids-20");
         const [more, setMore] = useState("");
         /* the panel opens under the buttons, often below the screen: bring it into view */
         useEffect(() => { const el = more && document.querySelector(".disc-tabs"); if (el)
@@ -5788,17 +5783,6 @@ Homework: (the task)`;
         const methods = pay.methods.map((m) => m.label || m.kind).filter(Boolean);
         const or = lang === "fr" ? " ou " : " or ";
         const methodText = methods.length > 1 ? methods.slice(0, -1).join(", ") + or + methods[methods.length - 1] : methods.join("");
-        const course = data ? data.courses.find((c) => c.id === prog) : null;
-        const units = [];
-        arr(course && course.skills).forEach((s) => {
-            const name = (lang === "fr" ? s.unitFr : s.unit) || s.unit || "";
-            let u = units.find((x) => x.name === name);
-            if (!u) {
-                u = { name, items: [] };
-                units.push(u);
-            }
-            u.items.push(lang === "fr" ? s.fr : s.en);
-        });
         const faqs = [
             [t("faq1q"), t("faq1a")], [t("faq2q"), t("faq2a")], [t("faq3q"), t("faq3a")],
             [t("faq4q"), join.place || t("faq4a")], [t("faq5q"), t("faq5a")], [t("faq6q"), t("faq6a", methodText)],
@@ -5830,14 +5814,11 @@ Homework: (the task)`;
                     React.createElement("span", { className: "step-n" }, k),
                     React.createElement("span", null, t("discHow" + k))))))),
             more === "discProgH" && (React.createElement("div", { className: "disc-panel" },
-                React.createElement("p", { className: "hint" }, t("discProgSub")),
-                React.createElement("div", { className: "chip-pick", role: "group", "aria-label": t("discProgH") }, TRIAL_PROGRAMMES.map(([id, key]) => React.createElement("button", { key: id, type: "button", "aria-pressed": prog === id, onClick: () => setProg(id) }, t(key)))),
-                React.createElement("div", { className: "prog" }, units.map((u) => (React.createElement("div", { key: u.name, className: "prog-unit" },
-                    React.createElement("p", { className: "prog-unit-h" }, u.name),
-                    React.createElement("ul", { className: "prog-list" }, u.items.slice(0, 3).map((x) => React.createElement("li", { key: x },
-                        React.createElement(Icon, { name: "check", size: 16 }),
-                        React.createElement("span", null, x)))),
-                    u.items.length > 3 && React.createElement("p", { className: "muted small prog-more" }, t("progMore", u.items.length - 3)))))))),
+                React.createElement("ul", { className: "learn" }, [["🧸", "audLittle", "audLittleTxt"], ["🎨", "audKids", "audKidsTxt"], ["💼", "audAdults", "audAdultsTxt"]].map(([pic, h, x]) => (React.createElement("li", { key: h },
+                    React.createElement("span", { className: "learn-pic", "aria-hidden": "true" }, pic),
+                    React.createElement("span", null,
+                        React.createElement("strong", null, t(h)),
+                        React.createElement("span", { className: "row-sub" }, t(x))))))))),
             more === "discAppH" && (React.createElement("div", { className: "disc-panel" },
                 React.createElement("ul", { className: "app-feats" }, feats.map(([tab, icon, key]) => (React.createElement("li", { key: key },
                     React.createElement("span", { className: "app-feat-ic" },
