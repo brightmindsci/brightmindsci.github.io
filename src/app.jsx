@@ -119,6 +119,8 @@ const STR = {
     switchUser: "Switch", otherLang: "Français", otherLangName: "Lire en français",
     tabWords: "Vocab", tabHomework: "Homework", tabClasses: "Classes", tabPay: "Pay",
     words: "Vocabulary", noLists: "Your teacher hasn't added any word lists yet.", nWords: (n) => `${n} ${n === 1 ? "word" : "words"}`,
+    picLists: "Words with pictures", verbLists: "Verbs", fromTeacher: "From your teacher", printList: "Print this list",
+    lessonPages: (n) => `Lesson pages (${n})`, lessonHandout: "Print the lesson handout", printPages: (n) => (n === 1 ? "Print this page" : `Print these ${n} pages`),
     allLists: "All lists", flashcards: "Flashcards", quiz: "Quiz", emptyList: "This list has no words yet.",
     tapMeaning: "Tap to see the meaning", ariaFront: (w) => `${w}. Tap to see the meaning.`, ariaBack: (w) => `${w}. Tap to see the English word.`,
     xOfY: (a, b) => `${a} of ${b}`, hearSentence: "Hear the sentence", hearWord: "Hear the word", back: "Back", mix: "Mix", next: "Next",
@@ -257,6 +259,8 @@ const STR = {
     switchUser: "Changer", otherLang: "English", otherLangName: "Read in English",
     tabWords: "Vocab", tabHomework: "Devoirs", tabClasses: "Cours", tabPay: "Payer",
     words: "Vocabulaire", noLists: "Votre professeur n'a pas encore ajouté de liste de mots.", nWords: (n) => `${n} mot${n > 1 ? "s" : ""}`,
+    picLists: "Mots en images", verbLists: "Verbes", fromTeacher: "De votre professeur", printList: "Imprimer cette liste",
+    lessonPages: (n) => `Pages de la leçon (${n})`, lessonHandout: "Imprimer la fiche de la leçon", printPages: (n) => (n === 1 ? "Imprimer cette page" : `Imprimer ces ${n} pages`),
     allLists: "Toutes les listes", flashcards: "Cartes", quiz: "Quiz", emptyList: "Cette liste n'a pas encore de mots.",
     tapMeaning: "Touchez pour voir la traduction", ariaFront: (w) => `${w}. Touchez pour voir la traduction.`, ariaBack: (w) => `${w}. Touchez pour voir le mot anglais.`,
     xOfY: (a, b) => `${a} sur ${b}`, hearSentence: "Écouter la phrase", hearWord: "Écouter le mot", back: "Retour", mix: "Mélanger", next: "Suivant",
@@ -1599,7 +1603,7 @@ function Quiz({ deck }) {
   );
 }
 
-function Study({ deck, onBack, backLabel }) {
+function Study({ deck, onBack, backLabel, print = null }) {
   const { t } = useT();
   const [mode, setMode] = useState("cards");
   const games = deck.cards.filter((c) => c.pic).length >= 4;
@@ -1617,32 +1621,61 @@ function Study({ deck, onBack, backLabel }) {
         : mode === "listen" && games ? <ListenTap key={deck.id} deck={deck} />
         : mode === "memory" && games ? <Memory key={deck.id} deck={deck} />
         : mode === "quiz" ? <Quiz deck={deck} /> : <Flashcards cards={deck.cards} />}
+      {print && mode === "cards" && <div className="lib-print"><PrintLink file={print} name={deck.title}>{t("printList")}</PrintLink></div>}
     </section>
   );
 }
 
-function WordsStudent({ decks, me }) {
+/* The ready-made lists in courses.json (pictures and verbs) are in everyone's Vocab, whatever their group. A list the
+   teacher already gave under the same name isn't shown twice. */
+function readyLists(data, lang, shown = []) {
+  const have = new Set(shown.map((d) => d.title));
+  return arr(data && data.wordLists).filter((w) => !have.has(w.title)).map((w) => ({
+    id: w.id, ready: true, pictures: !!w.kids, title: (lang === "fr" && w.titleFr) || w.title.replace(/ \(pictures\)$/, ""), group: EVERYONE,
+    cards: arr(w.cards).map((c, k) => ({ id: w.id + "-" + k, en: c.en, fr: c.fr, ex: c.ex || "", ...(c.pic ? { pic: c.pic } : {}) })),
+  }));
+}
+function DeckRows({ decks, onOpen, sub }) {
+  return (
+    <ul className="rows">
+      {decks.map((d) => (
+        <li key={d.id}>
+          <button className="row-btn" onClick={() => onOpen(d.id)}>
+            {d.pictures && <span className="row-pic" aria-hidden="true">{d.cards[0].pic}</span>}
+            <span className="row-main"><span className="row-title">{d.title}</span><span className="row-sub">{sub(d)}</span></span>
+            <Icon name="right" />
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+function ReadyLists({ lists, onOpen, sub }) {
+  const { t } = useT();
+  return [["picLists", lists.filter((d) => d.pictures)], ["verbLists", lists.filter((d) => !d.pictures)]].filter(([, l]) => l.length).map(([k, l]) => (
+    <div key={k} className="day-block"><p className="day-name">{t(k)}</p><DeckRows decks={l} onOpen={onOpen} sub={sub} /></div>
+  ));
+}
+const deckPrint = (deck) => (deck.ready ? `lists/${deck.id}` : null);
+
+function WordsStudent({ decks, me, ready = true }) {
   const { t, lang } = useT();
+  const { data } = useCourses();
   const [openId, setOpenId] = useState(null);
   const visible = decks.filter((d) => forGroup(d.group, me.group));
-  const deck = decks.find((d) => d.id === openId);
-  if (deck) return <Study deck={deck} onBack={() => setOpenId(null)} />;
+  const lists = ready ? readyLists(data, lang, visible) : [];
+  const deck = [...decks, ...lists].find((d) => d.id === openId);
+  const open = (id) => { setOpenId(id); window.scrollTo(0, 0); };
+  const sub = (d) => t("nWords", d.cards.length);
+  if (deck) return <Study deck={deck} print={deckPrint(deck)} onBack={() => setOpenId(null)} />;
   return (
     <section>
       <h2 className="h">{t("words")}</h2>
       {me.level && <p className="level-chip">{t("yourLevel", levelName(me.level, lang))}</p>}
-      {visible.length === 0 ? <Empty text={t("noLists")} /> : (
-        <ul className="rows">
-          {visible.map((d) => (
-            <li key={d.id}>
-              <button className="row-btn" onClick={() => setOpenId(d.id)}>
-                <span className="row-main"><span className="row-title">{d.title}</span><span className="row-sub">{t("nWords", d.cards.length)}</span></span>
-                <Icon name="right" />
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+      {visible.length === 0 && lists.length === 0 && <Empty text={t("noLists")} />}
+      {visible.length > 0 && lists.length > 0 && <p className="day-name">{t("fromTeacher")}</p>}
+      {visible.length > 0 && <DeckRows decks={visible} onOpen={open} sub={sub} />}
+      <ReadyLists lists={lists} onOpen={open} sub={sub} />
     </section>
   );
 }
@@ -1735,7 +1768,11 @@ function DeckEditor({ deck, groups, onBack, onPractice, onChange, onDelete }) {
 function WordsTeacher({ decks, groups, saveDecks, openId, setOpenId, sample, embedded = false }) {
   const [practice, setPractice] = useState(false);
   const [newTitle, setNewTitle] = useState("");
+  const { data } = useCourses();
+  const lists = readyLists(data, "en");
   const deck = decks.find((d) => d.id === openId);
+  const readyDeck = !deck && lists.find((d) => d.id === openId);
+  if (readyDeck) return <Study deck={readyDeck} print={deckPrint(readyDeck)} onBack={() => setOpenId(null)} />;
   if (deck && practice) return <Study deck={deck} backLabel="Back to editing" onBack={() => setPractice(false)} />;
   if (deck) {
     return (
@@ -1768,26 +1805,47 @@ function WordsTeacher({ decks, groups, saveDecks, openId, setOpenId, sample, emb
           saveDecks([d, ...decks]); setPractice(false); setOpenId(d.id);
           return true;
         }} />
-      {decks.length === 0 ? <Empty text="Make a word list and your students can practice it with flashcards and quizzes." /> : (
-        <ul className="rows">
-          {decks.map((d) => (
-            <li key={d.id}>
-              <button className="row-btn" onClick={() => { setPractice(false); setOpenId(d.id); }}>
-                <span className="row-main">
-                  <span className="row-title">{d.title}</span>
-                  <span className="row-sub">{d.cards.length} words, for {d.group || EVERYONE}</span>
-                </span>
-                <Icon name="right" />
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+      {decks.length === 0 ? <Empty text="Make a word list and your students can practice it with flashcards and quizzes." />
+        : <DeckRows decks={decks} onOpen={(id) => { setPractice(false); setOpenId(id); }} sub={(d) => `${d.cards.length} words, for ${d.group || EVERYONE}`} />}
+      {lists.length > 0 && <p className="hint" style={{ marginTop: 20 }}>Every student has the lists below in their Vocab. Open one to practice or print it.</p>}
+      <ReadyLists lists={lists} onOpen={(id) => { setPractice(false); setOpenId(id); window.scrollTo(0, 0); }} sub={(d) => `${d.cards.length} words, for ${EVERYONE}`} />
     </section>
   );
 }
 
 /* ---------- lessons & homework ---------- */
+/* The Library lesson a class lesson came from: lesson.plan is "<courseId>/<itemId>". Lessons saved before 24 Dec 2026 have
+   no plan, so they are matched by the title and notes the Library filled in, and only when nothing else fits. */
+function planItemOf(l, data) {
+  const all = arr(data && data.courses).flatMap((c) => arr(c.items).map((it) => ({ key: `${c.id}/${it.id}`, it })));
+  if (l.plan) return all.find((x) => x.key === l.plan) || null;
+  const same = all.filter((x) => x.it.send && x.it.send.title === l.title && String(x.it.send.notes || "").trim() === String(l.notes || "").trim());
+  return l.notes && same.length === 1 ? same[0] : null;
+}
+/* The pages of a lesson its students can open and print. Teacher pages and certificates stay in the Library:
+   sheets.student lists the page numbers for students when it isn't all of them, and those have their own "-student" PDF. */
+function LessonPages({ lesson }) {
+  const { t } = useT();
+  const { data } = useCourses();
+  const [open, setOpen] = useState(false);
+  const f = useMemo(() => planItemOf(lesson, data), [lesson, data]);
+  if (!f || (!f.it.sheets && !f.it.send)) return null;
+  if (!f.it.sheets) return <div className="lesson-pages"><PrintLink file={`${f.key}-handout`} name={lesson.title}>{t("lessonHandout")}</PrintLink></div>;
+  const { file, pages, student } = f.it.sheets;
+  const nums = student || pages.map((_, k) => k + 1);
+  if (!nums.length) return null;
+  return (
+    <div className="lesson-pages">
+      <button className="btn ghost sm" aria-expanded={open} onClick={() => setOpen((o) => !o)}><Icon name="print" size={16} />{t("lessonPages", nums.length)}</button>
+      {open && (
+        <div className="sheets">
+          <ul className="sheet-row">{nums.map((n) => <li key={n}><img src={`sheets/${file}-${n}.webp`} alt="" width="360" height="509" /><span>{pages[n - 1]}</span></li>)}</ul>
+          <PrintLink early main file={`sheets/${file}${student ? "-student" : ""}`} name={lesson.title}>{t("printPages", nums.length)}</PrintLink>
+        </div>
+      )}
+    </div>
+  );
+}
 function LessonEntry({ lesson: l, teacher = false, isDone = false, onToggle, onEdit, onDelete, onSaveToLibrary, voice, hwCheck = null }) {
   const { t, lang } = useT();
   const [libLevel, setLibLevel] = useState(null);
@@ -1803,6 +1861,7 @@ function LessonEntry({ lesson: l, teacher = false, isDone = false, onToggle, onE
         {teacher && <p className="muted small">For {lessonGroups(l).join(", ")}</p>}
         {l.notes && <p className="notes">{l.notes}</p>}
         {!teacher && <PracticeSay items={practiceItems(l.notes)} />}
+        <LessonPages lesson={l} />
         {l.homework && (
           <div className="hw">
             <p className="hw-head">{t("homework")}{l.due && <span>{t("due", fmtDate(l.due, lang))}</span>}</p>
@@ -1906,7 +1965,7 @@ function LessonsTeacher({ lessons, groups, saveLessons, flash, sample, db, userI
     const b = blank();
     pending.current = opt.studentId && opt.planId ? { studentId: opt.studentId, planId: opt.planId } : null;
     setMode("lessons");
-    setForm({ ...b, groups: opt.group ? [opt.group] : b.groups, title: p.title || "", notes: p.notes || "", homework: p.homework || "" });
+    setForm({ ...b, groups: opt.group ? [opt.group] : b.groups, title: p.title || "", notes: p.notes || "", homework: p.homework || "", ...(p.plan ? { plan: p.plan } : {}) });
     window.scrollTo(0, 0);
   };
   const sorted = [...lessons].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
@@ -1926,7 +1985,7 @@ function LessonsTeacher({ lessons, groups, saveLessons, flash, sample, db, userI
       )}
       {mode === "words" ? <WordsTeacher embedded decks={decks} groups={groups} saveDecks={saveDecks} openId={openDeck} setOpenId={setOpenDeck} sample={sample} />
         : mode === "voice" ? <VoiceInbox notes={voiceNotes} progressMap={progressMap} flash={flash} /> : mode === "library" ? (
-        <CourseLibrary key={libKey} startNav={libKey === 0 && start ? start.nav : null} progressMap={progressMap} saved={lib.items} onUse={usePlan} decks={decks} saveDecks={saveDecks} groups={groups} flash={flash} roster={roster} plansH={plansH}
+        <CourseLibrary key={libKey} startNav={libKey === 0 && start ? start.nav : null} progressMap={progressMap} saved={lib.items} onUse={usePlan} flash={flash} roster={roster} plansH={plansH}
           onRemoveSaved={(id) => lib.remove(id).catch(() => flash("That didn't save. Check your connection and try again."))} />
       ) : (
         <>
@@ -3373,52 +3432,6 @@ function Md({ text }) {
   );
 }
 
-function WordListOffers({ lists, decks, saveDecks, groups, flash }) {
-  const [openId, setOpenId] = useState(null);
-  const [group, setGroup] = useState(EVERYONE);
-  const added = (w) => decks.some((d) => d.title === w.title);
-  const add = (w) => {
-    const cards = arr(w.cards).map((c) => { const x = { id: uid(), en: String(c.en || ""), fr: String(c.fr || ""), ex: String(c.ex || "") }; if (c.pic) x.pic = String(c.pic); return x; }).filter((c) => c.en && c.fr);
-    saveDecks([{ id: uid(), title: w.title, group, cards }, ...decks]);
-    setOpenId(null);
-    flash(`${w.title} is in Lessons, Vocab now, for ${group}.`);
-  };
-  const parts = [["Picture lists for kids", lists.filter((w) => w.kids)], ["More word lists", lists.filter((w) => !w.kids)]].filter(([, l]) => l.length);
-  return (
-    <div className="day-block">
-      <p className="day-name">Word lists</p>
-      <p className="hint">Ready-made lists with the French. Add one and your students can practice it with flashcards and quizzes. Lists with pictures also get two games for kids: Listen and Memory.</p>
-      {parts.map(([label, part]) => (
-        <div key={label}>
-          <p className="sub-h">{label}</p>
-          <ul className="rows">
-            {part.map((w) => (
-              <li key={w.id} className="lib-row">
-                <div className="row-main">
-                  <span className="row-title">{w.kids && arr(w.cards)[0] && <span aria-hidden="true">{arr(w.cards)[0].pic} </span>}{w.title}</span>
-                  <span className="row-sub">{arr(w.cards).length} words. {w.about}</span>
-                </div>
-                <div className="pay-actions">
-                  <PrintLink file={`lists/${w.id}`} name={w.title} label={`Print ${w.title}`}>Print</PrintLink>
-                  {added(w) ? <span className="muted small"><Icon name="check" size={15} /> In Words</span>
-                    : openId !== w.id && <button className="btn sm" onClick={() => { setGroup(groups[1] || EVERYONE); setOpenId(w.id); }}>Add to Vocab</button>}
-                </div>
-                {openId === w.id && (
-                  <div className="inline-add lib-add">
-                    <select className="inp" aria-label={`Who ${w.title} is for`} value={group} onChange={(e) => setGroup(e.target.value)}><GroupOptions groups={groups} /></select>
-                    <button className="btn sm" onClick={() => add(w)}>Add</button>
-                    <button className="btn ghost sm" onClick={() => setOpenId(null)}>Cancel</button>
-                  </div>
-                )}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 /* Each student's own list of lessons: data/users/{uid}/plans/{studentId} = { items: [{ id, course, item } | { id, custom: { title, notes, homework } }, used?] } */
 /* Each student's lesson list: data/users/{uid}/money/plans/{studentId} (a collection needs an odd number of path parts). */
 function usePlans(db, userId) {
@@ -3729,7 +3742,7 @@ function AddLessons({ student, courses, have, onAddItems, onAddCustom, onBack })
   );
 }
 
-function CourseLibrary({ saved, onUse, onRemoveSaved, decks, saveDecks, groups, flash, roster = [], plansH, progressMap = {}, startNav = null }) {
+function CourseLibrary({ saved, onUse, onRemoveSaved, flash, roster = [], plansH, progressMap = {}, startNav = null }) {
   const { status, data, retry } = useCourses();
   const [nav, setNav] = useState(() => startNav || { view: "home" });
   const [q, setQ] = useState("");
@@ -3766,7 +3779,7 @@ function CourseLibrary({ saved, onUse, onRemoveSaved, decks, saveDecks, groups, 
     }
     const f = findItem(p.course, p.item);
     if (!f) return { p, missing: true, title: "A lesson that's no longer in the library", from: "" };
-    return { p, title: f.it.title, from: f.c.title, body: f.it.body, pdf: `${f.c.id}/${f.it.id}`, sheets: f.it.sheets, handout: f.it.send, send: f.it.send || { title: lessonTopic(f.it.title), notes: "", homework: "" } };
+    return { p, title: f.it.title, from: f.c.title, body: f.it.body, pdf: `${f.c.id}/${f.it.id}`, sheets: f.it.sheets, handout: f.it.send, send: { ...(f.it.send || { title: lessonTopic(f.it.title), notes: "", homework: "" }), plan: `${f.c.id}/${f.it.id}` } };
   });
   const savePlan = (sid, items, msg) => plansH.save(sid, items).then(() => { if (msg) flash(msg); }, fail);
   const appendTo = (sid, list) => {
@@ -3906,8 +3919,8 @@ function CourseLibrary({ saved, onUse, onRemoveSaved, decks, saveDecks, groups, 
           kicker={item.section} title={item.title} body={item.body}
           actions={(
             <>
-              {item.send && <button className="btn" onClick={() => onUse(item.send)}>Use for a class</button>}
-              {item.send && <p className="hint">Opens a new lesson with the words and home practice filled in, ready to pick the group and save for your students.</p>}
+              {item.send && <button className="btn" onClick={() => onUse({ ...item.send, plan: `${course.id}/${item.id}` })}>Use for a class</button>}
+              {item.send && <p className="hint">Opens a new lesson with the words and home practice filled in, ready to pick the group and save for your students. They can print its pages too, but not your teacher page.</p>}
               {plansOn && isLessonItem(item) && <AddToStudent roster={students} onAdd={(sid) => appendTo(sid, [{ course: course.id, item: item.id }])} />}
             </>
           )}
@@ -3996,7 +4009,6 @@ function CourseLibrary({ saved, onUse, onRemoveSaved, decks, saveDecks, groups, 
               </ul>
             </div>
           ))}
-          {data.wordLists.length > 0 && <WordListOffers lists={data.wordLists} decks={decks} saveDecks={saveDecks} groups={groups} flash={flash} />}
           {savedBlock}
         </>
       )}
@@ -4989,7 +5001,7 @@ function TrialWords({ decks, me }) {
     return !re || !shared.some((x) => re.test(String(x.title || "")));
   });
   const all = [...shared, ...builtIn];
-  return <WordsStudent decks={all} me={me} />;
+  return <WordsStudent decks={all} me={me} ready={false} />;
 }
 /* Recording works, but stays on the phone. A sample reply shows what the teacher sends back. */
 function TrialReply() {

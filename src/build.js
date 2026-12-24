@@ -74,7 +74,7 @@ console.log("built: app.js", js.length, "bytes; app.css", css.length);
 // Every lesson's own pages (sheets) must have its PDF and one preview picture per page.
 JSON.parse(fs.readFileSync(coursesPath, "utf8")).courses.forEach((c) => c.items.forEach((it) => {
   if (!it.sheets) return;
-  [`${it.sheets.file}.pdf`, ...it.sheets.pages.map((_, k) => `${it.sheets.file}-${k + 1}.webp`)].forEach((f) => {
+  [`${it.sheets.file}.pdf`, ...((it.sheets.student || []).length ? [`${it.sheets.file}-student.pdf`] : []), ...it.sheets.pages.map((_, k) => `${it.sheets.file}-${k + 1}.webp`)].forEach((f) => {
     if (!fs.existsSync(out + "/sheets/" + f)) { console.error("missing sheets/" + f + " for " + it.title); process.exitCode = 1; }
   });
 }));
