@@ -1,0 +1,59 @@
+// Run by .github/workflows/homework-alert.yml: finds homework answers the teacher hasn't been told about and notifies their phone.
+// The log is public, so it must never print a name, a title or anything from the database.
+const crypto = require("crypto");
+const PROJECT = process.env.FB_PROJECT || "brightminds-3a9d6";
+const TOKEN_URL = process.env.TOKEN_URL || "https://oauth2.googleapis.com/token";
+const FCM = process.env.FCM_URL || "https://fcm.googleapis.com";
+const DOCS = `${process.env.FS_URL || "https://firestore.googleapis.com"}/v1/projects/${PROJECT}/databases/(default)/documents`;
+
+const str = (d, k) => ((d.fields || {})[k] || {}).stringValue || "";
+const flag = (d, k) => !!((d.fields || {})[k] || {}).booleanValue;
+let pass = "";
+async function call(url, method = "GET", body) {
+  const r = await fetch(url, { method, headers: { authorization: "Bearer " + pass, "content-type": "application/json" }, body: body && JSON.stringify(body) });
+  if (!r.ok && r.status !== 404) throw new Error("answer " + r.status);
+  return r.status === 404 ? null : r.json();
+}
+async function signIn(key) {
+  const enc = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
+  const now = Math.floor(Date.now() / 1000);
+  const head = enc({ alg: "RS256", typ: "JWT" }) + "." + enc({ iss: key.email, scope: "https://www.googleapis.com/auth/datastore https://www.googleapis.com/auth/firebase.messaging", aud: "https://oauth2.googleapis.com/token", iat: now - 30, exp: now + 600 });
+  const sig = crypto.sign("RSA-SHA256", Buffer.from(head), key.key).toString("base64url");
+  const r = await fetch(TOKEN_URL, { method: "POST", body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion: head + "." + sig }) });
+  if (!r.ok) throw new Error("the key was refused");
+  pass = (await r.json()).access_token;
+}
+/* the last three days are enough: older answers were seen or told already */
+const query = (from, field, op, value) => call(DOCS + ":runQuery", "POST", { structuredQuery: { from: [{ collectionId: from }], where: { fieldFilter: { field: { fieldPath: field }, op, value: { stringValue: value } } } } })
+  .then((rows) => rows.map((x) => x.document).filter(Boolean));
+
+async function main() {
+  if (!process.env.PUSH_KEY) return "not set up yet";
+  let key;
+  try { key = JSON.parse(process.env.PUSH_KEY); } catch (e) { throw new Error("PUSH_KEY is not the text the app copies"); }
+  await signIn(key);
+  const phones = await query("push", "sid", "EQUAL", "teacher");
+  /* lets the app show that this is running */
+  await call(`${DOCS}/push/robot`, "PATCH", { fields: { sid: { stringValue: "robot" }, at: { stringValue: new Date().toISOString() } } });
+  if (!phones.length) return "no phone to tell";
+  const since = new Date(Date.now() - 3 * 864e5).toISOString();
+  const found = (await Promise.all(["answers", "voice"].map((c) => query(c, "at", "GREATER_THAN", since)))).flat().filter((d) => !flag(d, "heard") && !flag(d, "told"));
+  const by = new Map();
+  found.forEach((d) => { const k = str(d, "sid"); by.set(k, [...(by.get(k) || []), d]); });
+  for (const [sid, list] of by) {
+    const titles = [...new Set(list.map((d) => str(d, "title")).filter(Boolean))];
+    const data = { title: `${str(list[0], "name") || "A student"} sent homework`, body: titles.join(", ").slice(0, 200), tag: "ans-" + sid + "-" + list[0].name.split("/").pop(), lang: "en", open: "answers" };
+    let sent = 0;
+    for (const p of phones) {
+      const token = str(p, "token");
+      if (!token) continue;
+      const r = await fetch(`${FCM}/v1/projects/${PROJECT}/messages:send`, { method: "POST", headers: { authorization: "Bearer " + pass, "content-type": "application/json" }, body: JSON.stringify({ message: { token, data, webpush: { headers: { Urgency: "high", TTL: "259200" } } } }) });
+      if (r.ok) sent++;
+      else if (r.status === 404) await fetch(`${DOCS}/push/${p.name.split("/").pop()}`, { method: "DELETE", headers: { authorization: "Bearer " + pass } }); // the app was removed from that phone
+    }
+    /* marked only once a phone has it, so a failed send is tried again; exists: don't bring back an answer deleted meanwhile */
+    if (sent) await Promise.all(list.map((d) => call(`${DOCS}/${d.name.split("/documents/")[1]}?updateMask.fieldPaths=told&currentDocument.exists=true`, "PATCH", { fields: { told: { booleanValue: true } } }).catch(() => null)));
+  }
+  return "checked";
+}
+main().then((x) => console.log(x), (e) => { console.error("Failed: " + e.message); process.exitCode = 1; });

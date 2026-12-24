@@ -1548,6 +1548,100 @@ var __rest = (this && this.__rest) || function (s, e) {
         }));
         return new Set((list.length ? await pushSend(k.data(), list) : []).map((x) => x.sid)).size;
     }
+    /* The other way round, a student's answer to the teacher's phone: students can't hold the sending key, so a small job on GitHub
+       (.github/workflows/homework-alert.yml) looks every few minutes. This turns it on for this phone and gives the key to GitHub. */
+    const TEACHER_PHONE = { id: "teacher", code: "" };
+    const REPO_SECRET = "https://github.com/brightmindsci/brightmindsci.github.io/settings/secrets/actions/new";
+    function AnswerAlerts({ keyDoc, robot, onChange, flash }) {
+        const [on, setOn] = useState(() => !!pushState().on.teacher);
+        const [key, setKey] = useState("");
+        const [busy, setBusy] = useState(false);
+        const [err, setErr] = useState("");
+        useEffect(() => { keyDoc.get().then((d) => { const k = d.exists ? d.data() : null; if (k)
+            setKey(JSON.stringify({ email: k.email, key: k.key })); }, () => { }); }, []);
+        const live = on && pushOk() && Notification.permission === "granted";
+        useEffect(() => { if (live && pushState().on.teacher !== todayISO())
+            pushSave(TEACHER_PHONE, "en").catch(() => { }); }, []);
+        const start = async () => {
+            setErr("");
+            if (!pushOk()) {
+                setErr("This browser can't show notifications. On an iPhone, open Bright Minds from your home screen first.");
+                return;
+            }
+            const asked = Notification.requestPermission();
+            setBusy(true);
+            try {
+                if ((await asked) !== "granted") {
+                    setErr("Your phone is blocking notifications for Bright Minds. Allow them in its settings.");
+                    return;
+                }
+                await within(pushSave(TEACHER_PHONE, "en"), 25000);
+                setOn(true);
+                onChange();
+            }
+            catch (x) {
+                setErr("That didn't work. Check your connection and try again.");
+            }
+            finally {
+                setBusy(false);
+            }
+        };
+        const stop = async () => {
+            setBusy(true);
+            setErr("");
+            try {
+                await within(pushStop(TEACHER_PHONE), 10000);
+                setOn(false);
+                onChange();
+                flash("Off for this phone.");
+            }
+            catch (x) {
+                setErr("That didn't work. Check your connection and try again.");
+            }
+            finally {
+                setBusy(false);
+            }
+        };
+        const seen = robot ? new Date(robot) : null;
+        return (React.createElement("div", { className: "ans-alerts" },
+            React.createElement("p", { className: "sub-h", style: { marginTop: 18 } }, "When a student sends homework"),
+            live && seen ? (React.createElement("p", { className: "note" },
+                "On for this phone. You get a notification a few minutes after a student sends an answer, from 6 in the morning to 11 at night. Last check: ",
+                React.createElement("strong", null,
+                    fmtDate(isoOf(seen)),
+                    ", ",
+                    seen.toTimeString().slice(0, 5)))) : React.createElement("p", { className: "hint", style: { marginTop: 0 } }, "Your phone tells you when a student writes or records their homework."),
+            !live && React.createElement("div", { className: "pay-actions" },
+                React.createElement("button", { className: "btn sm", onClick: start, disabled: busy }, busy ? "Turning on..." : "Tell me on this phone")),
+            live && !seen && (React.createElement("ol", { className: "install-steps" },
+                React.createElement("li", null,
+                    React.createElement("span", { className: "step-n", "aria-hidden": "true" }, "\u2713"),
+                    React.createElement("div", null,
+                        React.createElement("p", null, "This phone is ready."))),
+                React.createElement("li", null,
+                    React.createElement("span", { className: "step-n", "aria-hidden": "true" }, "2"),
+                    React.createElement("div", null,
+                        React.createElement("p", null, "Copy the key, then open GitHub. It is the page where your site is kept."),
+                        React.createElement("div", { className: "pay-actions" },
+                            React.createElement(CopyButton, { text: key, label: "Copy the key", caption: "Copy the key" }),
+                            React.createElement("a", { className: "btn ghost sm", href: REPO_SECRET, target: "_blank", rel: "noopener noreferrer" }, "Open GitHub")))),
+                React.createElement("li", null,
+                    React.createElement("span", { className: "step-n", "aria-hidden": "true" }, "3"),
+                    React.createElement("div", null,
+                        React.createElement("p", null,
+                            "In ",
+                            React.createElement("strong", null, "Name"),
+                            ", type ",
+                            React.createElement("strong", null, "PUSH_KEY"),
+                            ". In ",
+                            React.createElement("strong", null, "Secret"),
+                            ", paste the key. Tap ",
+                            React.createElement("strong", null, "Add secret"),
+                            "."),
+                        React.createElement("p", { className: "hint" }, "Paste it only there, never in a message. This page says \"On\" after the first check, usually within 15 minutes."))))),
+            live && React.createElement("button", { className: "link", onClick: stop, disabled: busy }, "Stop on this phone"),
+            err && React.createElement("p", { className: "err", role: "alert" }, err)));
+    }
     /* Business, Settings: the teacher turns notifications on once */
     function NotifySetup({ userId, user, settings, saveSettings, flash }) {
         const [phones, setPhones] = useState(null); // null while checking, false when the rules are not in place yet
@@ -1642,10 +1736,11 @@ var __rest = (this && this.__rest) || function (s, e) {
             phones === null || hasKey === null ? React.createElement("p", { className: "hint" }, "Checking...") : phones === "offline" ? React.createElement("p", { className: "hint" }, "You're offline. Open this page again with a connection.") : ready ? (React.createElement(React.Fragment, null,
                 React.createElement("p", { className: "note" },
                     "On. When you add homework, students who turned notifications on get one on their phone. Students with them on: ",
-                    React.createElement("strong", null, new Set(phones.map((p) => p.sid)).size)),
+                    React.createElement("strong", null, new Set(phones.map((p) => p.sid).filter((x) => x !== "teacher" && x !== "robot")).size)),
                 React.createElement("div", { className: "pay-actions" },
                     React.createElement("button", { className: "btn sm", onClick: tryIt, disabled: busy }, "Try it on this phone"),
-                    React.createElement("button", { className: "btn ghost sm", onClick: off, disabled: busy }, "Turn off")))) : (React.createElement(React.Fragment, null,
+                    React.createElement("button", { className: "btn ghost sm", onClick: off, disabled: busy }, "Turn off")),
+                React.createElement(AnswerAlerts, { keyDoc: keyDoc, robot: (phones.find((p) => p.sid === "robot") || {}).at, onChange: () => setN(n + 1), flash: flash }))) : (React.createElement(React.Fragment, null,
                 React.createElement("p", { className: "hint", style: { marginTop: 0 } }, "Set up once, about 5 minutes. Then students get a notification when you add homework."),
                 React.createElement("ol", { className: "install-steps" },
                     React.createElement("li", null,
@@ -7205,19 +7300,29 @@ Homework: (the task)`;
            A student who already has a code, or the teacher, keeps their own view. */
         /* a tap on a notification opens Homework */
         useEffect(() => {
-            const go = () => { if (ls.get("bm:role") !== "teacher") {
-                setTab("homework");
+            const go = (what) => {
+                if ((ls.get("bm:role") === "teacher") !== (what === "answers"))
+                    return;
+                if (what === "answers") {
+                    setFileOf(null);
+                    setBizOpen(false);
+                    setJump({ lessons: { mode: "voice" }, at: Date.now() });
+                    setTab("lessons");
+                }
+                else
+                    setTab("homework");
                 window.scrollTo(0, 0);
-            } };
-            if (window.location.hash === "#homework") {
+            };
+            const hash = window.location.hash.slice(1);
+            if (hash === "homework" || hash === "answers") {
                 try {
                     history.replaceState(null, "", window.location.pathname + window.location.search);
                 }
                 catch (e) { /* ignore */ }
-                go();
+                go(hash);
             }
-            const onMsg = (e) => { if (e.data && e.data.open === "homework")
-                go(); };
+            const onMsg = (e) => { if (e.data && (e.data.open === "homework" || e.data.open === "answers"))
+                go(e.data.open); };
             if (!navigator.serviceWorker)
                 return undefined;
             navigator.serviceWorker.addEventListener("message", onMsg);
