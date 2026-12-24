@@ -775,3 +775,4 @@ button.class-top>svg{flex:none;color:var(--ink-soft);transition:transform .15s}
 .learn strong,.learn .row-sub{display:block}
 .price-n.two{font-size:19px;letter-spacing:-.02em}.price-where{font-size:13px;font-weight:700}
 @media (max-width:340px){.price-n.two{font-size:15px}}
+.price-cards li:first-child:nth-last-child(odd){grid-column:1/-1}

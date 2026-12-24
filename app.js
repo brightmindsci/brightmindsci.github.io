@@ -519,14 +519,15 @@ var __rest = (this && this.__rest) || function (s, e) {
        their English texts, and the higher price for one-to-one classes at the student's home, come from here. */
     const OFFER_EXTRA = {
         "Cours particuliers": { titleEn: "One-to-one classes", note: "2 cours par semaine, 1 heure", noteEn: "2 classes a week, 1 hour", priceHome: 65000 },
-        "Groupe en ligne (3 à 4 personnes)": { titleEn: "Online group (3 to 4 people)", noteEn: "2 classes a week, per person" },
         "Cours individuel en ligne": { titleEn: "Online one-to-one", noteEn: "2 classes a week" },
         "Groupe en personne": { titleEn: "In-person group", noteEn: "2 classes during the week" },
     };
+    /* the online group: the teacher had it taken off on 24 Dec 2026; their next save of the Join page drops it for good */
+    const OFFERS_OFF = ["v0zex9h4h2"];
     const fullOffer = (o) => (o && o.titleEn === undefined ? Object.assign(Object.assign({}, o), (OFFER_EXTRA[String(o.title || "").trim()] || {})) : o);
     function normJoin(j) {
         j = j && typeof j === "object" ? j : {};
-        return { intro: String(j.intro || ""), contact: String(j.contact || ""), offers: arr(j.offers).filter(Boolean).map(fullOffer), groups: arr(j.groups),
+        return { intro: String(j.intro || ""), contact: String(j.contact || ""), offers: arr(j.offers).filter((o) => o && !OFFERS_OFF.includes(o.id)).map(fullOffer), groups: arr(j.groups),
             about: String(j.about || ""), place: String(j.place || ""),
             highlights: arr(j.highlights).map((x) => String(x || "").trim()).filter(Boolean).slice(0, 4),
             reviews: arr(j.reviews).filter((r) => r && String(r.text || "").trim()) };
@@ -5425,7 +5426,6 @@ Homework: (the task)`;
     /* ---------- join page ---------- */
     const DEFAULT_OFFERS = [
         { title: "Cours particuliers", price: 50000, per: "pack", note: "2 cours par semaine, 1 heure, à domicile ou à l'école" },
-        { title: "Groupe en ligne (3 à 4 personnes)", price: 30000, per: "pack", note: "2 cours par semaine, par personne" },
         { title: "Cours individuel en ligne", price: 40000, per: "pack", note: "2 cours par semaine" },
     ];
     function JoinSettings({ join, saveJoin, groups: allGroups, roster, pay, flash }) {
