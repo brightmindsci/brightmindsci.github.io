@@ -797,7 +797,18 @@ var __rest = (this && this.__rest) || function (s, e) {
                 batch.set(db.doc("students/" + r.code), studentDoc(r));
         });
         batch.set(db.doc("site/content"), { groupCounts: groupCountsOf(next), updated: new Date().toISOString() }, { mergeFields: ["groupCounts", "updated"] });
-        return batch.commit();
+        /* the tortoise is kept under the code, so it moves with a new one and goes with a removed student */
+        const moves = prev.map((r) => [r, next.find((x) => x.id === r.id)]).filter(([r, x]) => !x || x.code !== r.code);
+        return batch.commit().then(() => { moves.forEach(([r, x]) => moveTort(r, x).catch(() => { })); });
+    }
+    async function moveTort(r, to) {
+        const ref = FB.db.doc("tort/" + r.code);
+        const s = await ref.get();
+        if (!s.exists)
+            return;
+        if (to)
+            await FB.db.doc("tort/" + to.code).set(s.data(), { merge: true });
+        await ref.delete();
     }
     /* Moving in: the backup file made from the Claude version. Running it twice is safe. */
     const CONTENT_KEYS = ["decks", "lessons", "schedule", "pay", "notices", "settings", "changes", "join"];
@@ -1391,7 +1402,7 @@ var __rest = (this && this.__rest) || function (s, e) {
        A student's phone turns them on and leaves its address in push/{id}. When the teacher saves new homework, the teacher's
        own phone sends the notification through Firebase Cloud Messaging: there is no server. The sending key is a Firebase
        service account key that the teacher picks once; it lives only in the private data/users/{uid}/push. */
-    const DB_RULES = "rules_version = '2';\n// Reference copy. The live rules are in the Firebase console (Firestore, Rules), with the teacher's real\n// Google address in place of TEACHER_GOOGLE_ADDRESS. Never commit the real address: this repository is public.\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    function isTeacher() {\n      return request.auth != null\n        && request.auth.token.email_verified == true\n        && request.auth.token.email.lower() in ['TEACHER_GOOGLE_ADDRESS'];\n    }\n    // A student's voice note: only for a real student code, and only these fields.\n    function validVoice(d) {\n      return d.keys().hasOnly(['sid', 'code', 'name', 'group', 'title', 'lessonId', 'mime', 'secs', 'parts', 'at'])\n        && d.code is string && d.code.size() <= 10\n        && exists(/databases/$(database)/documents/students/$(d.code))\n        && get(/databases/$(database)/documents/students/$(d.code)).data.id == d.sid\n        && d.parts is int && d.parts >= 1 && d.parts <= 6\n        && d.secs is number && d.secs <= 180\n        && d.title is string && d.title.size() <= 200\n        && d.name is string && d.name.size() <= 120\n        && d.mime is string && d.mime.size() <= 40\n        && d.at is string && d.at.size() <= 40;\n    }\n    // A student's written homework answer: only for a real student code, and only these fields.\n    function validAnswer(d) {\n      return d.keys().hasOnly(['sid', 'code', 'name', 'group', 'title', 'lessonId', 'text', 'at'])\n        && d.code is string && d.code.size() <= 10\n        && exists(/databases/$(database)/documents/students/$(d.code))\n        && get(/databases/$(database)/documents/students/$(d.code)).data.id == d.sid\n        && d.text is string && d.text.size() > 0 && d.text.size() <= 2000\n        && d.title is string && d.title.size() <= 200\n        && d.lessonId is string && d.lessonId.size() <= 60\n        && d.name is string && d.name.size() <= 120\n        && d.group is string && d.group.size() <= 120\n        && d.at is string && d.at.size() <= 40;\n    }\n    function validPush(d) {\n      return d.keys().hasOnly(['sid', 'code', 'token', 'lang', 'at'])\n        && d.code is string && d.code.size() <= 10\n        && exists(/databases/$(database)/documents/students/$(d.code))\n        && get(/databases/$(database)/documents/students/$(d.code)).data.id == d.sid\n        && d.token is string && d.token.size() > 20 && d.token.size() <= 1000\n        && d.lang in ['en', 'fr']\n        && d.at is string && d.at.size() <= 40;\n    }\n    match /site/content {\n      allow read: if true;\n      allow write: if isTeacher();\n    }\n    match /students/{code} {\n      allow get: if true;\n      allow list, write: if isTeacher();\n    }\n    match /progress/{sid} {\n      allow get: if true;\n      allow list, write: if isTeacher();\n    }\n    match /voice/{vid} {\n      allow create: if isTeacher() || validVoice(request.resource.data);\n      allow read, update, delete: if isTeacher();\n      match /parts/{n} {\n        allow create: if n in ['0', '1', '2', '3', '4', '5']\n          && existsAfter(/databases/$(database)/documents/voice/$(vid))\n          && request.resource.data.keys().hasOnly(['d'])\n          && request.resource.data.d is string\n          && request.resource.data.d.size() <= 700000;\n        allow read, delete: if isTeacher();\n      }\n    }\n    match /answers/{aid} {\n      allow create: if isTeacher() || validAnswer(request.resource.data);\n      allow read, update, delete: if isTeacher();\n    }\n    // An anonymous count of the free trial's level tests: who it was for and the level, nothing else.\n    match /tests/{tid} {\n      allow create: if request.resource.data.keys().hasAll(['who', 'level', 'at'])\n        && request.resource.data.keys().hasOnly(['who', 'level', 'at'])\n        && request.resource.data.who in ['child', 'adult']\n        && request.resource.data.level in ['starter', 'elem', 'inter']\n        && request.resource.data.at is string && request.resource.data.at.size() <= 40;\n      allow read, delete: if isTeacher();\n    }\n    // A phone that asked for homework notifications: only for a real student code, and only these fields.\n    // Nobody but the teacher can read them; the random id is known only to that phone, so it can turn them off.\n    match /push/{pid} {\n      allow create, update: if isTeacher() || validPush(request.resource.data);\n      allow delete: if pid.size() >= 20;\n      allow read: if isTeacher();\n    }\n    match /data/users/{uid}/{rest=**} {\n      allow read, write: if isTeacher() && request.auth.uid == uid;\n    }\n  }\n}\n";
+    const DB_RULES = "rules_version = '2';\n// Reference copy. The live rules are in the Firebase console (Firestore, Rules), with the teacher's real\n// Google address in place of TEACHER_GOOGLE_ADDRESS. Never commit the real address: this repository is public.\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    function isTeacher() {\n      return request.auth != null\n        && request.auth.token.email_verified == true\n        && request.auth.token.email.lower() in ['TEACHER_GOOGLE_ADDRESS'];\n    }\n    // A student's voice note: only for a real student code, and only these fields.\n    function validVoice(d) {\n      return d.keys().hasOnly(['sid', 'code', 'name', 'group', 'title', 'lessonId', 'mime', 'secs', 'parts', 'at'])\n        && d.code is string && d.code.size() <= 10\n        && exists(/databases/$(database)/documents/students/$(d.code))\n        && get(/databases/$(database)/documents/students/$(d.code)).data.id == d.sid\n        && d.parts is int && d.parts >= 1 && d.parts <= 6\n        && d.secs is number && d.secs <= 180\n        && d.title is string && d.title.size() <= 200\n        && d.name is string && d.name.size() <= 120\n        && d.mime is string && d.mime.size() <= 40\n        && d.at is string && d.at.size() <= 40;\n    }\n    // A student's written homework answer: only for a real student code, and only these fields.\n    function validAnswer(d) {\n      return d.keys().hasOnly(['sid', 'code', 'name', 'group', 'title', 'lessonId', 'text', 'at'])\n        && d.code is string && d.code.size() <= 10\n        && exists(/databases/$(database)/documents/students/$(d.code))\n        && get(/databases/$(database)/documents/students/$(d.code)).data.id == d.sid\n        && d.text is string && d.text.size() > 0 && d.text.size() <= 2000\n        && d.title is string && d.title.size() <= 200\n        && d.lessonId is string && d.lessonId.size() <= 60\n        && d.name is string && d.name.size() <= 120\n        && d.group is string && d.group.size() <= 120\n        && d.at is string && d.at.size() <= 40;\n    }\n    function validPush(d) {\n      return d.keys().hasOnly(['sid', 'code', 'token', 'lang', 'at'])\n        && d.code is string && d.code.size() <= 10\n        && exists(/databases/$(database)/documents/students/$(d.code))\n        && get(/databases/$(database)/documents/students/$(d.code)).data.id == d.sid\n        && d.token is string && d.token.size() > 20 && d.token.size() <= 1000\n        && d.lang in ['en', 'fr']\n        && d.at is string && d.at.size() <= 40;\n    }\n    function validTort(code, d) {\n      return code.size() <= 10\n        && exists(/databases/$(database)/documents/students/$(code))\n        && get(/databases/$(database)/documents/students/$(code)).data.id == d.sid\n        && d.keys().hasOnly(['sid', 'days', 'sent', 'vocab', 'seen', 'at'])\n        && d.get('days', []) is list && d.get('days', []).size() <= 2000\n        && d.get('sent', []) is list && d.get('sent', []).size() <= 1000\n        && d.get('vocab', []) is list && d.get('vocab', []).size() <= 500\n        && d.get('seen', 0) is int && d.get('seen', 0) >= 0 && d.get('seen', 0) <= 10\n        && d.at is string && d.at.size() <= 40;\n    }\n    match /site/content {\n      allow read: if true;\n      allow write: if isTeacher();\n    }\n    match /students/{code} {\n      allow get: if true;\n      allow list, write: if isTeacher();\n    }\n    match /progress/{sid} {\n      allow get: if true;\n      allow list, write: if isTeacher();\n    }\n    match /voice/{vid} {\n      allow create: if isTeacher() || validVoice(request.resource.data);\n      allow read, update, delete: if isTeacher();\n      match /parts/{n} {\n        allow create: if n in ['0', '1', '2', '3', '4', '5']\n          && existsAfter(/databases/$(database)/documents/voice/$(vid))\n          && request.resource.data.keys().hasOnly(['d'])\n          && request.resource.data.d is string\n          && request.resource.data.d.size() <= 700000;\n        allow read, delete: if isTeacher();\n      }\n    }\n    match /answers/{aid} {\n      allow create: if isTeacher() || validAnswer(request.resource.data);\n      allow read, update, delete: if isTeacher();\n    }\n    // An anonymous count of the free trial's level tests: who it was for and the level, nothing else.\n    match /tests/{tid} {\n      allow create: if request.resource.data.keys().hasAll(['who', 'level', 'at'])\n        && request.resource.data.keys().hasOnly(['who', 'level', 'at'])\n        && request.resource.data.who in ['child', 'adult']\n        && request.resource.data.level in ['starter', 'elem', 'inter']\n        && request.resource.data.at is string && request.resource.data.at.size() <= 40;\n      allow read, delete: if isTeacher();\n    }\n    // A phone that asked for homework notifications: only for a real student code, and only these fields.\n    // Nobody but the teacher can read them; the random id is known only to that phone, so it can turn them off.\n    match /push/{pid} {\n      allow create, update: if isTeacher() || validPush(request.resource.data);\n      allow delete: if pid.size() >= 20;\n      allow read: if isTeacher();\n    }\n    // A student's tortoise (leaves and days of practice), kept under their code so it follows them to a new phone.\n    match /tort/{code} {\n      allow get: if true;\n      allow create, update: if isTeacher() || validTort(code, request.resource.data);\n      allow list, delete: if isTeacher();\n    }\n    match /data/users/{uid}/{rest=**} {\n      allow read, write: if isTeacher() && request.auth.uid == uid;\n    }\n  }\n}\n";
     const PUSH_SDK = "https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js";
     const pushOk = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
     const pushState = () => { const p = ls.get("bm:push", {}) || {}; return { id: p.id || "", on: p.on || {} }; };
@@ -1554,6 +1565,69 @@ var __rest = (this && this.__rest) || function (s, e) {
         }));
         return new Set((list.length ? await pushSend(k.data(), list) : []).map((x) => x.sid)).size;
     }
+    async function copyText(text) {
+        try {
+            await navigator.clipboard.writeText(text);
+            return true;
+        }
+        catch (e) {
+            const box = document.createElement("textarea");
+            box.value = text;
+            box.readOnly = true;
+            box.style.cssText = "position:fixed;top:0;left:0;opacity:0;font-size:16px";
+            document.body.appendChild(box);
+            box.focus();
+            box.setSelectionRange(0, text.length);
+            let ok = false;
+            try {
+                ok = document.execCommand("copy");
+            }
+            catch (x) {
+                ok = false;
+            }
+            box.remove();
+            return ok;
+        }
+    }
+    const rulesFor = (user) => DB_RULES.replace(/^\/\/.*\n/gm, "").replace("['TEACHER_GOOGLE_ADDRESS']", () => "['" + String((user && user.email) || "").toLowerCase() + "']");
+    /* On Today, only while the database's rules are older than the app: the teacher pastes the new ones once.
+       It looks at the newest collection; when a change adds another, look at that one instead and change the sentence. */
+    function RulesUpdate({ user, flash }) {
+        const [need, setNeed] = useState(false);
+        const [copied, setCopied] = useState(false);
+        const [err, setErr] = useState("");
+        const look = () => FB.db.collection("tort").limit(1).get({ source: "server" }).then(() => false, (e) => e.code === "permission-denied");
+        useEffect(() => { let on = true; look().then((x) => on && setNeed(x)); return () => { on = false; }; }, []);
+        if (!need)
+            return null;
+        const copy = async () => { setErr(""); const ok = await copyText(rulesFor(user)); setCopied(ok); if (!ok)
+            setErr("Your phone didn't let me copy. Close Bright Minds, open it again, and try once more."); };
+        const check = async () => {
+            setErr("");
+            if (await look()) {
+                setErr("Not yet. If you tapped Publish, wait a minute and tap here again.");
+                return;
+            }
+            setNeed(false);
+            flash("Done. Your students' tortoises are saved.");
+        };
+        return (React.createElement("div", { className: "one-step" },
+            React.createElement("p", { className: "one-step-n" }, "Save your students' tortoises"),
+            !copied ? (React.createElement(React.Fragment, null,
+                React.createElement("p", null, "One time only, about a minute. First, copy the new rules."),
+                React.createElement("button", { className: "btn", onClick: copy }, "Copy"))) : (React.createElement(React.Fragment, null,
+                React.createElement("p", { className: "copied-ok", role: "status" },
+                    React.createElement(Icon, { name: "check", size: 18 }),
+                    "Copied"),
+                React.createElement("p", null,
+                    "Open the page. Delete everything in the big box, paste, then tap ",
+                    React.createElement("strong", null, "Publish"),
+                    "."),
+                React.createElement("a", { className: "btn", href: "https://console.firebase.google.com/project/" + CONFIG.firebase.projectId + "/firestore/rules", target: "_blank", rel: "noopener noreferrer" }, "Open the page"),
+                React.createElement("button", { className: "btn ghost sm", onClick: check }, "I tapped Publish"),
+                React.createElement("button", { className: "btn ghost sm", onClick: copy }, "Copy again"))),
+            err && React.createElement("p", { className: "err", role: "alert" }, err)));
+    }
     /* The other way round, a student's answer to the teacher's phone: students can't hold the sending key, so a small job on GitHub
        (.github/workflows/homework-alert.yml) looks every few minutes. This turns it on for this phone and gives the key to GitHub. */
     const TEACHER_PHONE = { id: "teacher", code: "" };
@@ -1618,27 +1692,7 @@ var __rest = (this && this.__rest) || function (s, e) {
         const [copied, setCopied] = useState(false);
         const copyKey = async () => {
             setErr("");
-            let ok = false;
-            try {
-                await navigator.clipboard.writeText(key);
-                ok = true;
-            }
-            catch (e) {
-                const box = document.createElement("textarea");
-                box.value = key;
-                box.readOnly = true;
-                box.style.cssText = "position:fixed;top:0;left:0;opacity:0;font-size:16px";
-                document.body.appendChild(box);
-                box.focus();
-                box.setSelectionRange(0, key.length);
-                try {
-                    ok = document.execCommand("copy");
-                }
-                catch (x) {
-                    ok = false;
-                }
-                box.remove();
-            }
+            const ok = await copyText(key);
             setCopied(ok);
             if (!ok)
                 setErr("Your phone didn't let me copy. Close Bright Minds, open it again, and tap Copy once more.");
@@ -1693,7 +1747,7 @@ var __rest = (this && this.__rest) || function (s, e) {
             keyDoc.get().then((d) => on && setHasKey(d.exists), () => on && setHasKey(false));
             return () => { on = false; };
         }, [n]);
-        const rules = DB_RULES.replace(/^\/\/.*\n/gm, "").replace("['TEACHER_GOOGLE_ADDRESS']", () => "['" + String((user && user.email) || "").toLowerCase() + "']");
+        const rules = rulesFor(user);
         const pick = async (e) => {
             const f = e.target.files && e.target.files[0];
             e.target.value = "";
@@ -2452,8 +2506,9 @@ var __rest = (this && this.__rest) || function (s, e) {
     }
     /* ---------- the student's tortoise: a light game around homework and Vocab ----------
        The teacher asked for something "kind of like Duolingo", "just a bit" (24 Dec 2026). Leaves make it grow and never go down;
-       the flame counts days in a row. Kept on the phone, per student, in bm:tort:<id> = { days, sent, vocab, seen };
-       the teacher's stars come from the student's progress record, so nothing new is stored in the database. */
+       the flame counts days in a row. Kept on the phone, per student, in bm:tort:<id> = { days, sent, vocab, seen }, and online in
+       tort/{code} so a new phone brings it back (useTortSync): the two are always added together, never replaced;
+       the teacher's stars come from the student's progress record. */
     /* egg, baby, curious, scholar, queen: the same tortoise as the app icon */
     const TORT_ART = ["<g transform=\"translate(256 430) scale(0.85) translate(-256 -430)\"><ellipse cx=\"256\" cy=\"424\" rx=\"120\" ry=\"16\" fill=\"#0002\"/><path d=\"M256 120c80 0 130 110 130 180a130 124 0 0 1-260 0c0-70 50-180 130-180z\" fill=\"#FFF3DA\" stroke=\"#E3AE62\" stroke-width=\"10\"/><circle cx=\"206\" cy=\"250\" r=\"20\" fill=\"#E3AE62\"/><circle cx=\"300\" cy=\"212\" r=\"15\" fill=\"#E3AE62\"/><circle cx=\"310\" cy=\"320\" r=\"24\" fill=\"#E3AE62\"/><circle cx=\"216\" cy=\"350\" r=\"14\" fill=\"#E3AE62\"/></g>", "<g transform=\"translate(256 430) scale(0.68) translate(-256 -430)\"><ellipse cx=\"250\" cy=\"420\" rx=\"170\" ry=\"16\" fill=\"#0002\"/><path d=\"M92 352q-40 2-54 26q34 10 66-4z\" fill=\"#5BA64C\"/><rect x=\"128\" y=\"340\" width=\"66\" height=\"78\" rx=\"28\" fill=\"#5BA64C\"/><rect x=\"292\" y=\"340\" width=\"66\" height=\"78\" rx=\"28\" fill=\"#5BA64C\"/><path d=\"M318 356q58 0 66-74l72 20q-8 92-112 92z\" fill=\"#7CC36A\"/><circle cx=\"406\" cy=\"236\" r=\"82\" fill=\"#7CC36A\"/><path d=\"M78 362C78 232 146 150 226 150s148 82 148 212z\" fill=\"#C98A3C\"/><path d=\"M226 178l50 34v56l-50 32-50-32v-56z\" fill=\"#E3AE62\" stroke=\"#9A6426\" stroke-width=\"10\" stroke-linejoin=\"round\"/><path d=\"M276 212l44-10M276 268l70 34M226 300v58M176 268l-70 34M176 212l-44-10M226 178v-26\" stroke=\"#9A6426\" stroke-width=\"10\" stroke-linecap=\"round\"/><rect x=\"62\" y=\"340\" width=\"328\" height=\"36\" rx=\"18\" fill=\"#9A6426\"/><circle cx=\"380\" cy=\"228\" r=\"21\" fill=\"#fff\"/><circle cx=\"440\" cy=\"228\" r=\"21\" fill=\"#fff\"/><circle cx=\"385\" cy=\"231\" r=\"12\" fill=\"#14213D\"/><circle cx=\"444\" cy=\"231\" r=\"12\" fill=\"#14213D\"/><circle cx=\"389\" cy=\"226\" r=\"4\" fill=\"#fff\"/><circle cx=\"448\" cy=\"226\" r=\"4\" fill=\"#fff\"/><path d=\"M388 268q24 24 48 0\" fill=\"none\" stroke=\"#14213D\" stroke-width=\"10\" stroke-linecap=\"round\"/><circle cx=\"360\" cy=\"262\" r=\"12\" fill=\"#F49A8A\"/><circle cx=\"462\" cy=\"262\" r=\"12\" fill=\"#F49A8A\"/></g>", "<g transform=\"translate(256 430) scale(0.85) translate(-256 -430)\"><ellipse cx=\"250\" cy=\"420\" rx=\"170\" ry=\"16\" fill=\"#0002\"/><path d=\"M92 352q-40 2-54 26q34 10 66-4z\" fill=\"#5BA64C\"/><rect x=\"128\" y=\"340\" width=\"66\" height=\"78\" rx=\"28\" fill=\"#5BA64C\"/><rect x=\"292\" y=\"340\" width=\"66\" height=\"78\" rx=\"28\" fill=\"#5BA64C\"/><path d=\"M318 356q58 0 66-74l72 20q-8 92-112 92z\" fill=\"#7CC36A\"/><circle cx=\"406\" cy=\"236\" r=\"74\" fill=\"#7CC36A\"/><path d=\"M78 362C78 232 146 150 226 150s148 82 148 212z\" fill=\"#C98A3C\"/><path d=\"M226 178l50 34v56l-50 32-50-32v-56z\" fill=\"#E3AE62\" stroke=\"#9A6426\" stroke-width=\"10\" stroke-linejoin=\"round\"/><path d=\"M276 212l44-10M276 268l70 34M226 300v58M176 268l-70 34M176 212l-44-10M226 178v-26\" stroke=\"#9A6426\" stroke-width=\"10\" stroke-linecap=\"round\"/><rect x=\"62\" y=\"340\" width=\"328\" height=\"36\" rx=\"18\" fill=\"#9A6426\"/><circle cx=\"380\" cy=\"228\" r=\"21\" fill=\"#fff\"/><circle cx=\"440\" cy=\"228\" r=\"21\" fill=\"#fff\"/><circle cx=\"385\" cy=\"231\" r=\"12\" fill=\"#14213D\"/><circle cx=\"444\" cy=\"231\" r=\"12\" fill=\"#14213D\"/><circle cx=\"389\" cy=\"226\" r=\"4\" fill=\"#fff\"/><circle cx=\"448\" cy=\"226\" r=\"4\" fill=\"#fff\"/><path d=\"M388 268q24 24 48 0\" fill=\"none\" stroke=\"#14213D\" stroke-width=\"10\" stroke-linecap=\"round\"/><circle cx=\"360\" cy=\"262\" r=\"12\" fill=\"#F49A8A\"/><circle cx=\"462\" cy=\"262\" r=\"12\" fill=\"#F49A8A\"/></g>", "<ellipse cx=\"250\" cy=\"420\" rx=\"170\" ry=\"16\" fill=\"#0002\"/><path d=\"M92 352q-40 2-54 26q34 10 66-4z\" fill=\"#5BA64C\"/><rect x=\"128\" y=\"340\" width=\"66\" height=\"78\" rx=\"28\" fill=\"#5BA64C\"/><rect x=\"292\" y=\"340\" width=\"66\" height=\"78\" rx=\"28\" fill=\"#5BA64C\"/><path d=\"M318 356q58 0 66-74l72 20q-8 92-112 92z\" fill=\"#7CC36A\"/><circle cx=\"406\" cy=\"236\" r=\"74\" fill=\"#7CC36A\"/><path d=\"M78 362C78 232 146 150 226 150s148 82 148 212z\" fill=\"#C98A3C\"/><path d=\"M226 178l50 34v56l-50 32-50-32v-56z\" fill=\"#E3AE62\" stroke=\"#9A6426\" stroke-width=\"10\" stroke-linejoin=\"round\"/><path d=\"M276 212l44-10M276 268l70 34M226 300v58M176 268l-70 34M176 212l-44-10M226 178v-26\" stroke=\"#9A6426\" stroke-width=\"10\" stroke-linecap=\"round\"/><rect x=\"62\" y=\"340\" width=\"328\" height=\"36\" rx=\"18\" fill=\"#9A6426\"/><circle cx=\"380\" cy=\"228\" r=\"21\" fill=\"#fff\"/><circle cx=\"440\" cy=\"228\" r=\"21\" fill=\"#fff\"/><circle cx=\"385\" cy=\"231\" r=\"12\" fill=\"#14213D\"/><circle cx=\"444\" cy=\"231\" r=\"12\" fill=\"#14213D\"/><circle cx=\"389\" cy=\"226\" r=\"4\" fill=\"#fff\"/><circle cx=\"448\" cy=\"226\" r=\"4\" fill=\"#fff\"/><path d=\"M388 268q24 24 48 0\" fill=\"none\" stroke=\"#14213D\" stroke-width=\"10\" stroke-linecap=\"round\"/><circle cx=\"360\" cy=\"262\" r=\"12\" fill=\"#F49A8A\"/><circle cx=\"462\" cy=\"262\" r=\"12\" fill=\"#F49A8A\"/><path d=\"M406 118l96 40-96 40-96-40z\" fill=\"#14213D\"/><path d=\"M362 180v22q44 20 88 0v-22l-44 18z\" fill=\"#22345C\"/><path d=\"M490 162v44\" stroke=\"#FFC93C\" stroke-width=\"8\"/><circle cx=\"490\" cy=\"212\" r=\"10\" fill=\"#FFC93C\"/>", "<ellipse cx=\"250\" cy=\"420\" rx=\"170\" ry=\"16\" fill=\"#0002\"/><path d=\"M92 352q-40 2-54 26q34 10 66-4z\" fill=\"#5BA64C\"/><rect x=\"128\" y=\"340\" width=\"66\" height=\"78\" rx=\"28\" fill=\"#5BA64C\"/><rect x=\"292\" y=\"340\" width=\"66\" height=\"78\" rx=\"28\" fill=\"#5BA64C\"/><path d=\"M318 356q58 0 66-74l72 20q-8 92-112 92z\" fill=\"#7CC36A\"/><circle cx=\"406\" cy=\"236\" r=\"74\" fill=\"#7CC36A\"/><path d=\"M78 362C78 232 146 150 226 150s148 82 148 212z\" fill=\"#C98A3C\"/><path d=\"M226 178l50 34v56l-50 32-50-32v-56z\" fill=\"#E3AE62\" stroke=\"#9A6426\" stroke-width=\"10\" stroke-linejoin=\"round\"/><path d=\"M276 212l44-10M276 268l70 34M226 300v58M176 268l-70 34M176 212l-44-10M226 178v-26\" stroke=\"#9A6426\" stroke-width=\"10\" stroke-linecap=\"round\"/><rect x=\"62\" y=\"340\" width=\"328\" height=\"36\" rx=\"18\" fill=\"#9A6426\"/><circle cx=\"380\" cy=\"228\" r=\"21\" fill=\"#fff\"/><circle cx=\"440\" cy=\"228\" r=\"21\" fill=\"#fff\"/><circle cx=\"385\" cy=\"231\" r=\"12\" fill=\"#14213D\"/><circle cx=\"444\" cy=\"231\" r=\"12\" fill=\"#14213D\"/><circle cx=\"389\" cy=\"226\" r=\"4\" fill=\"#fff\"/><circle cx=\"448\" cy=\"226\" r=\"4\" fill=\"#fff\"/><path d=\"M388 268q24 24 48 0\" fill=\"none\" stroke=\"#14213D\" stroke-width=\"10\" stroke-linecap=\"round\"/><circle cx=\"360\" cy=\"262\" r=\"12\" fill=\"#F49A8A\"/><circle cx=\"462\" cy=\"262\" r=\"12\" fill=\"#F49A8A\"/><path d=\"M352 176l-10-74 38 30 26-44 26 44 38-30-10 74z\" fill=\"#FFC93C\" stroke=\"#D99A0B\" stroke-width=\"7\" stroke-linejoin=\"round\"/>"];
     const LEAF = { sent: 3, stars: 2, vocab: 1, day: 1 };
@@ -2480,11 +2535,56 @@ var __rest = (this && this.__rest) || function (s, e) {
             won += LEAF[kind];
         }
         if (!x.days.includes(today)) {
-            x.days = [...x.days, today].slice(-400);
+            x.days = [...x.days, today];
             won += LEAF.day;
         }
         ls.set(tortKey(tortWho), x);
         tortSubs.forEach((f) => f(won));
+    }
+    let tortReady = "guest"; // whose online record has been heard from: "it grew" waits for it, as another phone may have shown it
+    const TORT_LISTS = ["days", "sent", "vocab"];
+    /* keeps this phone and the student's online record the same; without a connection it catches up later */
+    function useTortSync(sid, code) {
+        useEffect(() => {
+            tortReady = sid ? "" : "guest";
+            if (!sid || !code || !FB)
+                return undefined;
+            const ref = FB.db.doc("tort/" + code);
+            const ready = () => { if (tortReady !== sid) {
+                tortReady = sid;
+                tortSubs.forEach((f) => f(0));
+            } };
+            const late = setTimeout(ready, 5000); // no connection
+            let far = null, off = false;
+            const push = () => {
+                if (off || !far)
+                    return;
+                const x = tortOf(sid), more = {};
+                TORT_LISTS.forEach((k) => { const add = x[k].filter((v) => !arr(far[k]).includes(v)); if (add.length)
+                    more[k] = firebase.firestore.FieldValue.arrayUnion(...add); });
+                if ((x.seen || 0) > (far.seen || 0))
+                    more.seen = x.seen;
+                if (Object.keys(more).length)
+                    ref.set(Object.assign(Object.assign({ sid }, more), { at: new Date().toISOString() }), { merge: true }).catch(() => { });
+            };
+            const un = ref.onSnapshot((s) => {
+                far = s.exists ? s.data() || {} : {};
+                const x = tortOf(sid), next = Object.assign({}, x);
+                TORT_LISTS.forEach((k) => { next[k] = [...new Set([...x[k], ...arr(far[k])])]; });
+                if (far.seen !== undefined || x.seen !== undefined)
+                    next.seen = Math.max(far.seen || 0, x.seen || 0);
+                if (stable(next) !== stable(x)) {
+                    ls.set(tortKey(sid), next);
+                    tortSubs.forEach((f) => f(0));
+                }
+                if (!s.metadata.fromCache) {
+                    push();
+                    ready();
+                }
+            }, () => { off = true; ready(); }); // the rules for it aren't published yet: it stays on the phone
+            tortSubs.add(push);
+            return () => { un(); clearTimeout(late); tortSubs.delete(push); };
+        }, [sid, code]);
     }
     function tortScore(x, prog) {
         const replies = Object.values((prog && prog.replies) || {}).filter((r) => r && r.lessonId);
@@ -2509,8 +2609,8 @@ var __rest = (this && this.__rest) || function (s, e) {
         const x = tortOf(me.id), s = tortScore(x, prog), names = t("tortNames");
         useEffect(() => { if (x.seen === undefined)
             ls.set(tortKey(me.id), Object.assign(Object.assign({}, x), { seen: s.stage })); }, []);
-        const grew = x.seen !== undefined && s.stage > x.seen;
-        const ok = () => { ls.set(tortKey(me.id), Object.assign(Object.assign({}, tortOf(me.id)), { seen: s.stage })); bump((n) => n + 1); };
+        const grew = tortReady === me.id && x.seen !== undefined && s.stage > x.seen;
+        const ok = () => { ls.set(tortKey(me.id), Object.assign(Object.assign({}, tortOf(me.id)), { seen: s.stage })); tortSubs.forEach((f) => f(0)); };
         const next = TORT_AT[s.stage + 1];
         const pct = next ? Math.round(((s.leaves - TORT_AT[s.stage]) / (next - TORT_AT[s.stage])) * 100) : 100;
         return (React.createElement("div", { className: "tort" },
@@ -7635,6 +7735,7 @@ Homework: (the task)`;
         const meR = !me ? null : me.id === "guest" ? GUEST : studentRec || null;
         const progDoc = useProgressDoc(!isTeacher && meR && meR.id !== "guest" ? meR.id : null);
         tortWho = !isTeacher && meR ? meR.id : null;
+        useTortSync(!isTeacher && meR && meR.id !== "guest" ? meR.id : null, me && me.code);
         const addVoiceSent = (lessonId, x) => {
             tortDid("sent", lessonId);
             const next = Object.assign(Object.assign({}, voiceSent), { [lessonId]: [...arr(voiceSent[lessonId]), x].slice(-5) });
@@ -7739,7 +7840,9 @@ Homework: (the task)`;
         }
         else if (isTeacher) {
             if (current === "today")
-                screen = (React.createElement(TodayTeacher, { people: people, groups: groups, view: view, records: records, plansH: plansH, hw: hwChecks, voiceList: handIns, money: Object.assign(Object.assign({}, moneyNow), { rewards: rewardsBy }), pay: view.pay, db: db, userId: userId, flash: flash, onFile: openFile, onGo: goTab }));
+                screen = (React.createElement(React.Fragment, null,
+                    React.createElement(RulesUpdate, { user: user, flash: flash }),
+                    React.createElement(TodayTeacher, { people: people, groups: groups, view: view, records: records, plansH: plansH, hw: hwChecks, voiceList: handIns, money: Object.assign(Object.assign({}, moneyNow), { rewards: rewardsBy }), pay: view.pay, db: db, userId: userId, flash: flash, onFile: openFile, onGo: goTab })));
             else if (current === "classes")
                 screen = (React.createElement(React.Fragment, null,
                     React.createElement(NoticesTeacher, { notices: view.notices, groups: groups, saveNotices: saveContent("notices"), flash: flash }),

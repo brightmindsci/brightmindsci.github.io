@@ -43,6 +43,17 @@ service cloud.firestore {
         && d.lang in ['en', 'fr']
         && d.at is string && d.at.size() <= 40;
     }
+    function validTort(code, d) {
+      return code.size() <= 10
+        && exists(/databases/$(database)/documents/students/$(code))
+        && get(/databases/$(database)/documents/students/$(code)).data.id == d.sid
+        && d.keys().hasOnly(['sid', 'days', 'sent', 'vocab', 'seen', 'at'])
+        && d.get('days', []) is list && d.get('days', []).size() <= 2000
+        && d.get('sent', []) is list && d.get('sent', []).size() <= 1000
+        && d.get('vocab', []) is list && d.get('vocab', []).size() <= 500
+        && d.get('seen', 0) is int && d.get('seen', 0) >= 0 && d.get('seen', 0) <= 10
+        && d.at is string && d.at.size() <= 40;
+    }
     match /site/content {
       allow read: if true;
       allow write: if isTeacher();
@@ -86,6 +97,12 @@ service cloud.firestore {
       allow create, update: if isTeacher() || validPush(request.resource.data);
       allow delete: if pid.size() >= 20;
       allow read: if isTeacher();
+    }
+    // A student's tortoise (leaves and days of practice), kept under their code so it follows them to a new phone.
+    match /tort/{code} {
+      allow get: if true;
+      allow create, update: if isTeacher() || validTort(code, request.resource.data);
+      allow list, delete: if isTeacher();
     }
     match /data/users/{uid}/{rest=**} {
       allow read, write: if isTeacher() && request.auth.uid == uid;
