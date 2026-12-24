@@ -347,7 +347,7 @@ var __rest = (this && this.__rest) || function (s, e) {
             pictureN: (k) => `Picture ${k}`, cardN: (k) => `Card ${k}`, pairsFound: (a, b) => `${a} of ${b} pairs`, movesN: (n) => `${n} ${n === 1 ? "try" : "tries"}`,
             allPairs: (n) => `You found all the pairs in ${n} tries!`, memoryHow: "Find each picture and its word. Tap two cards.",
             writeAnswer: "Write my answer", writeAnother: "Write another answer", writeHint: "Type your answer in English. You can also tap the microphone and say it: your words are written for you.",
-            writeLabel: "Your answer", sayToWrite: "Say it", writtenSent: (d) => `Written answer sent to your teacher, ${d}`,
+            tellBtn: "Tell the teacher", tellMsg: (n, x) => `Hello! It's ${n}. I did my homework: ${x}`, writeLabel: "Your answer", sayToWrite: "Say it", writtenSent: (d) => `Written answer sent to your teacher, ${d}`,
             writtenFail: "It didn't send. Check your internet and try again. Your answer is kept on this phone.",
             writtenNotReady: "Written answers aren't switched on yet. Let your teacher know, then try again later. Your answer is kept on this phone.",
             trialWrittenSent: "In the real app, your answer goes to your teacher, who replies here with stars and advice.",
@@ -492,7 +492,7 @@ var __rest = (this && this.__rest) || function (s, e) {
             pictureN: (k) => `Image ${k}`, cardN: (k) => `Carte ${k}`, pairsFound: (a, b) => `${a} paire${a > 1 ? "s" : ""} sur ${b}`, movesN: (n) => `${n} essai${n > 1 ? "s" : ""}`,
             allPairs: (n) => `Tu as trouvé toutes les paires en ${n} essais !`, memoryHow: "Trouve chaque image et son mot. Touche deux cartes.",
             writeAnswer: "Écrire ma réponse", writeAnother: "Écrire une autre réponse", writeHint: "Écrivez votre réponse en anglais. Vous pouvez aussi toucher le micro et la dire : vos mots s'écrivent tout seuls.",
-            writeLabel: "Votre réponse", sayToWrite: "La dire", writtenSent: (d) => `Réponse écrite envoyée au professeur, ${d}`,
+            tellBtn: "Prévenir le professeur", tellMsg: (n, x) => `Bonjour ! C'est ${n}. J'ai fait mon devoir : ${x}`, writeLabel: "Votre réponse", sayToWrite: "La dire", writtenSent: (d) => `Réponse écrite envoyée au professeur, ${d}`,
             writtenFail: "L'envoi n'a pas marché. Vérifiez votre connexion et réessayez. Votre réponse est gardée sur ce téléphone.",
             writtenNotReady: "Les réponses écrites ne sont pas encore activées. Prévenez votre professeur, puis réessayez plus tard. Votre réponse est gardée sur ce téléphone.",
             trialWrittenSent: "Dans la vraie application, votre réponse part chez le professeur, qui répond ici avec des étoiles et des conseils.",
@@ -1604,41 +1604,44 @@ var __rest = (this && this.__rest) || function (s, e) {
         };
         const seen = robot ? new Date(robot) : null;
         return (React.createElement("div", { className: "ans-alerts" },
-            React.createElement("p", { className: "sub-h", style: { marginTop: 18 } }, "When a student sends homework"),
-            live && seen ? (React.createElement("p", { className: "note" },
+            React.createElement("p", { className: "sub-h", style: { marginTop: 18 } }, "When a student does their homework"),
+            !(live && seen) && React.createElement("p", { className: "hint", style: { marginTop: 0 } }, "They get a button that tells you on WhatsApp. You have nothing to set up."),
+            live && seen && (React.createElement("p", { className: "note" },
                 "On for this phone. You get a notification a few minutes after a student sends an answer, from 6 in the morning to 11 at night. Last check: ",
                 React.createElement("strong", null,
                     fmtDate(isoOf(seen)),
                     ", ",
-                    seen.toTimeString().slice(0, 5)))) : React.createElement("p", { className: "hint", style: { marginTop: 0 } }, "Your phone tells you when a student writes or records their homework."),
-            !live && React.createElement("div", { className: "pay-actions" },
-                React.createElement("button", { className: "btn sm", onClick: start, disabled: busy }, busy ? "Turning on..." : "Tell me on this phone")),
-            live && !seen && (React.createElement("ol", { className: "install-steps" },
-                React.createElement("li", null,
-                    React.createElement("span", { className: "step-n", "aria-hidden": "true" }, "\u2713"),
-                    React.createElement("div", null,
-                        React.createElement("p", null, "This phone is ready."))),
-                React.createElement("li", null,
-                    React.createElement("span", { className: "step-n", "aria-hidden": "true" }, "2"),
-                    React.createElement("div", null,
-                        React.createElement("p", null, "Copy the key, then open GitHub. It is the page where your site is kept."),
-                        React.createElement("div", { className: "pay-actions" },
-                            React.createElement(CopyButton, { text: key, label: "Copy the key", caption: "Copy the key" }),
-                            React.createElement("a", { className: "btn ghost sm", href: REPO_SECRET, target: "_blank", rel: "noopener noreferrer" }, "Open GitHub")))),
-                React.createElement("li", null,
-                    React.createElement("span", { className: "step-n", "aria-hidden": "true" }, "3"),
-                    React.createElement("div", null,
-                        React.createElement("p", null,
-                            "In ",
-                            React.createElement("strong", null, "Name"),
-                            ", type ",
-                            React.createElement("strong", null, "PUSH_KEY"),
-                            ". In ",
-                            React.createElement("strong", null, "Secret"),
-                            ", paste the key. Tap ",
-                            React.createElement("strong", null, "Add secret"),
-                            "."),
-                        React.createElement("p", { className: "hint" }, "Paste it only there, never in a message. This page says \"On\" after the first check, usually within 15 minutes."))))),
+                    seen.toTimeString().slice(0, 5)))),
+            !(live && seen) && (React.createElement("details", { className: "more-opt" },
+                React.createElement("summary", null, "Extra: automatic alerts (needs GitHub)"),
+                !live && React.createElement("div", { className: "pay-actions" },
+                    React.createElement("button", { className: "btn sm", onClick: start, disabled: busy }, busy ? "Turning on..." : "Tell me on this phone")),
+                live && !seen && (React.createElement("ol", { className: "install-steps" },
+                    React.createElement("li", null,
+                        React.createElement("span", { className: "step-n", "aria-hidden": "true" }, "\u2713"),
+                        React.createElement("div", null,
+                            React.createElement("p", null, "This phone is ready."))),
+                    React.createElement("li", null,
+                        React.createElement("span", { className: "step-n", "aria-hidden": "true" }, "2"),
+                        React.createElement("div", null,
+                            React.createElement("p", null, "Copy the key, then open GitHub. It is the page where your site is kept."),
+                            React.createElement("div", { className: "pay-actions" },
+                                React.createElement(CopyButton, { text: key, label: "Copy the key", caption: "Copy the key" }),
+                                React.createElement("a", { className: "btn ghost sm", href: REPO_SECRET, target: "_blank", rel: "noopener noreferrer" }, "Open GitHub")))),
+                    React.createElement("li", null,
+                        React.createElement("span", { className: "step-n", "aria-hidden": "true" }, "3"),
+                        React.createElement("div", null,
+                            React.createElement("p", null,
+                                "In ",
+                                React.createElement("strong", null, "Name"),
+                                ", type ",
+                                React.createElement("strong", null, "PUSH_KEY"),
+                                ". In ",
+                                React.createElement("strong", null, "Secret"),
+                                ", paste the key. Tap ",
+                                React.createElement("strong", null, "Add secret"),
+                                "."),
+                            React.createElement("p", { className: "hint" }, "Paste it only there, never in a message. This page says \"On\" after the first check, usually within 15 minutes."))))))),
             live && React.createElement("button", { className: "link", onClick: stop, disabled: busy }, "Stop on this phone"),
             err && React.createElement("p", { className: "err", role: "alert" }, err)));
     }
@@ -3276,6 +3279,19 @@ var __rest = (this && this.__rest) || function (s, e) {
             (rec.error || err) && React.createElement("p", { className: "say-result error", role: "alert" }, rec.error || err)));
     }
     /* Under each homework: the teacher's reply, what was sent, and "Write my answer" / "Record my answer". */
+    /* After sending homework or marking it done, one tap tells the teacher on WhatsApp: nothing to set up (the teacher asked, 24 Dec 2026). */
+    function TellTeacher({ lesson, voice, last }) {
+        const { t } = useT();
+        const mark = last || (voice.doneOn === todayISO() ? "done" + voice.doneOn : "");
+        const [told, setTold] = useState(() => (ls.get("bm:told", {}) || {})[lesson.id] || "");
+        const today = last ? isoOf(new Date(last)) === todayISO() : !!mark;
+        if (!voice.contact || !waDigits(voice.contact) || !mark || !today || told === mark || voice.reply)
+            return null;
+        const tell = () => { const all = ls.get("bm:told", {}) || {}; ls.set("bm:told", Object.assign(Object.assign({}, all), { [lesson.id]: mark })); setTimeout(() => setTold(mark), 1500); };
+        return React.createElement("a", { className: "btn tell-btn", href: waLink(voice.contact, t("tellMsg", voice.me.name, lesson.title)), target: "_blank", rel: "noopener noreferrer", onClick: tell },
+            React.createElement(Icon, { name: "chat", size: 18 }),
+            t("tellBtn"));
+    }
     function HomeworkAnswer({ lesson, voice }) {
         const { t, lang } = useT();
         const [panel, setPanel] = useState("");
@@ -3296,6 +3312,7 @@ var __rest = (this && this.__rest) || function (s, e) {
             lastV && panel !== "voice" && React.createElement("p", { className: "muted small voice-sent" },
                 React.createElement(Icon, { name: "check", size: 14 }),
                 t("voiceSent", day(lastV))),
+            !trial && !panel && React.createElement(TellTeacher, { key: (lastW ? lastW.at : "") + (lastV ? lastV.at : "") + (voice.doneOn || ""), lesson: lesson, voice: voice, last: [lastW, lastV].filter(Boolean).map((x) => String(x.at || "")).filter((x) => x.length > 10).sort().slice(-1)[0] || "" }),
             !panel && (React.createElement("div", { className: "answer-btns" },
                 React.createElement("button", { className: "btn ghost sm", onClick: () => setPanel("write") },
                     React.createElement(Icon, { name: "pencil", size: 16 }),
@@ -3373,7 +3390,7 @@ var __rest = (this && this.__rest) || function (s, e) {
                 t("rewHow"),
                 saved > now ? " " + t("rewAll", fcfa(saved)) : "")));
     }
-    function HomeworkStudent({ lessons, me, st = null, done, onToggle, prog, voiceSent = {}, onVoiceSent, written = {}, onWritten }) {
+    function HomeworkStudent({ lessons, me, st = null, done, onToggle, prog, voiceSent = {}, onVoiceSent, written = {}, onWritten, contact = "" }) {
         const { t } = useT();
         const replies = Object.values((prog && prog.replies) || {});
         const replyFor = (id) => replies.filter((r) => r.lessonId === id).sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")))[0];
@@ -3381,7 +3398,7 @@ var __rest = (this && this.__rest) || function (s, e) {
         return (React.createElement("section", null,
             React.createElement("h2", { className: "h" }, t("homework")),
             me.rewards && prog && React.createElement(RewardCard, { me: me, prog: prog, st: st }),
-            list.length === 0 ? React.createElement(Empty, { text: t("noLessons") }) : (React.createElement("ol", { className: "entries" }, list.map((l) => (React.createElement(LessonEntry, { key: l.id, lesson: l, isDone: !!done[l.id], onToggle: () => onToggle(l.id), voice: l.sample ? { trial: true } : me && me.id !== "guest" ? { me, sent: arr(voiceSent[l.id]), reply: replyFor(l.id), onSent: (x) => onVoiceSent(l.id, x), written: arr(written[l.id]), onWritten: (x) => onWritten(l.id, x) } : null })))))));
+            list.length === 0 ? React.createElement(Empty, { text: t("noLessons") }) : (React.createElement("ol", { className: "entries" }, list.map((l) => (React.createElement(LessonEntry, { key: l.id, lesson: l, isDone: !!done[l.id], onToggle: () => onToggle(l.id), voice: l.sample ? { trial: true } : me && me.id !== "guest" ? { me, contact, doneOn: done[l.id] || "", sent: arr(voiceSent[l.id]), reply: replyFor(l.id), onSent: (x) => onVoiceSent(l.id, x), written: arr(written[l.id]), onWritten: (x) => onWritten(l.id, x) } : null })))))));
     }
     /* ---------- announcements ---------- */
     const activeNotice = (n, today) => !n.until || n.until >= today;
@@ -7609,7 +7626,7 @@ Homework: (the task)`;
             else if (current === "words")
                 screen = React.createElement(WordsStudent, { me: meR });
             else if (current === "homework")
-                screen = React.createElement(HomeworkStudent, { lessons: view.lessons, me: meR, st: st, done: done, onToggle: toggleDone, prog: progDoc, voiceSent: voiceSent, onVoiceSent: addVoiceSent, written: writtenSent, onWritten: addWritten });
+                screen = React.createElement(HomeworkStudent, { lessons: view.lessons, me: meR, st: st, done: done, onToggle: toggleDone, prog: progDoc, voiceSent: voiceSent, onVoiceSent: addVoiceSent, written: writtenSent, onWritten: addWritten, contact: view.join.contact || view.pay.whatsapp });
             else if (current === "progress")
                 screen = React.createElement(ProgressStudent, { me: meR, prog: progDoc });
             else if (current === "pay")
