@@ -611,6 +611,7 @@ a.btn{text-decoration:none}
 
 /* printing (printPage in app.jsx): only .print-root goes on paper, always black on white */
 .lib-print{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.lib-students{display:flex;width:100%;justify-content:center;margin:0 0 20px}
 .print-root{display:none}
 @media print{
   @page{margin:14mm}

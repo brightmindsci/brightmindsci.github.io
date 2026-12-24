@@ -3344,15 +3344,12 @@ function usePlans(db, userId) {
 
 const PLAN_SKIP = ["Start here", "Checklists", "Extras"];
 const isLessonItem = (it) => !PLAN_SKIP.includes(it.section);
-/* the Library's headings, youngest first; gym plans are for school classes, so they never go on a student's list */
-const GYM = "Gym";
-const LIBRARY_LEVELS = [...AUDIENCES, GYM];
 /* these handouts get a box to draw each word instead of a line to write it in French */
 const KID_LEVELS = ["Little kids", "Kids"];
-const isEnglishCourse = (c) => c.level !== GYM;
+/* the Library's headings, youngest first */
 function coursesByLevel(courses) {
-  const levelOf = (c) => (LIBRARY_LEVELS.includes(c.level) ? c.level : "Other");
-  return [...LIBRARY_LEVELS, "Other"].map((level) => ({ level, list: courses.filter((c) => levelOf(c) === level) })).filter((g) => g.list.length);
+  const levelOf = (c) => (AUDIENCES.includes(c.level) ? c.level : "Other");
+  return [...AUDIENCES, "Other"].map((level) => ({ level, list: courses.filter((c) => levelOf(c) === level) })).filter((g) => g.list.length);
 }
 const lessonTopic = (title) => String(title || "").replace(/^(Lesson \d+|Bonus [A-Z]|Week \d+)\s*[–:-]\s*/, "");
 
@@ -3509,7 +3506,7 @@ function AddLessons({ student, courses, have, onAddItems, onAddCustom, onBack })
       <p className="hint">Add a whole course, or tap Pick lessons and tick the ones you want. They go on {student.name}'s list in course order.</p>
       {addBtn && <div className="lib-use">{addBtn}</div>}
       <ul className="rows">
-        {coursesByLevel(courses.filter(isEnglishCourse)).flatMap((g) => g.list).map((c) => {
+        {coursesByLevel(courses).flatMap((g) => g.list).map((c) => {
           const lessons = arr(c.items).filter(isLessonItem);
           const fresh = lessons.filter((it) => !have.has(c.id + "/" + it.id));
           const isOpen = openCourse === c.id;
@@ -3616,6 +3613,31 @@ function CourseLibrary({ saved, onUse, onRemoveSaved, decks, saveDecks, groups, 
     return grp + `${done} of ${es.length} taught` + (nextE ? `. Next: ${nextE.title}` : ". All taught");
   };
 
+  /* the students, behind the Library's My students button */
+  if (nav.view === "students" && plansOn) {
+    return (
+      <section>
+        <button className="back-link" onClick={() => go({ view: "home" })}><Icon name="left" />Library</button>
+        <h3 className="lib-title">My students</h3>
+        {students.length === 0 ? <Empty text="Add your students in the Students tab, and each one gets a list of lessons here." /> : (
+          <>
+            <p className="hint">Tap a student to add lessons or see their list.</p>
+            <ul className="rows">
+              {students.map((r) => (
+                <li key={r.id}>
+                  <button className="row-btn" onClick={() => go({ view: "student", studentId: r.id })}>
+                    <span className="row-main"><span className="row-title">{r.name}</span><span className="row-sub">{studentLine(r)}</span></span>
+                    <Icon name="right" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
+    );
+  }
+
   /* one student's list */
   if ((nav.view === "student" || nav.view === "add" || nav.view === "plan" || nav.view === "skills") && plansOn) {
     const r = roster.find((x) => x.id === nav.studentId);
@@ -3662,7 +3684,7 @@ function CourseLibrary({ saved, onUse, onRemoveSaved, decks, saveDecks, groups, 
     const nextIdx = entries.findIndex((e) => !e.p.used && !e.missing);
     return (
       <section>
-        <button className="back-link" onClick={() => go({ view: "home" })}><Icon name="left" />Library</button>
+        <button className="back-link" onClick={() => go({ view: "students" })}><Icon name="left" />My students</button>
         <h3 className="lib-title">{r.name}</h3>
         <p className="muted lib-about">
           {r.group && r.group !== r.name ? `Group: ${r.group}. ` : ""}
@@ -3713,7 +3735,7 @@ function CourseLibrary({ saved, onUse, onRemoveSaved, decks, saveDecks, groups, 
             <>
               {item.send && <button className="btn" onClick={() => onUse(item.send)}>Use for a class</button>}
               {item.send && <p className="hint">Opens a new lesson with the words and home practice filled in, ready to pick the group and save for your students.</p>}
-              {plansOn && isEnglishCourse(course) && isLessonItem(item) && <AddToStudent roster={students} onAdd={(sid) => appendTo(sid, [{ course: course.id, item: item.id }])} />}
+              {plansOn && isLessonItem(item) && <AddToStudent roster={students} onAdd={(sid) => appendTo(sid, [{ course: course.id, item: item.id }])} />}
             </>
           )}
           prev={items[k - 1]} next={items[k + 1]}
@@ -3784,26 +3806,10 @@ function CourseLibrary({ saved, onUse, onRemoveSaved, decks, saveDecks, groups, 
         ) : <Empty text={`Nothing in your lesson plans matches "${q.trim()}".`} />
       ) : (
         <>
-          {plansOn && (
-            <div className="day-block">
-              <p className="day-name">Your students</p>
-              {students.length === 0 ? <p className="hint">Add your students in the Students tab, and each one gets a list of lessons here.</p> : (
-                <ul className="rows">
-                  {students.map((r) => (
-                    <li key={r.id}>
-                      <button className="row-btn" onClick={() => go({ view: "student", studentId: r.id })}>
-                        <span className="row-main"><span className="row-title">{r.name}</span><span className="row-sub">{studentLine(r)}</span></span>
-                        <Icon name="right" />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          )}
+          {plansOn && <button className="btn ghost lib-students" onClick={() => go({ view: "students" })}><Icon name="users" size={18} />My students</button>}
           {courses.length === 0 ? <Empty text="No lesson plans yet." /> : coursesByLevel(courses).map(({ level, list }) => (
             <div key={level} className="day-block">
-              <p className="day-name">{level === GYM ? "Gym classes" : level}</p>
+              <p className="day-name">{level}</p>
               <ul className="rows">
                 {list.map((c) => (
                   <li key={c.id}>
@@ -5807,7 +5813,7 @@ function TodayTeacher({ people, groups, view, records, plansH, hw, voiceList, mo
           </div>
         ))}
         {who.length > 0 && !nexts.size && plansH.on && (
-          <p className="hint class-hint">No lesson list yet. <button className="link" onClick={() => onGo("lessons", { lessons: { mode: "library", nav: who.length === 1 ? { view: "student", studentId: who[0].id } : { view: "home" } } })}>Add lessons in the Library</button></p>
+          <p className="hint class-hint">No lesson list yet. <button className="link" onClick={() => onGo("lessons", { lessons: { mode: "library", nav: who.length === 1 ? { view: "student", studentId: who[0].id } : { view: "students" } } })}>Add lessons in the Library</button></p>
         )}
         {notes.map(({ r, x }) => (
           <p key={r.id} className="last-note"><span className="muted small">Last time{who.length > 1 ? `, ${r.name}` : ""} ({fmtShort(x.date)})</span>{noteText(x)}</p>

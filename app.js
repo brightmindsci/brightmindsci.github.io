@@ -3567,15 +3567,12 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
     }
     const PLAN_SKIP = ["Start here", "Checklists", "Extras"];
     const isLessonItem = (it) => !PLAN_SKIP.includes(it.section);
-    /* the Library's headings, youngest first; gym plans are for school classes, so they never go on a student's list */
-    const GYM = "Gym";
-    const LIBRARY_LEVELS = [...AUDIENCES, GYM];
     /* these handouts get a box to draw each word instead of a line to write it in French */
     const KID_LEVELS = ["Little kids", "Kids"];
-    const isEnglishCourse = (c) => c.level !== GYM;
+    /* the Library's headings, youngest first */
     function coursesByLevel(courses) {
-        const levelOf = (c) => (LIBRARY_LEVELS.includes(c.level) ? c.level : "Other");
-        return [...LIBRARY_LEVELS, "Other"].map((level) => ({ level, list: courses.filter((c) => levelOf(c) === level) })).filter((g) => g.list.length);
+        const levelOf = (c) => (AUDIENCES.includes(c.level) ? c.level : "Other");
+        return [...AUDIENCES, "Other"].map((level) => ({ level, list: courses.filter((c) => levelOf(c) === level) })).filter((g) => g.list.length);
     }
     const lessonTopic = (title) => String(title || "").replace(/^(Lesson \d+|Bonus [A-Z]|Week \d+)\s*[–:-]\s*/, "");
     /* ---------- printing: a clean black-on-white page, from the phone's or computer's own print screen ---------- */
@@ -3757,7 +3754,7 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
                 student.name,
                 "'s list in course order."),
             addBtn && React.createElement("div", { className: "lib-use" }, addBtn),
-            React.createElement("ul", { className: "rows" }, coursesByLevel(courses.filter(isEnglishCourse)).flatMap((g) => g.list).map((c) => {
+            React.createElement("ul", { className: "rows" }, coursesByLevel(courses).flatMap((g) => g.list).map((c) => {
                 const lessons = arr(c.items).filter(isLessonItem);
                 const fresh = lessons.filter((it) => !have.has(c.id + "/" + it.id));
                 const isOpen = openCourse === c.id;
@@ -3860,6 +3857,22 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
                 return grp + "No lessons yet";
             return grp + `${done} of ${es.length} taught` + (nextE ? `. Next: ${nextE.title}` : ". All taught");
         };
+        /* the students, behind the Library's My students button */
+        if (nav.view === "students" && plansOn) {
+            return (React.createElement("section", null,
+                React.createElement("button", { className: "back-link", onClick: () => go({ view: "home" }) },
+                    React.createElement(Icon, { name: "left" }),
+                    "Library"),
+                React.createElement("h3", { className: "lib-title" }, "My students"),
+                students.length === 0 ? React.createElement(Empty, { text: "Add your students in the Students tab, and each one gets a list of lessons here." }) : (React.createElement(React.Fragment, null,
+                    React.createElement("p", { className: "hint" }, "Tap a student to add lessons or see their list."),
+                    React.createElement("ul", { className: "rows" }, students.map((r) => (React.createElement("li", { key: r.id },
+                        React.createElement("button", { className: "row-btn", onClick: () => go({ view: "student", studentId: r.id }) },
+                            React.createElement("span", { className: "row-main" },
+                                React.createElement("span", { className: "row-title" }, r.name),
+                                React.createElement("span", { className: "row-sub" }, studentLine(r))),
+                            React.createElement(Icon, { name: "right" }))))))))));
+        }
         /* one student's list */
         if ((nav.view === "student" || nav.view === "add" || nav.view === "plan" || nav.view === "skills") && plansOn) {
             const r = roster.find((x) => x.id === nav.studentId);
@@ -3901,9 +3914,9 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
             const done = entries.filter((e) => e.p.used).length;
             const nextIdx = entries.findIndex((e) => !e.p.used && !e.missing);
             return (React.createElement("section", null,
-                React.createElement("button", { className: "back-link", onClick: () => go({ view: "home" }) },
+                React.createElement("button", { className: "back-link", onClick: () => go({ view: "students" }) },
                     React.createElement(Icon, { name: "left" }),
-                    "Library"),
+                    "My students"),
                 React.createElement("h3", { className: "lib-title" }, r.name),
                 React.createElement("p", { className: "muted lib-about" },
                     r.group && r.group !== r.name ? `Group: ${r.group}. ` : "",
@@ -3938,7 +3951,7 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
                 return (React.createElement(LessonPage, { handout: item.send, draw: KID_LEVELS.includes(course.level), backLabel: course.title, onBack: () => go({ view: "course", courseId: course.id }), kicker: item.section, title: item.title, body: item.body, actions: (React.createElement(React.Fragment, null,
                         item.send && React.createElement("button", { className: "btn", onClick: () => onUse(item.send) }, "Use for a class"),
                         item.send && React.createElement("p", { className: "hint" }, "Opens a new lesson with the words and home practice filled in, ready to pick the group and save for your students."),
-                        plansOn && isEnglishCourse(course) && isLessonItem(item) && React.createElement(AddToStudent, { roster: students, onAdd: (sid) => appendTo(sid, [{ course: course.id, item: item.id }]) }))), prev: items[k - 1], next: items[k + 1], onPrev: () => go({ view: "item", courseId: course.id, itemId: items[k - 1].id }), onNext: () => go({ view: "item", courseId: course.id, itemId: items[k + 1].id }) }));
+                        plansOn && isLessonItem(item) && React.createElement(AddToStudent, { roster: students, onAdd: (sid) => appendTo(sid, [{ course: course.id, item: item.id }]) }))), prev: items[k - 1], next: items[k + 1], onPrev: () => go({ view: "item", courseId: course.id, itemId: items[k - 1].id }), onNext: () => go({ view: "item", courseId: course.id, itemId: items[k + 1].id }) }));
             }
         }
         if ((nav.view === "course" || nav.view === "item") && course) {
@@ -3988,16 +4001,11 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
                         React.createElement("span", { className: "row-title" }, it.title),
                         React.createElement("span", { className: "row-sub" }, c.title)),
                     React.createElement(Icon, { name: "right" }))))))) : React.createElement(Empty, { text: `Nothing in your lesson plans matches "${q.trim()}".` })) : (React.createElement(React.Fragment, null,
-                plansOn && (React.createElement("div", { className: "day-block" },
-                    React.createElement("p", { className: "day-name" }, "Your students"),
-                    students.length === 0 ? React.createElement("p", { className: "hint" }, "Add your students in the Students tab, and each one gets a list of lessons here.") : (React.createElement("ul", { className: "rows" }, students.map((r) => (React.createElement("li", { key: r.id },
-                        React.createElement("button", { className: "row-btn", onClick: () => go({ view: "student", studentId: r.id }) },
-                            React.createElement("span", { className: "row-main" },
-                                React.createElement("span", { className: "row-title" }, r.name),
-                                React.createElement("span", { className: "row-sub" }, studentLine(r))),
-                            React.createElement(Icon, { name: "right" }))))))))),
+                plansOn && React.createElement("button", { className: "btn ghost lib-students", onClick: () => go({ view: "students" }) },
+                    React.createElement(Icon, { name: "users", size: 18 }),
+                    "My students"),
                 courses.length === 0 ? React.createElement(Empty, { text: "No lesson plans yet." }) : coursesByLevel(courses).map(({ level, list }) => (React.createElement("div", { key: level, className: "day-block" },
-                    React.createElement("p", { className: "day-name" }, level === GYM ? "Gym classes" : level),
+                    React.createElement("p", { className: "day-name" }, level),
                     React.createElement("ul", { className: "rows" }, list.map((c) => (React.createElement("li", { key: c.id },
                         React.createElement("button", { className: "row-btn", onClick: () => go({ view: "course", courseId: c.id }) },
                             React.createElement("span", { className: "row-main" },
@@ -6076,7 +6084,7 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
                         React.createElement(Icon, { name: "right", size: 16 }))))),
                 who.length > 0 && !nexts.size && plansH.on && (React.createElement("p", { className: "hint class-hint" },
                     "No lesson list yet. ",
-                    React.createElement("button", { className: "link", onClick: () => onGo("lessons", { lessons: { mode: "library", nav: who.length === 1 ? { view: "student", studentId: who[0].id } : { view: "home" } } }) }, "Add lessons in the Library"))),
+                    React.createElement("button", { className: "link", onClick: () => onGo("lessons", { lessons: { mode: "library", nav: who.length === 1 ? { view: "student", studentId: who[0].id } : { view: "students" } } }) }, "Add lessons in the Library"))),
                 notes.map(({ r, x }) => (React.createElement("p", { key: r.id, className: "last-note" },
                     React.createElement("span", { className: "muted small" },
                         "Last time",

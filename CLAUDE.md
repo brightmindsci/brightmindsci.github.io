@@ -22,7 +22,7 @@ The teacher asked that their real name and personal Google address never appear 
 The teacher's lesson plans, shown to the teacher only in Lessons → Library. The file itself is public like the rest of the site, so it holds no student names, client details or term dates.
 
 - Shape: `{ updated, courses: [{ id, title, level, about, items: [{ id, section, sectionIntro?, title, body, send? }] }], wordLists: [{ id, title, about, cards: [{ en, fr, ex }] }] }`. Keep ids stable; items show in file order, grouped by `section`.
-- `level` is the Library heading: Little kids, Kids, Teens, Adults, Conversation or Gym (`LIBRARY_LEVELS`). `Gym` courses are the teacher's school gym plans: they have no `send` or `skills`, and never go on a student's list.
+- `level` is the Library heading: Little kids, Kids, Teens, Adults, or Conversation (`AUDIENCES`). The teacher doesn't want gym plans here, and wants students' names off the Library's first page: they're behind its My students button.
 - `body` is light markdown: `###` headings, `**bold**`, `_italic_`, `- ` and `1. ` lists (indent 2+ spaces for a sub-item), `| tables |` (the first row is the header).
 - `send` is what "Use for a class" fills into a new lesson for students: `{ title, notes, homework }`. Leave it out for pages that aren't a class (routines, checklists, quizzes).
 - A word list's "Add to Vocab" copies it into the site's word lists for the group the teacher picks. Cards may have `pic` (one emoji); lists marked `kids: true` are the picture lists. A word list with 4 or more pictures gets the Listen and Memory games.
