@@ -6182,22 +6182,17 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
             open && React.createElement(HomeworkCheck, { lesson: lesson, people: people, hw: hw, voiceList: voiceList, flash: flash })));
     }
     /* ---------- getting ready: what to print and bring for the next classes ---------- */
-    function GetReady({ occs, people, plans, courses }) {
+    /* What to pack and print for one class, shown when that class is opened on Today. */
+    function GetReady({ occ, people, plans, courses }) {
         const [ticks, setTicks] = useState(() => ls.get("bm:ready", {}) || {});
         const groupsSeen = new Map();
-        occs.forEach((o) => {
-            studentsIn(o.s.group, people).forEach((r) => {
-                const e = nextPlanEntry(plans[r.id], courses);
-                if (!e)
-                    return;
-                const lines = prepLines(e.body);
-                if (!lines.length)
-                    return;
-                const g = groupsSeen.get(e.key) || { e, names: [], when: o, lines };
-                if (!g.names.includes(r.name))
-                    g.names.push(r.name);
-                groupsSeen.set(e.key, g);
-            });
+        studentsIn(occ.s.group, people).forEach((r) => {
+            const e = nextPlanEntry(plans[r.id], courses);
+            if (!e || groupsSeen.has(e.key))
+                return;
+            const lines = prepLines(e.body);
+            if (lines.length)
+                groupsSeen.set(e.key, { e, lines });
         });
         const list = [...groupsSeen.values()];
         if (!list.length)
@@ -6209,29 +6204,22 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
             setTicks(next);
             ls.set("bm:ready", next);
         };
-        return (React.createElement("div", { className: "today-block" },
-            React.createElement("h3", { className: "today-h" }, "Get ready"),
-            React.createElement("p", { className: "hint" }, "From the next lesson on each student's list. Tick things off as you pack."),
-            list.map(({ e, names, when, lines }) => (React.createElement("div", { key: e.key, className: "ready-card" },
-                React.createElement("p", { className: "ready-title" }, e.title),
-                React.createElement("p", { className: "row-sub" },
-                    names.join(", "),
-                    ". ",
-                    when.date === todayISO() ? "Today" : "Tomorrow",
-                    " at ",
-                    when.start),
-                React.createElement("ul", { className: "todo-list" }, lines.map((x, k) => {
-                    const id = e.key + "#" + k;
-                    return (React.createElement("li", { key: id, className: ticks[id] ? "is-done" : "" },
-                        React.createElement("label", { className: "check" },
-                            React.createElement("input", { type: "checkbox", checked: !!ticks[id], onChange: () => toggle(id) }),
-                            React.createElement("span", null,
-                                React.createElement("strong", null,
-                                    x.label,
-                                    ":"),
-                                " ",
-                                mdInline(x.text, id)))));
-                })))))));
+        return (React.createElement("div", { className: "class-ready" }, list.map(({ e, lines }) => (React.createElement("div", { key: e.key },
+            React.createElement("span", { className: "muted small" },
+                "Get ready",
+                list.length > 1 ? `: ${e.title}` : ""),
+            React.createElement("ul", { className: "todo-list" }, lines.map((x, k) => {
+                const id = e.key + "#" + k;
+                return (React.createElement("li", { key: id, className: ticks[id] ? "is-done" : "" },
+                    React.createElement("label", { className: "check" },
+                        React.createElement("input", { type: "checkbox", checked: !!ticks[id], onChange: () => toggle(id) }),
+                        React.createElement("span", null,
+                            React.createElement("strong", null,
+                                x.label,
+                                ":"),
+                            " ",
+                            mdInline(x.text, id)))));
+            })))))));
     }
     /* ---------- one-tap messages to families ---------- */
     const MSG_KINDS = [["reminder", "Class reminder"], ["cancel", "Class cancelled"], ["homework", "Homework reminder"], ["own", "Your own message"]];
@@ -6439,6 +6427,7 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
     function TodayTeacher({ people, groups, view, records, plansH, hw, voiceList, money, pay, db, userId, flash, onFile, onGo }) {
         const [logFor, setLogFor] = useState(null);
         const [mode, setMode] = useState("home");
+        const [open, setOpen] = useState(null);
         const [hwOpen, setHwOpen] = useState(null);
         const [skipped, setSkipped] = useState(() => ls.get("bm:skipLog", []) || []);
         const { data } = useCourses();
@@ -6463,8 +6452,9 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
             .sort((a, b) => String(a.l.due || a.l.date).localeCompare(String(b.l.due || b.l.date)));
         const rows = money.ready && records.ready ? people.map((r) => (Object.assign(Object.assign({}, r), studentPack(r, money.fees, records.payments, records.taken)))) : [];
         const toPay = rows.filter((r) => r.fee > 0 && r.owed > 0).sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
+        const go = (m) => { setMode(m); setLogFor(null); window.scrollTo(0, 0); };
         if (mode === "messages")
-            return React.createElement(FamilyMessages, { people: people, groups: groups, schedule: schedule, changes: changes, lessons: lessons, hw: hw, voiceList: voiceList, onBack: () => { setMode("home"); window.scrollTo(0, 0); } });
+            return React.createElement(FamilyMessages, { people: people, groups: groups, schedule: schedule, changes: changes, lessons: lessons, hw: hw, voiceList: voiceList, onBack: () => go("home") });
         const classCard = (o) => {
             const who = studentsIn(o.s.group, people);
             const a = attFor(o.date);
@@ -6481,54 +6471,58 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
             });
             const notes = who.map((r) => ({ r, x: lastNote(r.id, o.date) })).filter((n) => n.x);
             const id = o.key + "|" + o.date;
-            return (React.createElement("div", { key: id, className: "class-card" + (logged ? " is-logged" : "") },
-                React.createElement("div", { className: "class-top" },
+            const isOpen = open === id || logFor === id;
+            const first = [...nexts.values()][0];
+            return (React.createElement("div", { key: id, className: "class-card" + (logged ? " is-logged" : "") + (isOpen ? " is-open" : "") },
+                React.createElement("button", { className: "class-top", "aria-expanded": isOpen, onClick: () => { if (logFor !== id)
+                        setOpen(isOpen ? null : id); } },
                     React.createElement("span", { className: "class-time" }, o.start),
                     React.createElement("span", { className: "class-main" },
                         React.createElement("span", { className: "row-title" },
                             o.s.group,
                             o.makeup ? " (make-up)" : ""),
-                        React.createElement("span", { className: "row-sub" }, [placeName(o.s), `${o.s.minutes || 60} min`].filter(Boolean).join(", "))),
-                    o.s.link && React.createElement("a", { className: "btn ghost sm", href: o.s.link, target: "_blank", rel: "noopener noreferrer" },
+                        React.createElement("span", { className: "row-sub" }, !isOpen && first ? first.e.title : [placeName(o.s), `${o.s.minutes || 60} min`].filter(Boolean).join(", "))),
+                    logged && React.createElement("span", { className: "class-done", role: "img", "aria-label": "Logged" },
+                        React.createElement(Icon, { name: "check", size: 16 })),
+                    React.createElement(Icon, { name: "right", size: 18 })),
+                isOpen && React.createElement(React.Fragment, null,
+                    o.s.link && React.createElement("a", { className: "btn ghost sm class-join", href: o.s.link, target: "_blank", rel: "noopener noreferrer" },
                         React.createElement(Icon, { name: "video", size: 16 }),
-                        "Join")),
-                who.length > 0 && (React.createElement("div", { className: "class-who" }, who.map((r) => React.createElement("button", { key: r.id, className: "name-chip", onClick: () => onFile(r.id) }, r.name)))),
-                [...nexts.values()].map(({ e, names, r }) => (React.createElement("div", { key: e.key, className: "class-line" },
-                    React.createElement("span", { className: "muted small" },
-                        "Next lesson",
-                        nexts.size > 1 || (who.length > 1 && names.length < who.length) ? ` for ${names.join(", ")}` : ""),
-                    React.createElement("button", { className: "link-row", onClick: () => onGo("lessons", { lessons: { mode: "library", nav: { view: "plan", studentId: r.id, planId: e.p.id } } }) },
-                        React.createElement("span", null, e.title),
-                        React.createElement(Icon, { name: "right", size: 16 }))))),
-                who.length > 0 && !nexts.size && plansH.on && (React.createElement("p", { className: "hint class-hint" },
-                    "No lesson list yet. ",
-                    React.createElement("button", { className: "link", onClick: () => onGo("lessons", { lessons: { mode: "library", nav: who.length === 1 ? { view: "student", studentId: who[0].id } : { view: "students" } } }) }, "Add lessons in the Library"))),
-                notes.map(({ r, x }) => (React.createElement("p", { key: r.id, className: "last-note" },
-                    React.createElement("span", { className: "muted small" },
-                        "Last time",
-                        who.length > 1 ? `, ${r.name}` : "",
-                        " (",
-                        fmtShort(x.date),
-                        ")"),
-                    noteText(x)))),
-                who.length > 0 && a.on && o.date <= today && logFor !== id && (React.createElement("div", { className: "class-actions" }, logged
-                    ? React.createElement("button", { className: "btn done sm", onClick: () => setLogFor(id) },
-                        React.createElement(Icon, { name: "check", size: 16 }),
-                        logSummary(rec))
-                    : React.createElement("button", { className: "btn sm", onClick: () => setLogFor(id) }, "Mark taught"))),
-                logFor === id && React.createElement(ClassLog, { occ: o, people: people, att: a, lessons: lessons, flash: flash, onClose: () => setLogFor(null) })));
+                        "Join"),
+                    who.length > 0 && (React.createElement("div", { className: "class-who" }, who.map((r) => React.createElement("button", { key: r.id, className: "name-chip", onClick: () => onFile(r.id) }, r.name)))),
+                    [...nexts.values()].map(({ e, names, r }) => (React.createElement("div", { key: e.key, className: "class-line" },
+                        React.createElement("span", { className: "muted small" },
+                            "Next lesson",
+                            nexts.size > 1 || (who.length > 1 && names.length < who.length) ? ` for ${names.join(", ")}` : ""),
+                        React.createElement("button", { className: "link-row", onClick: () => onGo("lessons", { lessons: { mode: "library", nav: { view: "plan", studentId: r.id, planId: e.p.id } } }) },
+                            React.createElement("span", null, e.title),
+                            React.createElement(Icon, { name: "right", size: 16 }))))),
+                    who.length > 0 && !nexts.size && plansH.on && (React.createElement("p", { className: "hint class-hint" },
+                        "No lesson list yet. ",
+                        React.createElement("button", { className: "link", onClick: () => onGo("lessons", { lessons: { mode: "library", nav: who.length === 1 ? { view: "student", studentId: who[0].id } : { view: "students" } } }) }, "Add lessons in the Library"))),
+                    notes.map(({ r, x }) => (React.createElement("p", { key: r.id, className: "last-note" },
+                        React.createElement("span", { className: "muted small" },
+                            "Last time",
+                            who.length > 1 ? `, ${r.name}` : "",
+                            " (",
+                            fmtShort(x.date),
+                            ")"),
+                        noteText(x)))),
+                    !logged && React.createElement(GetReady, { occ: o, people: people, plans: plans, courses: courses }),
+                    who.length > 0 && a.on && o.date <= today && logFor !== id && (React.createElement("div", { className: "class-actions" }, logged
+                        ? React.createElement("button", { className: "btn done sm", onClick: () => setLogFor(id) },
+                            React.createElement(Icon, { name: "check", size: 16 }),
+                            logSummary(rec))
+                        : React.createElement("button", { className: "btn sm", onClick: () => setLogFor(id) }, "Mark taught"))),
+                    logFor === id && React.createElement(ClassLog, { occ: o, people: people, att: a, lessons: lessons, flash: flash, onClose: () => setLogFor(null) }))));
         };
-        return (React.createElement("section", null,
-            React.createElement("div", { className: "h-row" },
-                React.createElement("div", null,
-                    React.createElement("h2", { className: "h today-title" }, "Today"),
-                    React.createElement("p", { className: "muted today-date" }, longDate(today))),
-                React.createElement("button", { className: "btn sm", onClick: () => { setMode("messages"); window.scrollTo(0, 0); } },
-                    React.createElement(Icon, { name: "chat", size: 16 }),
-                    "Message families")),
-            unlogged.length > 0 && (React.createElement("div", { className: "today-block" },
-                React.createElement("h3", { className: "today-h" }, "Not logged yet"),
-                unlogged.map((o) => {
+        if (mode === "log")
+            return (React.createElement("section", null,
+                React.createElement("button", { className: "back-link", onClick: () => go("home") },
+                    React.createElement(Icon, { name: "left" }),
+                    "Today"),
+                React.createElement("h2", { className: "h today-title" }, "Classes to log"),
+                unlogged.length > 0 ? (React.createElement("div", { className: "today-block" }, unlogged.map((o) => {
                     const id = o.key + "|" + o.date;
                     return (React.createElement("div", { key: id, className: "class-card" },
                         React.createElement("div", { className: "class-top" },
@@ -6540,10 +6534,51 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
                             React.createElement("button", { className: "btn sm", onClick: () => setLogFor(id) }, "Mark taught"),
                             React.createElement("button", { className: "btn ghost sm", onClick: () => skip(o) }, "There was no class"))),
                         logFor === id && React.createElement(ClassLog, { occ: o, people: people, att: attFor(o.date), lessons: lessons, flash: flash, onClose: () => setLogFor(null) })));
-                }))),
-            React.createElement("div", { className: "today-block" },
-                React.createElement("h3", { className: "today-h" }, "Classes today"),
-                todays.length ? todays.map(classCard) : React.createElement("p", { className: "hint" }, "No classes today.")),
+                }))) : React.createElement("p", { className: "hint" }, "All your classes are logged.")));
+        if (mode === "homework")
+            return (React.createElement("section", null,
+                React.createElement("button", { className: "back-link", onClick: () => go("home") },
+                    React.createElement(Icon, { name: "left" }),
+                    "Today"),
+                React.createElement("h2", { className: "h today-title" }, "Homework to check"),
+                hwWaiting.length > 0 ? (React.createElement("div", { className: "today-block" }, hwWaiting.map(({ l, t }) => (React.createElement("div", { key: l.id, className: "wait-block" },
+                    React.createElement("div", { className: "wait-row" },
+                        React.createElement("span", { className: "row-main" },
+                            React.createElement("span", { className: "row-title" }, l.title),
+                            React.createElement("span", { className: "row-sub" },
+                                t.open,
+                                " of ",
+                                t.total,
+                                " to check",
+                                l.due ? `. Due ${fmtShort(l.due)}` : "",
+                                ". For ",
+                                lessonGroups(l).join(", "))),
+                        React.createElement("button", { className: "btn ghost sm", "aria-expanded": hwOpen === l.id, onClick: () => setHwOpen(hwOpen === l.id ? null : l.id) }, hwOpen === l.id ? "Close" : "Check")),
+                    hwOpen === l.id && React.createElement(HomeworkCheck, { lesson: l, people: people, hw: hw, voiceList: voiceList, flash: flash })))))) : React.createElement("p", { className: "hint" }, "All the homework is checked.")));
+        if (mode === "pay")
+            return (React.createElement("section", null,
+                React.createElement("button", { className: "back-link", onClick: () => go("home") },
+                    React.createElement(Icon, { name: "left" }),
+                    "Today"),
+                React.createElement("h2", { className: "h today-title" }, "Still to pay"),
+                toPay.length > 0 ? (React.createElement("div", { className: "today-block" },
+                    React.createElement("ul", { className: "msg-rows" }, toPay.map((r) => (React.createElement("li", { key: r.id },
+                        React.createElement("button", { className: "row-main link-like", onClick: () => onFile(r.id) },
+                            React.createElement("span", { className: "row-title" }, r.name),
+                            React.createElement("span", { className: "row-sub" }, owedText(r))),
+                        r.phone ? React.createElement(WaButton, { phone: r.phone, text: reminderText(r, pay), ghost: true }, "Remind") : React.createElement(CopyButton, { text: reminderText(r, pay), label: `Copy a reminder for ${r.name}`, caption: "Copy" }))))))) : React.createElement("p", { className: "hint" }, "Everyone has paid.")));
+        const jobs = [
+            unlogged.length > 0 && { id: "log", pic: "📝", label: "Classes to log", n: unlogged.length },
+            newVoice > 0 && { id: "answers", pic: "🎧", label: "New answers", n: newVoice },
+            hwWaiting.length > 0 && { id: "homework", pic: "📚", label: "Homework to check", n: hwWaiting.length },
+            toPay.length > 0 && { id: "pay", pic: "💰", label: "Still to pay", n: toPay.length },
+            { id: "messages", pic: "💬", label: "Message families" },
+        ].filter(Boolean);
+        const JOB_TINT = { log: 5, answers: 4, homework: 0, pay: 3, messages: 2 };
+        return (React.createElement("section", null,
+            React.createElement("h2", { className: "h today-title" }, "Today"),
+            React.createElement("p", { className: "muted today-date" }, longDate(today)),
+            React.createElement("div", { className: "today-block" }, todays.length ? todays.map(classCard) : React.createElement("p", { className: "hint" }, "No classes today.")),
             tomorrows.length > 0 && (React.createElement("div", { className: "today-block" },
                 React.createElement("h3", { className: "today-h" }, "Tomorrow"),
                 tomorrows.map(classCard))),
@@ -6560,40 +6595,13 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
                     pad(nx.at.getMinutes()),
                     ".") : null;
             })(),
-            (newVoice > 0 || hwWaiting.length > 0) && (React.createElement("div", { className: "today-block" },
-                React.createElement("h3", { className: "today-h" }, "Waiting for you"),
-                newVoice > 0 && (React.createElement("div", { className: "wait-row" },
-                    React.createElement("span", { className: "row-main" },
-                        React.createElement("span", { className: "row-title" },
-                            newVoice,
-                            " new ",
-                            newVoice === 1 ? "answer" : "answers"),
-                        React.createElement("span", { className: "row-sub" }, "Homework your students wrote or recorded")),
-                    React.createElement("button", { className: "btn sm", onClick: () => onGo("lessons", { lessons: { mode: "voice" } }) },
-                        React.createElement(Icon, { name: "play", size: 15 }),
-                        "Open"))),
-                hwWaiting.map(({ l, t }) => (React.createElement("div", { key: l.id, className: "wait-block" },
-                    React.createElement("div", { className: "wait-row" },
-                        React.createElement("span", { className: "row-main" },
-                            React.createElement("span", { className: "row-title" }, l.title),
-                            React.createElement("span", { className: "row-sub" },
-                                t.open,
-                                " of ",
-                                t.total,
-                                " to check",
-                                l.due ? `. Due ${fmtShort(l.due)}` : "",
-                                ". For ",
-                                lessonGroups(l).join(", "))),
-                        React.createElement("button", { className: "btn ghost sm", "aria-expanded": hwOpen === l.id, onClick: () => setHwOpen(hwOpen === l.id ? null : l.id) }, hwOpen === l.id ? "Close" : "Check")),
-                    hwOpen === l.id && React.createElement(HomeworkCheck, { lesson: l, people: people, hw: hw, voiceList: voiceList, flash: flash })))))),
-            React.createElement(GetReady, { occs: [...todays.filter((o) => !recordsOf(attFor(o.date), o.key, o.date).taken.length), ...tomorrows], people: people, plans: plans, courses: courses }),
-            toPay.length > 0 && (React.createElement("div", { className: "today-block" },
-                React.createElement("h3", { className: "today-h" }, "Still to pay"),
-                React.createElement("ul", { className: "msg-rows" }, toPay.map((r) => (React.createElement("li", { key: r.id },
-                    React.createElement("button", { className: "row-main link-like", onClick: () => onFile(r.id) },
-                        React.createElement("span", { className: "row-title" }, r.name),
-                        React.createElement("span", { className: "row-sub" }, owedText(r))),
-                    r.phone ? React.createElement(WaButton, { phone: r.phone, text: reminderText(r, pay), ghost: true }, "Remind") : React.createElement(CopyButton, { text: reminderText(r, pay), label: `Copy a reminder for ${r.name}`, caption: "Copy" })))))))));
+            React.createElement("div", { className: "today-block" },
+                React.createElement("h3", { className: "today-h" }, "To do"),
+                React.createElement("ul", { className: "jobs" }, jobs.map((j) => (React.createElement("li", { key: j.id },
+                    React.createElement("button", { className: "job " + tint(JOB_TINT[j.id]), onClick: () => (j.id === "answers" ? onGo("lessons", { lessons: { mode: "voice" } }) : go(j.id)) },
+                        React.createElement("span", { className: "job-pic", "aria-hidden": "true" }, j.pic),
+                        React.createElement("span", { className: "job-label" }, j.label),
+                        j.n > 0 && React.createElement("span", { className: "job-n" }, j.n)))))))));
     }
     function useContent(on) {
         const [state, setState] = useState({ content: null, error: false });

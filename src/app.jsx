@@ -5837,19 +5837,15 @@ function HomeworkToggle({ lesson, people, hw, voiceList, flash }) {
 }
 
 /* ---------- getting ready: what to print and bring for the next classes ---------- */
-function GetReady({ occs, people, plans, courses }) {
+/* What to pack and print for one class, shown when that class is opened on Today. */
+function GetReady({ occ, people, plans, courses }) {
   const [ticks, setTicks] = useState(() => ls.get("bm:ready", {}) || {});
   const groupsSeen = new Map();
-  occs.forEach((o) => {
-    studentsIn(o.s.group, people).forEach((r) => {
-      const e = nextPlanEntry(plans[r.id], courses);
-      if (!e) return;
-      const lines = prepLines(e.body);
-      if (!lines.length) return;
-      const g = groupsSeen.get(e.key) || { e, names: [], when: o, lines };
-      if (!g.names.includes(r.name)) g.names.push(r.name);
-      groupsSeen.set(e.key, g);
-    });
+  studentsIn(occ.s.group, people).forEach((r) => {
+    const e = nextPlanEntry(plans[r.id], courses);
+    if (!e || groupsSeen.has(e.key)) return;
+    const lines = prepLines(e.body);
+    if (lines.length) groupsSeen.set(e.key, { e, lines });
   });
   const list = [...groupsSeen.values()];
   if (!list.length) return null;
@@ -5859,13 +5855,10 @@ function GetReady({ occs, people, plans, courses }) {
     setTicks(next); ls.set("bm:ready", next);
   };
   return (
-    <div className="today-block">
-      <h3 className="today-h">Get ready</h3>
-      <p className="hint">From the next lesson on each student's list. Tick things off as you pack.</p>
-      {list.map(({ e, names, when, lines }) => (
-        <div key={e.key} className="ready-card">
-          <p className="ready-title">{e.title}</p>
-          <p className="row-sub">{names.join(", ")}. {when.date === todayISO() ? "Today" : "Tomorrow"} at {when.start}</p>
+    <div className="class-ready">
+      {list.map(({ e, lines }) => (
+        <div key={e.key}>
+          <span className="muted small">Get ready{list.length > 1 ? `: ${e.title}` : ""}</span>
           <ul className="todo-list">
             {lines.map((x, k) => {
               const id = e.key + "#" + k;
@@ -6098,6 +6091,7 @@ function StudentFile({ r, schedule, changes, lessons, plans, progress, voiceList
 function TodayTeacher({ people, groups, view, records, plansH, hw, voiceList, money, pay, db, userId, flash, onFile, onGo }) {
   const [logFor, setLogFor] = useState(null);
   const [mode, setMode] = useState("home");
+  const [open, setOpen] = useState(null);
   const [hwOpen, setHwOpen] = useState(null);
   const [skipped, setSkipped] = useState(() => ls.get("bm:skipLog", []) || []);
   const { data } = useCourses();
@@ -6123,7 +6117,8 @@ function TodayTeacher({ people, groups, view, records, plansH, hw, voiceList, mo
   const rows = money.ready && records.ready ? people.map((r) => ({ ...r, ...studentPack(r, money.fees, records.payments, records.taken) })) : [];
   const toPay = rows.filter((r) => r.fee > 0 && r.owed > 0).sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
 
-  if (mode === "messages") return <FamilyMessages people={people} groups={groups} schedule={schedule} changes={changes} lessons={lessons} hw={hw} voiceList={voiceList} onBack={() => { setMode("home"); window.scrollTo(0, 0); }} />;
+  const go = (m) => { setMode(m); setLogFor(null); window.scrollTo(0, 0); };
+  if (mode === "messages") return <FamilyMessages people={people} groups={groups} schedule={schedule} changes={changes} lessons={lessons} hw={hw} voiceList={voiceList} onBack={() => go("home")} />;
 
   const classCard = (o) => {
     const who = studentsIn(o.s.group, people);
@@ -6139,16 +6134,21 @@ function TodayTeacher({ people, groups, view, records, plansH, hw, voiceList, mo
     });
     const notes = who.map((r) => ({ r, x: lastNote(r.id, o.date) })).filter((n) => n.x);
     const id = o.key + "|" + o.date;
+    const isOpen = open === id || logFor === id;
+    const first = [...nexts.values()][0];
     return (
-      <div key={id} className={"class-card" + (logged ? " is-logged" : "")}>
-        <div className="class-top">
+      <div key={id} className={"class-card" + (logged ? " is-logged" : "") + (isOpen ? " is-open" : "")}>
+        <button className="class-top" aria-expanded={isOpen} onClick={() => { if (logFor !== id) setOpen(isOpen ? null : id); }}>
           <span className="class-time">{o.start}</span>
           <span className="class-main">
             <span className="row-title">{o.s.group}{o.makeup ? " (make-up)" : ""}</span>
-            <span className="row-sub">{[placeName(o.s), `${o.s.minutes || 60} min`].filter(Boolean).join(", ")}</span>
+            <span className="row-sub">{!isOpen && first ? first.e.title : [placeName(o.s), `${o.s.minutes || 60} min`].filter(Boolean).join(", ")}</span>
           </span>
-          {o.s.link && <a className="btn ghost sm" href={o.s.link} target="_blank" rel="noopener noreferrer"><Icon name="video" size={16} />Join</a>}
-        </div>
+          {logged && <span className="class-done" role="img" aria-label="Logged"><Icon name="check" size={16} /></span>}
+          <Icon name="right" size={18} />
+        </button>
+        {isOpen && <>
+        {o.s.link && <a className="btn ghost sm class-join" href={o.s.link} target="_blank" rel="noopener noreferrer"><Icon name="video" size={16} />Join</a>}
         {who.length > 0 && (
           <div className="class-who">
             {who.map((r) => <button key={r.id} className="name-chip" onClick={() => onFile(r.id)}>{r.name}</button>)}
@@ -6168,6 +6168,7 @@ function TodayTeacher({ people, groups, view, records, plansH, hw, voiceList, mo
         {notes.map(({ r, x }) => (
           <p key={r.id} className="last-note"><span className="muted small">Last time{who.length > 1 ? `, ${r.name}` : ""} ({fmtShort(x.date)})</span>{noteText(x)}</p>
         ))}
+        {!logged && <GetReady occ={o} people={people} plans={plans} courses={courses} />}
         {who.length > 0 && a.on && o.date <= today && logFor !== id && (
           <div className="class-actions">
             {logged
@@ -6176,23 +6177,17 @@ function TodayTeacher({ people, groups, view, records, plansH, hw, voiceList, mo
           </div>
         )}
         {logFor === id && <ClassLog occ={o} people={people} att={a} lessons={lessons} flash={flash} onClose={() => setLogFor(null)} />}
+        </>}
       </div>
     );
   };
 
-  return (
+  if (mode === "log") return (
     <section>
-      <div className="h-row">
-        <div>
-          <h2 className="h today-title">Today</h2>
-          <p className="muted today-date">{longDate(today)}</p>
-        </div>
-        <button className="btn sm" onClick={() => { setMode("messages"); window.scrollTo(0, 0); }}><Icon name="chat" size={16} />Message families</button>
-      </div>
-
-      {unlogged.length > 0 && (
+      <button className="back-link" onClick={() => go("home")}><Icon name="left" />Today</button>
+      <h2 className="h today-title">Classes to log</h2>
+      {unlogged.length > 0 ? (
         <div className="today-block">
-          <h3 className="today-h">Not logged yet</h3>
           {unlogged.map((o) => {
             const id = o.key + "|" + o.date;
             return (
@@ -6212,33 +6207,15 @@ function TodayTeacher({ people, groups, view, records, plansH, hw, voiceList, mo
             );
           })}
         </div>
-      )}
-
-      <div className="today-block">
-        <h3 className="today-h">Classes today</h3>
-        {todays.length ? todays.map(classCard) : <p className="hint">No classes today.</p>}
-      </div>
-
-      {tomorrows.length > 0 && (
+      ) : <p className="hint">All your classes are logged.</p>}
+    </section>
+  );
+  if (mode === "homework") return (
+    <section>
+      <button className="back-link" onClick={() => go("home")}><Icon name="left" />Today</button>
+      <h2 className="h today-title">Homework to check</h2>
+      {hwWaiting.length > 0 ? (
         <div className="today-block">
-          <h3 className="today-h">Tomorrow</h3>
-          {tomorrows.map(classCard)}
-        </div>
-      )}
-      {!todays.length && !tomorrows.length && (() => {
-        const nx = upcomingClasses(schedule, changes, new Date(), 14)[0];
-        return nx ? <p className="hint">Next class: {nx.s.group}, {longDate(nx.date)} at {pad(nx.at.getHours())}:{pad(nx.at.getMinutes())}.</p> : null;
-      })()}
-
-      {(newVoice > 0 || hwWaiting.length > 0) && (
-        <div className="today-block">
-          <h3 className="today-h">Waiting for you</h3>
-          {newVoice > 0 && (
-            <div className="wait-row">
-              <span className="row-main"><span className="row-title">{newVoice} new {newVoice === 1 ? "answer" : "answers"}</span><span className="row-sub">Homework your students wrote or recorded</span></span>
-              <button className="btn sm" onClick={() => onGo("lessons", { lessons: { mode: "voice" } })}><Icon name="play" size={15} />Open</button>
-            </div>
-          )}
           {hwWaiting.map(({ l, t }) => (
             <div key={l.id} className="wait-block">
               <div className="wait-row">
@@ -6252,13 +6229,15 @@ function TodayTeacher({ people, groups, view, records, plansH, hw, voiceList, mo
             </div>
           ))}
         </div>
-      )}
-
-      <GetReady occs={[...todays.filter((o) => !recordsOf(attFor(o.date), o.key, o.date).taken.length), ...tomorrows]} people={people} plans={plans} courses={courses} />
-
-      {toPay.length > 0 && (
+      ) : <p className="hint">All the homework is checked.</p>}
+    </section>
+  );
+  if (mode === "pay") return (
+    <section>
+      <button className="back-link" onClick={() => go("home")}><Icon name="left" />Today</button>
+      <h2 className="h today-title">Still to pay</h2>
+      {toPay.length > 0 ? (
         <div className="today-block">
-          <h3 className="today-h">Still to pay</h3>
           <ul className="msg-rows">
             {toPay.map((r) => (
               <li key={r.id}>
@@ -6268,7 +6247,50 @@ function TodayTeacher({ people, groups, view, records, plansH, hw, voiceList, mo
             ))}
           </ul>
         </div>
+      ) : <p className="hint">Everyone has paid.</p>}
+    </section>
+  );
+
+  const jobs = [
+    unlogged.length > 0 && { id: "log", pic: "📝", label: "Classes to log", n: unlogged.length },
+    newVoice > 0 && { id: "answers", pic: "🎧", label: "New answers", n: newVoice },
+    hwWaiting.length > 0 && { id: "homework", pic: "📚", label: "Homework to check", n: hwWaiting.length },
+    toPay.length > 0 && { id: "pay", pic: "💰", label: "Still to pay", n: toPay.length },
+    { id: "messages", pic: "💬", label: "Message families" },
+  ].filter(Boolean);
+  const JOB_TINT = { log: 5, answers: 4, homework: 0, pay: 3, messages: 2 };
+  return (
+    <section>
+      <h2 className="h today-title">Today</h2>
+      <p className="muted today-date">{longDate(today)}</p>
+      <div className="today-block">
+        {todays.length ? todays.map(classCard) : <p className="hint">No classes today.</p>}
+      </div>
+      {tomorrows.length > 0 && (
+        <div className="today-block">
+          <h3 className="today-h">Tomorrow</h3>
+          {tomorrows.map(classCard)}
+        </div>
       )}
+      {!todays.length && !tomorrows.length && (() => {
+        const nx = upcomingClasses(schedule, changes, new Date(), 14)[0];
+        return nx ? <p className="hint">Next class: {nx.s.group}, {longDate(nx.date)} at {pad(nx.at.getHours())}:{pad(nx.at.getMinutes())}.</p> : null;
+      })()}
+
+      <div className="today-block">
+        <h3 className="today-h">To do</h3>
+        <ul className="jobs">
+          {jobs.map((j) => (
+            <li key={j.id}>
+              <button className={"job " + tint(JOB_TINT[j.id])} onClick={() => (j.id === "answers" ? onGo("lessons", { lessons: { mode: "voice" } }) : go(j.id))}>
+                <span className="job-pic" aria-hidden="true">{j.pic}</span>
+                <span className="job-label">{j.label}</span>
+                {j.n > 0 && <span className="job-n">{j.n}</span>}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }
