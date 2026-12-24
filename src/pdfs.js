@@ -47,6 +47,10 @@ fs.rmSync(out, { recursive: true, force: true });
     }
   }));
   await browser.close();
+  // A page left open since before a lesson got its own sheets still links to the old handout: give it the sheets instead of a 404.
+  for (const c of JSON.parse(courses).courses) for (const it of c.items) {
+    if (it.sheets && it.send) fs.copyFileSync(path.join(root, "sheets", it.sheets.file + ".pdf"), path.join(out, c.id, it.id + "-handout.pdf"));
+  }
   fs.writeFileSync(path.join(out, "made-from.txt"), crypto.createHash("sha1").update(courses).digest("hex").slice(0, 8) + "\n");
   console.log("made", files.length, "PDFs");
 })().catch((e) => { console.error(e); process.exit(1); });
