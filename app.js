@@ -295,7 +295,7 @@ var __rest = (this && this.__rest) || function (s, e) {
             discHow4: "Parents follow the progress: homework, the teacher's replies and what the child can now do.",
             discProgH: "What students learn",
             discAppH: "The app, included", discTry: "Try it",
-            appWords: "Words with pictures and sound", appGames: "Games: listen and tap, memory", appHw: "Homework, even by voice note", appProgress: "Progress that parents can see",
+            appWords: "Words with pictures and sound", appGames: "Games: listen and tap, memory", appHw: "Homework, even by voice note",
             discReviewsH: "What families say", discFaqH: "Your questions", discMoreH: "Want to know more?",
             faq1q: "From what age?", faq1a: "From age 3 for the little ones, and adults of any age and level.",
             faq2q: "My child doesn't speak any English.", faq2a: "No problem: we start with the basics, with games, songs and pictures. The teacher explains in French when needed.",
@@ -324,7 +324,7 @@ var __rest = (this && this.__rest) || function (s, e) {
             testAnon: "Anonymous: only the result is counted, with no name or number.",
             trialBack: "Back to the app", trialPrices: "Classes and prices", trialWrite: "Message the teacher",
             trialWaMsg: "Hello! I tried the Bright Minds app and I'd like to know more about the English classes.",
-            sampleTag: "Sample", sampleProgress: "An example of what a family sees: after each class, the teacher ticks what the student can now do in English.",
+            sampleTag: "Sample",
             trialReplyLabel: "Example of a reply from the teacher", trialReplyNote: "Very good! Say “red” with a strong r. See you on Saturday!",
             trialTryRecord: "Try recording your answer", trialVoiceHint: "Here you only hear yourself. Students send it to their teacher, who listens and replies with stars and advice.",
             trialClassesTitle: "Your classes", trialClasses: "Once you're enrolled, your class times, changes and classes left show here. Have a look at the classes and prices to choose a group.",
@@ -438,7 +438,7 @@ var __rest = (this && this.__rest) || function (s, e) {
             discHow4: "Les parents suivent les progrès : les devoirs, les réponses du professeur et ce que l'enfant sait faire.",
             discProgH: "Ce qu'on apprend",
             discAppH: "L'appli, incluse", discTry: "Essayer",
-            appWords: "Des mots en images et en sons", appGames: "Des jeux : écoute et touche, mémoire", appHw: "Les devoirs, même par message vocal", appProgress: "Des progrès visibles par les parents",
+            appWords: "Des mots en images et en sons", appGames: "Des jeux : écoute et touche, mémoire", appHw: "Les devoirs, même par message vocal",
             discReviewsH: "L'avis des familles", discFaqH: "Vos questions", discMoreH: "En savoir plus",
             faq1q: "À partir de quel âge ?", faq1a: "Dès 3 ans pour les petits, et pour les adultes de tout âge et tout niveau.",
             faq2q: "Mon enfant ne parle pas du tout anglais.", faq2a: "Aucun problème : on commence par les bases, avec des jeux, des chansons et des images. Le professeur explique en français quand il le faut.",
@@ -467,7 +467,7 @@ var __rest = (this && this.__rest) || function (s, e) {
             testAnon: "Anonyme : seul le résultat est compté, sans nom ni numéro.",
             trialBack: "Retour à l'application", trialPrices: "Cours et prix", trialWrite: "Écrire au professeur",
             trialWaMsg: "Bonjour ! J'ai essayé l'application Bright Minds et je voudrais en savoir plus sur les cours d'anglais.",
-            sampleTag: "Exemple", sampleProgress: "Voici un exemple de ce que voit une famille : après chaque cours, le professeur coche ce que l'élève sait maintenant faire en anglais.",
+            sampleTag: "Exemple",
             trialReplyLabel: "Exemple de réponse du professeur", trialReplyNote: "Très bien ! Prononce bien le r de « red ». À samedi !",
             trialTryRecord: "Essayer d'enregistrer ta réponse", trialVoiceHint: "Ici, tu t'écoutes seulement. Les élèves l'envoient à leur professeur, qui écoute et répond avec des étoiles et des conseils.",
             trialClassesTitle: "Vos cours", trialClasses: "Une fois inscrit, vos horaires, les changements et les cours qu'il vous reste s'affichent ici. Regardez les cours et les prix pour choisir un groupe.",
@@ -4513,7 +4513,7 @@ Homework: (the task)`;
         ticked.forEach((k) => ids.add(k.split("/")[0]));
         return courses.filter((c) => ids.has(c.id) && arr(c.skills).length);
     }
-    function ProgressStudent({ me, prog, sample = false }) {
+    function ProgressStudent({ me, prog }) {
         const { t, lang } = useT();
         const { status, data } = useCourses();
         const skills = (prog && prog.skills) || {};
@@ -4522,10 +4522,7 @@ Homework: (the task)`;
         const done = Object.keys(skills).length;
         const courses = status === "ready" ? skillRows(data.courses, skills, arr(prog && prog.courses)) : [];
         return (React.createElement("section", null,
-            React.createElement("h2", { className: "h" },
-                t("progressTitle"),
-                sample && React.createElement("span", { className: "sample-tag" }, t("sampleTag"))),
-            sample && React.createElement("p", { className: "hint" }, t("sampleProgress")),
+            React.createElement("h2", { className: "h" }, t("progressTitle")),
             React.createElement("div", { className: "panel rings progress-sum" },
                 React.createElement("p", { className: "progress-big" }, done),
                 React.createElement("p", null, t("skillsCount", done)),
@@ -5592,10 +5589,6 @@ Homework: (the task)`;
         const today = todayISO();
         return { id: "trial-lesson", sample: true, date: today, due: addDays(today, 3), group: EVERYONE, title: s.trialLessonTitle, notes: s.trialLessonNotes, homework: s.trialLessonHw };
     }
-    const trialProgress = () => {
-        const today = todayISO();
-        return { skills: { "kids-20/u1-1": addDays(today, -12), "kids-20/u1-2": addDays(today, -8), "kids-20/u1-3": addDays(today, -3) }, courses: ["kids-20"], replies: { a: { stars: 3 }, b: { stars: 2 } } };
-    };
     /* Recording works, but stays on the phone. A sample reply shows what the teacher sends back. */
     function TrialReply() {
         const { t } = useT();
@@ -5653,14 +5646,16 @@ Homework: (the task)`;
         { q: "She ___ a big sister.", opts: ["have", "has", "is"], ans: 1 },
     ];
     const ADULT_TEST = [
-        { q: "Hello! How ___ you?", opts: ["is", "are", "am"], ans: 1 },
-        { q: "I ___ from Côte d'Ivoire.", opts: ["am", "is", "are"], ans: 0 },
         { q: "She ___ to the market every day.", opts: ["go", "going", "goes"], ans: 2 },
-        { q: "There ___ two banks on this street.", opts: ["is", "are", "be"], ans: 1 },
         { q: "Yesterday I ___ to Abidjan.", opts: ["went", "go", "gone"], ans: 0 },
+        { q: "How ___ money do you need?", opts: ["many", "much", "few"], ans: 1 },
+        { q: "This exercise is ___ than the last one.", opts: ["more easy", "easiest", "easier"], ans: 2 },
         { q: "I have lived here ___ 2019.", opts: ["for", "since", "from"], ans: 1 },
         { q: "If I ___ more time, I would travel more.", opts: ["have", "will have", "had"], ans: 2 },
-        { q: "Could you tell me where the station ___?", opts: ["is", "does", "be"], ans: 0 },
+        { q: "I'm looking forward to ___ you.", opts: ["seeing", "see", "saw"], ans: 0 },
+        { q: "She asked me where ___.", opts: ["did I live", "I lived", "do I live"], ans: 1 },
+        { q: "The meeting was ___ until Monday.", opts: ["put on", "put out", "put off"], ans: 2 },
+        { q: "By the time we arrived, the bus ___.", opts: ["had left", "has left", "leaves"], ans: 0 },
     ];
     /* The teacher sees how many level tests are taken: one anonymous record per finished test (child or adult, and the level),
        at most once a day per phone. The rules accept only those three fields. */
@@ -5788,7 +5783,7 @@ Homework: (the task)`;
             [t("faq4q"), join.place || t("faq4a")], [t("faq5q"), t("faq5a")], [t("faq6q"), t("faq6a", methodText)],
             [t("faq7q"), t("faq7a")], [t("faq8q"), t("faq8a")],
         ];
-        const feats = [["words", "book", "appWords"], ["words", "spark", "appGames"], ["homework", "mic", "appHw"], ["progress", "award", "appProgress"]];
+        const feats = [["words", "book", "appWords"], ["words", "spark", "appGames"], ["homework", "mic", "appHw"]];
         return (React.createElement("section", { className: "disc" },
             React.createElement("p", { className: "disc-kicker" }, t("discKicker")),
             React.createElement("h1", { className: "disc-title" }, join.intro || t("trialTagline")),
@@ -5855,7 +5850,7 @@ Homework: (the task)`;
                     setI(i + 1);
                     return;
                 }
-                const cut = who === "child" ? [3, 5] : [4, 7];
+                const cut = who === "child" ? [3, 5] : [4, 8];
                 const r = { who, level: total >= cut[1] ? "inter" : total >= cut[0] ? "elem" : "starter", score: total, total: list.length };
                 setScore(total);
                 setDone(r);
@@ -6978,10 +6973,9 @@ Homework: (the task)`;
         const tabs = isTeacher
             ? [{ id: "today", label: "Today", icon: "sun" }, { id: "classes", label: "Classes", icon: "calendar" }, { id: "lessons", label: "Homework", icon: "clipboard" }, { id: "students", label: "Students", icon: "users" }]
             : [{ id: "words", label: T("tabWords"), icon: "book" }, { id: "homework", label: T("tabHomework"), icon: "clipboard" },
-                { id: "progress", label: T("tabProgress"), icon: "award" },
                 ...(me && me.id === "guest"
                     ? [{ id: "signup", label: T("tabSignup"), icon: "pencil" }]
-                    : [{ id: "classes", label: T("tabClasses"), icon: "calendar" }, { id: "pay", label: T("tabPay"), icon: "wallet" }])];
+                    : [{ id: "progress", label: T("tabProgress"), icon: "award" }, { id: "classes", label: T("tabClasses"), icon: "calendar" }, { id: "pay", label: T("tabPay"), icon: "wallet" }])];
         if (!isTeacher && me && me.id === "guest")
             tabs.unshift({ id: "discover", label: T("tabDiscover"), icon: "home" });
         const current = tabs.some((t) => t.id === tab) ? tab : tabs[0].id;
@@ -7053,8 +7047,6 @@ Homework: (the task)`;
                     screen = React.createElement(WordsStudent, { me: meR });
                 else if (current === "homework")
                     screen = React.createElement(HomeworkStudent, { lessons: [trialLesson(lang), ...view.lessons], me: meR, done: done, onToggle: toggleDone, prog: null });
-                else if (current === "progress")
-                    screen = React.createElement(ProgressStudent, { me: meR, prog: trialProgress(), sample: true });
                 else
                     screen = React.createElement(TrialSignup, { key: signupStart || "form", startTest: signupStart === "test", onTestDone: canTeach ? null : countTest, join: view.join, pay: view.pay, schedule: view.schedule, counts: view.groupCounts });
             }
