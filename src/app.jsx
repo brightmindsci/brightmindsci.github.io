@@ -5416,6 +5416,8 @@ function TrialDiscover({ join, pay, schedule, counts, onTab, onSignup, onTest })
   const { data } = useCourses();
   const [prog, setProg] = useState("kids-20");
   const [more, setMore] = useState("");
+  /* the panel opens under the buttons, often below the screen: bring it into view */
+  useEffect(() => { const el = more && document.querySelector(".disc-tabs"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, [more]);
   const contact = join.contact || pay.whatsapp;
   const highlights = join.highlights.length ? join.highlights : [t("hl1"), t("hl2"), t("hl3"), t("hl4")];
   const methods = pay.methods.map((m) => m.label || m.kind).filter(Boolean);
@@ -5466,6 +5468,7 @@ function TrialDiscover({ join, pay, schedule, counts, onTab, onSignup, onTest })
       </div>
       {more === "discTeacherH" && (
         <div className="disc-panel">
+          <img className="teacher-pic" src="teacher.webp" width="132" height="132" alt={t("discTeacherH")} />
           <p className="disc-p">{join.about || t("discTeacher")}</p>
         </div>
       )}

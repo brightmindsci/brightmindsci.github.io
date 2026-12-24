@@ -766,3 +766,5 @@ button.class-top>svg{flex:none;color:var(--ink-soft);transition:transform .15s}
 .top:has(.trial-chip){gap:8px}
 @media (max-width:385px){.top:has(.trial-chip) .brand{font-size:17px}.who:has(.trial-chip){gap:7px;font-size:13px}}
 @media (max-width:340px){.trial-chip{display:none}.price-cards{grid-template-columns:1fr 1fr;gap:8px}.price-card{padding:10px}.price-n{font-size:17px}.disc-book{padding-left:10px;padding-right:10px;min-width:0;white-space:normal}}
+.teacher-pic{display:block;width:132px;height:132px;margin:0 auto 14px;border-radius:50%;object-fit:cover;border:4px solid var(--surface);box-shadow:0 0 0 3px var(--accent)}
+.disc-tabs{scroll-margin-top:12px}

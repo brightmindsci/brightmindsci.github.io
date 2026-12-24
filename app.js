@@ -5780,6 +5780,9 @@ Homework: (the task)`;
         const { data } = useCourses();
         const [prog, setProg] = useState("kids-20");
         const [more, setMore] = useState("");
+        /* the panel opens under the buttons, often below the screen: bring it into view */
+        useEffect(() => { const el = more && document.querySelector(".disc-tabs"); if (el)
+            el.scrollIntoView({ behavior: "smooth", block: "start" }); }, [more]);
         const contact = join.contact || pay.whatsapp;
         const highlights = join.highlights.length ? join.highlights : [t("hl1"), t("hl2"), t("hl3"), t("hl4")];
         const methods = pay.methods.map((m) => m.label || m.kind).filter(Boolean);
@@ -5820,6 +5823,7 @@ Homework: (the task)`;
             React.createElement("h2", { className: "disc-more-h" }, t("discMoreH")),
             React.createElement("div", { className: "disc-tabs" }, ["discTeacherH", "discHowH", "discProgH", "discAppH", "discFaqH"].map((key) => (React.createElement("button", { key: key, type: "button", "aria-expanded": more === key, onClick: () => setMore(more === key ? "" : key) }, t(key))))),
             more === "discTeacherH" && (React.createElement("div", { className: "disc-panel" },
+                React.createElement("img", { className: "teacher-pic", src: "teacher.webp", width: "132", height: "132", alt: t("discTeacherH") }),
                 React.createElement("p", { className: "disc-p" }, join.about || t("discTeacher")))),
             more === "discHowH" && (React.createElement("div", { className: "disc-panel" },
                 React.createElement("ol", { className: "disc-steps" }, [1, 2, 3, 4].map((k) => React.createElement("li", { key: k },
