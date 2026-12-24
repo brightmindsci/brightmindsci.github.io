@@ -1627,7 +1627,7 @@ var __rest = (this && this.__rest) || function (s, e) {
                 React.createElement("p", null, "Waiting for the first check. It usually takes 5 to 20 minutes, and you can close the app."),
                 React.createElement("button", { className: "btn ghost sm", onClick: () => setSent(false) }, "Show step 2 again"))) : (React.createElement("div", { className: "one-step" },
                 React.createElement("p", { className: "one-step-n" }, "Step 2 of 2"),
-                React.createElement("p", null, "Tap the blue button. It copies a password and opens a page. Fill in that page like this:"),
+                React.createElement("p", null, "Tap the blue button. It copies a password and opens a page. Fill in that page exactly like this:"),
                 React.createElement("div", { className: "gh-pic", "aria-hidden": "true" },
                     React.createElement("span", null, "Name"),
                     React.createElement("b", null, "HOMEWORK"),

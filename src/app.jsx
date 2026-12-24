@@ -1327,7 +1327,7 @@ function AnswerAlerts({ keyDoc, robot, onChange, flash }) {
       ) : (
         <div className="one-step">
           <p className="one-step-n">Step 2 of 2</p>
-          <p>Tap the blue button. It copies a password and opens a page. Fill in that page like this:</p>
+          <p>Tap the blue button. It copies a password and opens a page. Fill in that page exactly like this:</p>
           <div className="gh-pic" aria-hidden="true">
             <span>Name</span><b>HOMEWORK</b>
             <span>Secret</span><b className="tall">hold your finger here, then Paste</b>

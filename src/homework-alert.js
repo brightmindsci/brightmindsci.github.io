@@ -28,9 +28,9 @@ const query = (from, field, op, value) => call(DOCS + ":runQuery", "POST", { str
   .then((rows) => rows.map((x) => x.document).filter(Boolean));
 
 async function main() {
-  /* the secret may have any name: the teacher types it on a phone. It is the one that holds a key. */
-  const key = Object.values(JSON.parse(process.env.SECRETS || "{}")).map((x) => { try { return JSON.parse(x); } catch (e) { return null; } }).find((x) => x && x.key && x.email);
-  if (!key) return "not set up yet";
+  if (!process.env.HOMEWORK) return "not set up yet";
+  let key;
+  try { key = JSON.parse(process.env.HOMEWORK); } catch (e) { throw new Error("the secret HOMEWORK is not the text the app copies"); }
   await signIn(key);
   const phones = await query("push", "sid", "EQUAL", "teacher");
   /* lets the app show that this is running */
