@@ -284,7 +284,7 @@ const STR = {
     pictureN: (k) => `Picture ${k}`, cardN: (k) => `Card ${k}`, pairsFound: (a, b) => `${a} of ${b} pairs`, movesN: (n) => `${n} ${n === 1 ? "try" : "tries"}`,
     allPairs: (n) => `You found all the pairs in ${n} tries!`, memoryHow: "Find each picture and its word. Tap two cards.",
     writeAnswer: "Write my answer", writeAnother: "Write another answer", writeHint: "Type your answer in English. You can also tap the microphone and say it: your words are written for you.",
-    tellBtn: "Tell the teacher", tellMsg: (n, x) => `Hello! It's ${n}. I did my homework: ${x}`, writeLabel: "Your answer", sayToWrite: "Say it", writtenSent: (d) => `Written answer sent to your teacher, ${d}`,
+    writeLabel: "Your answer", sayToWrite: "Say it", writtenSent: (d) => `Written answer sent to your teacher, ${d}`,
     writtenFail: "It didn't send. Check your internet and try again. Your answer is kept on this phone.",
     writtenNotReady: "Written answers aren't switched on yet. Let your teacher know, then try again later. Your answer is kept on this phone.",
     trialWrittenSent: "In the real app, your answer goes to your teacher, who replies here with stars and advice.",
@@ -429,7 +429,7 @@ const STR = {
     pictureN: (k) => `Image ${k}`, cardN: (k) => `Carte ${k}`, pairsFound: (a, b) => `${a} paire${a > 1 ? "s" : ""} sur ${b}`, movesN: (n) => `${n} essai${n > 1 ? "s" : ""}`,
     allPairs: (n) => `Tu as trouvé toutes les paires en ${n} essais !`, memoryHow: "Trouve chaque image et son mot. Touche deux cartes.",
     writeAnswer: "Écrire ma réponse", writeAnother: "Écrire une autre réponse", writeHint: "Écrivez votre réponse en anglais. Vous pouvez aussi toucher le micro et la dire : vos mots s'écrivent tout seuls.",
-    tellBtn: "Prévenir le professeur", tellMsg: (n, x) => `Bonjour ! C'est ${n}. J'ai fait mon devoir : ${x}`, writeLabel: "Votre réponse", sayToWrite: "La dire", writtenSent: (d) => `Réponse écrite envoyée au professeur, ${d}`,
+    writeLabel: "Votre réponse", sayToWrite: "La dire", writtenSent: (d) => `Réponse écrite envoyée au professeur, ${d}`,
     writtenFail: "L'envoi n'a pas marché. Vérifiez votre connexion et réessayez. Votre réponse est gardée sur ce téléphone.",
     writtenNotReady: "Les réponses écrites ne sont pas encore activées. Prévenez votre professeur, puis réessayez plus tard. Votre réponse est gardée sur ce téléphone.",
     trialWrittenSent: "Dans la vraie application, votre réponse part chez le professeur, qui répond ici avec des étoiles et des conseils.",
@@ -1302,32 +1302,41 @@ function AnswerAlerts({ keyDoc, robot, onChange, flash }) {
     try { await within(pushStop(TEACHER_PHONE), 10000); setOn(false); onChange(); flash("Off for this phone."); } catch (x) { setErr("That didn't work. Check your connection and try again."); } finally { setBusy(false); }
   };
   const seen = robot ? new Date(robot) : null;
+  const [sent, setSent] = useState(false); // they say the key is saved on GitHub: look for the first check
+  const again = useRef(onChange);
+  again.current = onChange;
+  useEffect(() => { if (!sent || seen) return undefined; const id = setInterval(() => again.current(), 60000); return () => clearInterval(id); }, [sent, !!seen]);
+  const copyKey = () => { try { navigator.clipboard.writeText(key).then(() => flash("Copied. Now paste it on GitHub."), () => {}); } catch (e) { /* the hint below says what to do */ } };
   return (
     <div className="ans-alerts">
-      <p className="sub-h" style={{ marginTop: 18 }}>When a student does their homework</p>
-      {!(live && seen) && <p className="hint" style={{ marginTop: 0 }}>They get a button that tells you on WhatsApp. You have nothing to set up.</p>}
-      {live && seen && (
+      <p className="sub-h" style={{ marginTop: 18 }}>When a student sends homework</p>
+      {live && seen ? (
         <p className="note">On for this phone. You get a notification a few minutes after a student sends an answer, from 6 in the morning to 11 at night. Last check: <strong>{fmtDate(isoOf(seen))}, {seen.toTimeString().slice(0, 5)}</strong></p>
-      )}
-      {!(live && seen) && (
-        <details className="more-opt">
-          <summary>Extra: automatic alerts (needs GitHub)</summary>
-      {!live && <div className="pay-actions"><button className="btn sm" onClick={start} disabled={busy}>{busy ? "Turning on..." : "Tell me on this phone"}</button></div>}
-      {live && !seen && (
-        <ol className="install-steps">
-          <li><span className="step-n" aria-hidden="true">✓</span><div><p>This phone is ready.</p></div></li>
-          <li><span className="step-n" aria-hidden="true">2</span><div>
-            <p>Copy the key, then open GitHub. It is the page where your site is kept.</p>
-            <div className="pay-actions"><CopyButton text={key} label="Copy the key" caption="Copy the key" />
-              <a className="btn ghost sm" href={REPO_SECRET} target="_blank" rel="noopener noreferrer">Open GitHub</a></div>
-          </div></li>
-          <li><span className="step-n" aria-hidden="true">3</span><div>
-            <p>In <strong>Name</strong>, type <strong>PUSH_KEY</strong>. In <strong>Secret</strong>, paste the key. Tap <strong>Add secret</strong>.</p>
-            <p className="hint">Paste it only there, never in a message. This page says "On" after the first check, usually within 15 minutes.</p>
-          </div></li>
-        </ol>
-      )}
-        </details>
+      ) : !live ? (
+        <div className="one-step">
+          <p className="one-step-n">{seen ? "One tap" : "Step 1 of 2"}</p>
+          <p>Get a notification on this phone when a student sends homework.</p>
+          <button className="btn" onClick={start} disabled={busy}>{busy ? "Turning on..." : "Turn on"}</button>
+        </div>
+      ) : sent ? (
+        <div className="one-step">
+          <p className="one-step-n">Almost there</p>
+          <p>Waiting for the first check. It usually takes 5 to 20 minutes, and you can close the app.</p>
+          <button className="btn ghost sm" onClick={() => setSent(false)}>Show step 2 again</button>
+        </div>
+      ) : (
+        <div className="one-step">
+          <p className="one-step-n">Step 2 of 2</p>
+          <p>Tap the blue button. It copies a password and opens a page. Fill in that page like this:</p>
+          <div className="gh-pic" aria-hidden="true">
+            <span>Name</span><b>HOMEWORK</b>
+            <span>Secret</span><b className="tall">hold your finger here, then Paste</b>
+            <i>Add secret</i>
+          </div>
+          <a className="btn" href={REPO_SECRET} target="_blank" rel="noopener noreferrer" onClick={copyKey}>Copy and open the page</a>
+          <button className="btn ghost sm" onClick={() => setSent(true)}>I tapped Add secret</button>
+          <p className="hint">The page is GitHub, where your site is kept. Sign in if it asks, then tap the blue button again. Don't paste this password anywhere else.</p>
+        </div>
       )}
       {live && <button className="link" onClick={stop} disabled={busy}>Stop on this phone</button>}
       {err && <p className="err" role="alert">{err}</p>}
@@ -2842,16 +2851,6 @@ function VoicePanel({ lesson, me, onSent, onClose }) {
 }
 
 /* Under each homework: the teacher's reply, what was sent, and "Write my answer" / "Record my answer". */
-/* After sending homework or marking it done, one tap tells the teacher on WhatsApp: nothing to set up (the teacher asked, 24 Dec 2026). */
-function TellTeacher({ lesson, voice, last }) {
-  const { t } = useT();
-  const mark = last || (voice.doneOn === todayISO() ? "done" + voice.doneOn : "");
-  const [told, setTold] = useState(() => (ls.get("bm:told", {}) || {})[lesson.id] || "");
-  const today = last ? isoOf(new Date(last)) === todayISO() : !!mark;
-  if (!voice.contact || !waDigits(voice.contact) || !mark || !today || told === mark || voice.reply) return null;
-  const tell = () => { const all = ls.get("bm:told", {}) || {}; ls.set("bm:told", { ...all, [lesson.id]: mark }); setTimeout(() => setTold(mark), 1500); };
-  return <a className="btn tell-btn" href={waLink(voice.contact, t("tellMsg", voice.me.name, lesson.title))} target="_blank" rel="noopener noreferrer" onClick={tell}><Icon name="chat" size={18} />{t("tellBtn")}</a>;
-}
 function HomeworkAnswer({ lesson, voice }) {
   const { t, lang } = useT();
   const [panel, setPanel] = useState("");
@@ -2871,7 +2870,6 @@ function HomeworkAnswer({ lesson, voice }) {
         </div>
       )}
       {lastV && panel !== "voice" && <p className="muted small voice-sent"><Icon name="check" size={14} />{t("voiceSent", day(lastV))}</p>}
-      {!trial && !panel && <TellTeacher key={(lastW ? lastW.at : "") + (lastV ? lastV.at : "") + (voice.doneOn || "")} lesson={lesson} voice={voice} last={[lastW, lastV].filter(Boolean).map((x) => String(x.at || "")).filter((x) => x.length > 10).sort().slice(-1)[0] || ""} />}
       {!panel && (
         <div className="answer-btns">
           <button className="btn ghost sm" onClick={() => setPanel("write")}><Icon name="pencil" size={16} />{lastW ? t("writeAnother") : t("writeAnswer")}</button>
@@ -2953,7 +2951,7 @@ function RewardCard({ me, prog, st }) {
     </div>
   );
 }
-function HomeworkStudent({ lessons, me, st = null, done, onToggle, prog, voiceSent = {}, onVoiceSent, written = {}, onWritten, contact = "" }) {
+function HomeworkStudent({ lessons, me, st = null, done, onToggle, prog, voiceSent = {}, onVoiceSent, written = {}, onWritten }) {
   const { t } = useT();
   const replies = Object.values((prog && prog.replies) || {});
   const replyFor = (id) => replies.filter((r) => r.lessonId === id).sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")))[0];
@@ -2966,7 +2964,7 @@ function HomeworkStudent({ lessons, me, st = null, done, onToggle, prog, voiceSe
         <ol className="entries">
           {list.map((l) => (
             <LessonEntry key={l.id} lesson={l} isDone={!!done[l.id]} onToggle={() => onToggle(l.id)}
-              voice={l.sample ? { trial: true } : me && me.id !== "guest" ? { me, contact, doneOn: done[l.id] || "", sent: arr(voiceSent[l.id]), reply: replyFor(l.id), onSent: (x) => onVoiceSent(l.id, x), written: arr(written[l.id]), onWritten: (x) => onWritten(l.id, x) } : null} />
+              voice={l.sample ? { trial: true } : me && me.id !== "guest" ? { me, sent: arr(voiceSent[l.id]), reply: replyFor(l.id), onSent: (x) => onVoiceSent(l.id, x), written: arr(written[l.id]), onWritten: (x) => onWritten(l.id, x) } : null} />
           ))}
         </ol>
       )}
@@ -7155,7 +7153,7 @@ function App() {
       else screen = <TrialSignup key={signupStart || "form"} startTest={signupStart === "test"} onTestDone={canTeach ? null : countTest} join={view.join} pay={view.pay} schedule={view.schedule} counts={view.groupCounts} />;
     }
     else if (current === "words") screen = <WordsStudent me={meR} />;
-    else if (current === "homework") screen = <HomeworkStudent lessons={view.lessons} me={meR} st={st} done={done} onToggle={toggleDone} prog={progDoc} voiceSent={voiceSent} onVoiceSent={addVoiceSent} written={writtenSent} onWritten={addWritten} contact={view.join.contact || view.pay.whatsapp} />;
+    else if (current === "homework") screen = <HomeworkStudent lessons={view.lessons} me={meR} st={st} done={done} onToggle={toggleDone} prog={progDoc} voiceSent={voiceSent} onVoiceSent={addVoiceSent} written={writtenSent} onWritten={addWritten} />;
     else if (current === "progress") screen = <ProgressStudent me={meR} prog={progDoc} />;
     else if (current === "pay") screen = <PayStudent pay={view.pay} me={meR} st={st} />;
     else screen = <Classes schedule={view.schedule} changes={view.changes} me={meR} st={st} updated={st && st.at ? st.at : null} />;

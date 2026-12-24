@@ -1,5 +1,5 @@
 # Tells the teacher's phone when a student sends homework. A student's phone can't hold the sending key, so this looks
-# every few minutes instead. It needs the secret PUSH_KEY (the app copies it: Business, Settings). Logs are public: they name no one.
+# every few minutes instead. It needs one secret, under any name (the app copies it: Business, Settings). Logs are public: they name no one.
 name: Homework alert
 on:
   schedule:
@@ -20,7 +20,7 @@ jobs:
           persist-credentials: false
       - run: node src/homework-alert.js
         env:
-          PUSH_KEY: ${{ secrets.PUSH_KEY }}
+          SECRETS: ${{ toJSON(secrets) }}
       # GitHub stops scheduled jobs after 60 days without a change to the site; turning it on again restarts that count
       - if: github.event.schedule
         continue-on-error: true
