@@ -3523,9 +3523,7 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
                             " words. ",
                             w.about)),
                     React.createElement("div", { className: "pay-actions" },
-                        React.createElement("button", { className: "btn ghost sm", "aria-label": `Print ${w.title}`, onClick: () => printPage(w.title, React.createElement(PrintWordList, { list: w })) },
-                            React.createElement(Icon, { name: "print", size: 16 }),
-                            "Print"),
+                        React.createElement(PrintLink, { file: `lists/${w.id}`, name: w.title, label: `Print ${w.title}` }, "Print"),
                         added(w) ? React.createElement("span", { className: "muted small" },
                             React.createElement(Icon, { name: "check", size: 15 }),
                             " In Words")
@@ -3575,7 +3573,34 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
         return [...AUDIENCES, "Other"].map((level) => ({ level, list: courses.filter((c) => levelOf(c) === level) })).filter((g) => g.list.length);
     }
     const lessonTopic = (title) => String(title || "").replace(/^(Lesson \d+|Bonus [A-Z]|Week \d+)\s*[–:-]\s*/, "");
-    /* ---------- printing: a clean black-on-white page, from the phone's or computer's own print screen ---------- */
+    /* ---------- printing ---------- */
+    /* Everything in courses.json has a ready PDF in print/, made by src/pdfs.js from the Print* components below.
+       A PDF opens on any phone; window.print() does nothing inside home-screen apps and many in-app browsers. */
+    const pdfHref = (file) => `print/${file}.pdf${(/\?v=.*$/.exec(window.BM_COURSES || "") || [""])[0]}`;
+    function PrintLink({ file, name, label, children }) {
+        /* opened from the home-screen icon there is no toolbar around a PDF, so hand it to the share sheet, which has Print */
+        const share = (e) => {
+            const installed = window.navigator.standalone || window.matchMedia("(display-mode: standalone)").matches;
+            if (!installed || !navigator.canShare)
+                return;
+            const probe = new File([""], "a.pdf", { type: "application/pdf" });
+            if (!navigator.canShare({ files: [probe] }))
+                return;
+            e.preventDefault();
+            const href = pdfHref(file);
+            fetch(href)
+                .then((r) => { if (!r.ok)
+                throw new Error("http " + r.status); return r.blob(); })
+                .then((b) => navigator.share({ files: [new File([b], `${name.replace(/[\\/:*?"<>|]/g, "")}.pdf`, { type: "application/pdf" })] }))
+                .catch((err) => { if (err && err.name === "AbortError")
+                return; window.location.href = href; });
+        };
+        return React.createElement("a", { className: "btn ghost sm", href: pdfHref(file), target: "_blank", rel: "noopener", "aria-label": label, onClick: share },
+            React.createElement(Icon, { name: "print", size: 16 }),
+            children);
+    }
+    const PRINT_HINT = "Opens as a PDF. On iPhone, tap Share, then Print. On Android, open the menu, then Print.";
+    /* lessons the teacher typed have no ready PDF, so they use the browser's own print screen */
     let printRoot = null;
     function printPage(title, content) {
         if (!printRoot) {
@@ -3604,6 +3629,17 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
             React.createElement("h1", null, title),
             React.createElement(Md, { text: body })));
     }
+    /* every PDF src/pdfs.js makes, as { file, title, page } */
+    const printables = ({ courses, wordLists }) => [
+        ...courses.flatMap((c) => [
+            { file: c.id, title: c.title, page: React.createElement(React.Fragment, null, c.items.map((it) => React.createElement(PrintLesson, { key: it.id, kicker: it.section, title: it.title, body: it.body }))) },
+            ...c.items.flatMap((it) => [
+                { file: `${c.id}/${it.id}`, title: it.title, page: React.createElement(PrintLesson, { kicker: it.section, title: it.title, body: it.body }) },
+                ...(it.send ? [{ file: `${c.id}/${it.id}-handout`, title: `${it.send.title} handout`, page: React.createElement(PrintHandout, { send: it.send, draw: KID_LEVELS.includes(c.level) }) }] : []),
+            ]),
+        ]),
+        ...wordLists.map((w) => ({ file: `lists/${w.id}`, title: w.title, page: React.createElement(PrintWordList, { list: w }) })),
+    ];
     /* splits "a, b (c, d); e" at the commas and semicolons that aren't inside brackets */
     const splitWords = (text) => text.split(/[,;]\s*(?![^(]*\))/).map((w) => w.trim().replace(/\.$/, "")).filter(Boolean);
     /* a lesson's notes as handout parts: words for the table, sentences to say, and anything else as it is */
@@ -3684,7 +3720,7 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
                     React.createElement("td", null, c.fr),
                     examples && React.createElement("td", null, c.ex)))))));
     }
-    function LessonPage({ handout = null, draw = false, backLabel, onBack, kicker, title, actions, body, prev, next, onPrev, onNext }) {
+    function LessonPage({ pdf = null, handout = null, backLabel, onBack, kicker, title, actions, body, prev, next, onPrev, onNext }) {
         return (React.createElement("article", { className: "lib-item" },
             React.createElement("button", { className: "back-link", onClick: onBack },
                 React.createElement(Icon, { name: "left" }),
@@ -3693,12 +3729,12 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
             React.createElement("h3", { className: "lib-title" }, title),
             actions && React.createElement("div", { className: "lib-use" }, actions),
             React.createElement("div", { className: "lib-print" },
-                React.createElement("button", { className: "btn ghost sm", onClick: () => printPage(title, React.createElement(PrintLesson, { kicker: kicker, title: title, body: body })) },
-                    React.createElement(Icon, { name: "print", size: 16 }),
-                    "Print lesson"),
-                handout && React.createElement("button", { className: "btn ghost sm", onClick: () => printPage(`${handout.title} - handout`, React.createElement(PrintHandout, { send: handout, draw: draw })) },
-                    React.createElement(Icon, { name: "print", size: 16 }),
-                    "Print student handout")),
+                pdf ? React.createElement(PrintLink, { file: pdf, name: title }, "Print lesson")
+                    : React.createElement("button", { className: "btn ghost sm", onClick: () => printPage(title, React.createElement(PrintLesson, { kicker: kicker, title: title, body: body })) },
+                        React.createElement(Icon, { name: "print", size: 16 }),
+                        "Print lesson"),
+                pdf && handout && React.createElement(PrintLink, { file: `${pdf}-handout`, name: `${handout.title} handout` }, "Print student handout"),
+                pdf && React.createElement("p", { className: "hint" }, PRINT_HINT)),
             React.createElement(Md, { text: body }),
             React.createElement("div", { className: "lib-nav" },
                 prev ? React.createElement("button", { className: "btn ghost sm", onClick: onPrev },
@@ -3833,7 +3869,7 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
             const f = findItem(p.course, p.item);
             if (!f)
                 return { p, missing: true, title: "A lesson that's no longer in the library", from: "" };
-            return { p, title: f.it.title, from: f.c.title, body: f.it.body, send: f.it.send || { title: lessonTopic(f.it.title), notes: "", homework: "" } };
+            return { p, title: f.it.title, from: f.c.title, body: f.it.body, pdf: `${f.c.id}/${f.it.id}`, handout: f.it.send, send: f.it.send || { title: lessonTopic(f.it.title), notes: "", homework: "" } };
         });
         const savePlan = (sid, items, msg) => plansH.save(sid, items).then(() => { if (msg)
             flash(msg); }, fail);
@@ -3898,7 +3934,7 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
                     return null;
                 }
                 const setUsed = (val) => savePlan(r.id, planOf(r.id).map((x) => (x.id === e.p.id ? Object.assign(Object.assign({}, x), { used: val || null }) : x)), val ? "Marked as taught." : "Marked as not taught yet.");
-                return (React.createElement(LessonPage, { backLabel: `${r.name}'s lessons`, onBack: () => go({ view: "student", studentId: r.id }), kicker: e.from + (e.p.used ? `. Taught ${fmtDate(e.p.used)}` : ""), title: e.title, body: e.body, actions: (React.createElement(React.Fragment, null,
+                return (React.createElement(LessonPage, { pdf: e.pdf, handout: e.handout, backLabel: `${r.name}'s lessons`, onBack: () => go({ view: "student", studentId: r.id }), kicker: e.from + (e.p.used ? `. Taught ${fmtDate(e.p.used)}` : ""), title: e.title, body: e.body, actions: (React.createElement(React.Fragment, null,
                         React.createElement("button", { className: "btn", onClick: () => onUse(e.send, { group: r.group, studentId: r.id, planId: e.p.id }) }, e.p.used ? `Use again for ${r.name}` : `Use for ${r.name}'s class`),
                         React.createElement("p", { className: "hint" },
                             "Opens a new lesson for ",
@@ -3948,7 +3984,7 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
             const k = items.findIndex((x) => x.id === nav.itemId);
             const item = items[k];
             if (item) {
-                return (React.createElement(LessonPage, { handout: item.send, draw: KID_LEVELS.includes(course.level), backLabel: course.title, onBack: () => go({ view: "course", courseId: course.id }), kicker: item.section, title: item.title, body: item.body, actions: (React.createElement(React.Fragment, null,
+                return (React.createElement(LessonPage, { pdf: `${course.id}/${item.id}`, handout: item.send, backLabel: course.title, onBack: () => go({ view: "course", courseId: course.id }), kicker: item.section, title: item.title, body: item.body, actions: (React.createElement(React.Fragment, null,
                         item.send && React.createElement("button", { className: "btn", onClick: () => onUse(item.send) }, "Use for a class"),
                         item.send && React.createElement("p", { className: "hint" }, "Opens a new lesson with the words and home practice filled in, ready to pick the group and save for your students."),
                         plansOn && isLessonItem(item) && React.createElement(AddToStudent, { roster: students, onAdd: (sid) => appendTo(sid, [{ course: course.id, item: item.id }]) }))), prev: items[k - 1], next: items[k + 1], onPrev: () => go({ view: "item", courseId: course.id, itemId: items[k - 1].id }), onNext: () => go({ view: "item", courseId: course.id, itemId: items[k + 1].id }) }));
@@ -3973,8 +4009,7 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
                 React.createElement("h3", { className: "lib-title" }, course.title),
                 course.about && React.createElement("p", { className: "muted lib-about" }, course.about),
                 React.createElement("div", { className: "lib-print" },
-                    React.createElement("button", { className: "btn ghost sm", onClick: () => printPage(course.title, React.createElement(React.Fragment, null, items.map((it) => React.createElement(PrintLesson, { key: it.id, kicker: it.section, title: it.title, body: it.body })))) },
-                        React.createElement(Icon, { name: "print", size: 16 }),
+                    React.createElement(PrintLink, { file: course.id, name: course.title },
                         "Print all ",
                         items.length,
                         " lessons and pages")),

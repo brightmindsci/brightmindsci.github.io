@@ -70,3 +70,11 @@ ${coursesTag}<script src="config.js?v=${hash(cfg)}"></script>
 `;
 fs.writeFileSync(out + "/index.html", html);
 console.log("built: app.js", js.length, "bytes; app.css", css.length);
+
+// The PDFs in print/ are made from courses.json by src/pdfs.js; say so when they're out of date.
+const stamp = out + "/print/made-from.txt";
+const want = hash(fs.readFileSync(coursesPath, "utf8"));
+if (!fs.existsSync(stamp) || fs.readFileSync(stamp, "utf8").trim() !== want) {
+  console.error("The PDFs in print/ don't match courses.json. Run: node src/pdfs.js");
+  process.exitCode = 1;
+}
