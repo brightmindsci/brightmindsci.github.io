@@ -4667,33 +4667,67 @@ function HandInNote({ v, reply, student = null, replies = {}, flash }) {
   );
 }
 const snippet = (x, n = 60) => { const s = String(x || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; };
+/* One folder per student, by name; inside, their answers under the day they sent them, newest first (the teacher asked, 24 Dec 2026). */
 function VoiceInbox({ notes, progressMap, roster = [], flash }) {
+  const [who, setWho] = useState(null);
   const [openId, setOpenId] = useState(null);
   const list = Object.values(notes).sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")));
   if (!list.length) return <Empty text="When students write or record their homework, their answers show up here." />;
+  const byName = (a, b) => String(a.name).localeCompare(String(b.name));
+  const people = [...new Set(list.map((v) => v.sid))].map((sid) => {
+    const mine = list.filter((v) => v.sid === sid), r = roster.find((x) => x.id === sid) || null;
+    const days = [];
+    mine.forEach((v) => { const day = v.at ? isoOf(new Date(v.at)) : ""; const d = days.find((x) => x.day === day); if (d) d.items.push(v); else days.push({ day, items: [v] }); });
+    return { sid, r, name: (r && r.name) || mine[0].name || "Student", mine, days, fresh: mine.filter((v) => !v.heard).length };
+  }).sort(byName);
+  const none = roster.filter((r) => !people.some((p) => p.sid === r.id)).sort(byName);
   return (
-    <ul className="rows voice-list">
-      {list.map((v) => {
-        const key = v.kind + ":" + v.id;
-        const reply = ((progressMap[v.sid] || {}).replies || {})[v.id];
-        const isOpen = openId === key;
-        const d = v.at ? new Date(v.at) : null;
-        const when = d ? d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) + ", " + d.toTimeString().slice(0, 5) : "";
-        const what = v.kind === "text" ? `Wrote: “${snippet(v.text)}”` : `Voice note, ${mmss(v.secs || 0)}`;
-        return (
-          <li key={key}>
-            <button className="row-btn" aria-expanded={isOpen} onClick={() => setOpenId(isOpen ? null : key)}>
-              <span className="row-main">
-                <span className="row-title">{v.name}{!v.heard && <span className="new-chip">New</span>}</span>
-                <span className="row-sub">{v.title ? v.title + ". " : ""}{what}. {when}{reply ? `. Replied${reply.stars ? " " + "★".repeat(reply.stars) : ""}${reply.off > 0 ? `, ${fcfa(reply.off)} off` : ""}` : ""}</span>
-              </span>
-              <Icon name={isOpen ? "x" : v.kind === "text" ? "pencil" : "play"} size={16} />
-            </button>
-            {isOpen && <HandInNote v={v} reply={reply} student={roster.find((x) => x.id === v.sid) || null} replies={(progressMap[v.sid] || {}).replies} flash={flash} />}
-          </li>
-        );
-      })}
-    </ul>
+    <>
+      <ul className="folders ans-folders">
+        {people.map((p, k) => {
+          const open = who === p.sid || people.length === 1;
+          const last = p.days[0].day;
+          return (
+            <li key={p.sid} style={{ "--t": ["var(--c1)", "var(--c2)", "var(--c3)", "var(--star)", "#7B57B8", "#D06A2B"][k % 6] }}>
+              <button className="folder slim" aria-expanded={open} onClick={() => { setWho(open ? null : p.sid); setOpenId(null); }}>
+                <span className="row-main">
+                  <span className="row-title">{p.name}{p.fresh > 0 && <span className="new-chip">{p.fresh} new</span>}</span>
+                  <span className="row-sub">{p.mine.length} {p.mine.length === 1 ? "answer" : "answers"}{last ? `. Last one ${fmtDate(last)}` : ""}</span>
+                </span>
+                <span className={"ans-arrow" + (open ? " open" : "")} aria-hidden="true">›</span>
+              </button>
+              {open && p.days.map((d) => (
+                <div key={d.day} className="ans-day">
+                  <p className="day-name">{d.day ? longDate(d.day) : "No date"}</p>
+                  <ul className="rows voice-list">
+                    {d.items.map((v) => {
+                      const key = v.kind + ":" + v.id;
+                      const replies = (progressMap[v.sid] || {}).replies || {}, reply = replies[v.id];
+                      const isOpen = openId === key;
+                      const what = v.kind === "text" ? `Wrote: “${snippet(v.text)}”` : `Voice note, ${mmss(v.secs || 0)}`;
+                      return (
+                        <li key={key}>
+                          <button className="row-btn" aria-expanded={isOpen} onClick={() => setOpenId(isOpen ? null : key)}>
+                            <span className="row-main">
+                              <span className="row-title">{v.title || "Homework"}{!v.heard && <span className="new-chip">New</span>}</span>
+                              <span className="row-sub">{v.at ? new Date(v.at).toTimeString().slice(0, 5) + ". " : ""}{what}</span>
+                              {reply && <span className="row-sub">Replied{reply.stars ? " " + "★".repeat(reply.stars) : ""}{reply.off > 0 ? `, ${fcfa(reply.off)} off` : ""}</span>}
+                            </span>
+                            <Icon name={isOpen ? "x" : v.kind === "text" ? "pencil" : "play"} size={16} />
+                          </button>
+                          {isOpen && <HandInNote v={v} reply={reply} student={p.r} replies={replies} flash={flash} />}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ))}
+            </li>
+          );
+        })}
+      </ul>
+      {none.length > 0 && <p className="hint">No answers yet: {none.map((r) => r.name).join(", ")}.</p>}
+    </>
   );
 }
 
