@@ -1306,7 +1306,21 @@ function AnswerAlerts({ keyDoc, robot, onChange, flash }) {
   const again = useRef(onChange);
   again.current = onChange;
   useEffect(() => { if (!sent || seen) return undefined; const id = setInterval(() => again.current(), 60000); return () => clearInterval(id); }, [sent, !!seen]);
-  const copyKey = () => { try { navigator.clipboard.writeText(key).then(() => flash("Copied. Now paste it on GitHub."), () => {}); } catch (e) { /* the hint below says what to do */ } };
+  /* copying and opening GitHub are two taps: on an iPhone, a page opened by the same tap stopped the copy */
+  const [copied, setCopied] = useState(false);
+  const copyKey = async () => {
+    setErr("");
+    let ok = false;
+    try { await navigator.clipboard.writeText(key); ok = true; } catch (e) {
+      const box = document.createElement("textarea");
+      box.value = key; box.readOnly = true; box.style.cssText = "position:fixed;top:0;left:0;opacity:0;font-size:16px";
+      document.body.appendChild(box); box.focus(); box.setSelectionRange(0, key.length);
+      try { ok = document.execCommand("copy"); } catch (x) { ok = false; }
+      box.remove();
+    }
+    setCopied(ok);
+    if (!ok) setErr("Your phone didn't let me copy. Close Bright Minds, open it again, and tap Copy once more.");
+  };
   return (
     <div className="ans-alerts">
       <p className="sub-h" style={{ marginTop: 18 }}>When a student sends homework</p>
@@ -1327,15 +1341,26 @@ function AnswerAlerts({ keyDoc, robot, onChange, flash }) {
       ) : (
         <div className="one-step">
           <p className="one-step-n">Step 2 of 2</p>
-          <p>Tap the blue button. It copies a password and opens a page. Fill in that page exactly like this:</p>
-          <div className="gh-pic" aria-hidden="true">
-            <span>Name</span><b>HOMEWORK</b>
-            <span>Secret</span><b className="tall">hold your finger here, then Paste</b>
-            <i>Add secret</i>
-          </div>
-          <a className="btn" href={REPO_SECRET} target="_blank" rel="noopener noreferrer" onClick={copyKey}>Copy and open the page</a>
-          <button className="btn ghost sm" onClick={() => setSent(true)}>I tapped Add secret</button>
-          <p className="hint">The page is GitHub, where your site is kept. Sign in if it asks, then tap the blue button again. Don't paste this password anywhere else.</p>
+          {!copied ? (
+            <>
+              <p>First, copy the password.</p>
+              <button className="btn" onClick={copyKey} disabled={!key}>{key ? "Copy" : "Loading..."}</button>
+            </>
+          ) : (
+            <>
+              <p className="copied-ok" role="status"><Icon name="check" size={18} />Copied</p>
+              <p>Now open the page and fill it in exactly like this:</p>
+              <div className="gh-pic" aria-hidden="true">
+                <span>Name</span><b>HOMEWORK</b>
+                <span>Secret</span><b className="tall">hold your finger here, then Paste</b>
+                <i>Add secret</i>
+              </div>
+              <a className="btn" href={REPO_SECRET} target="_blank" rel="noopener noreferrer">Open the page</a>
+              <button className="btn ghost sm" onClick={copyKey}>Copy again</button>
+            </>
+          )}
+          {copied && <button className="btn ghost sm" onClick={() => setSent(true)}>I tapped Add secret</button>}
+          {copied && <p className="hint">The page is GitHub, where your site is kept. If it asks you to sign in, do that, then come back and tap Open the page again. Don't paste this password anywhere else.</p>}
         </div>
       )}
       {live && <button className="link" onClick={stop} disabled={busy}>Stop on this phone</button>}

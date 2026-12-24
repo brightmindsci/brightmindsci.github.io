@@ -1608,10 +1608,35 @@ var __rest = (this && this.__rest) || function (s, e) {
         again.current = onChange;
         useEffect(() => { if (!sent || seen)
             return undefined; const id = setInterval(() => again.current(), 60000); return () => clearInterval(id); }, [sent, !!seen]);
-        const copyKey = () => { try {
-            navigator.clipboard.writeText(key).then(() => flash("Copied. Now paste it on GitHub."), () => { });
-        }
-        catch (e) { /* the hint below says what to do */ } };
+        /* copying and opening GitHub are two taps: on an iPhone, a page opened by the same tap stopped the copy */
+        const [copied, setCopied] = useState(false);
+        const copyKey = async () => {
+            setErr("");
+            let ok = false;
+            try {
+                await navigator.clipboard.writeText(key);
+                ok = true;
+            }
+            catch (e) {
+                const box = document.createElement("textarea");
+                box.value = key;
+                box.readOnly = true;
+                box.style.cssText = "position:fixed;top:0;left:0;opacity:0;font-size:16px";
+                document.body.appendChild(box);
+                box.focus();
+                box.setSelectionRange(0, key.length);
+                try {
+                    ok = document.execCommand("copy");
+                }
+                catch (x) {
+                    ok = false;
+                }
+                box.remove();
+            }
+            setCopied(ok);
+            if (!ok)
+                setErr("Your phone didn't let me copy. Close Bright Minds, open it again, and tap Copy once more.");
+        };
         return (React.createElement("div", { className: "ans-alerts" },
             React.createElement("p", { className: "sub-h", style: { marginTop: 18 } }, "When a student sends homework"),
             live && seen ? (React.createElement("p", { className: "note" },
@@ -1627,16 +1652,23 @@ var __rest = (this && this.__rest) || function (s, e) {
                 React.createElement("p", null, "Waiting for the first check. It usually takes 5 to 20 minutes, and you can close the app."),
                 React.createElement("button", { className: "btn ghost sm", onClick: () => setSent(false) }, "Show step 2 again"))) : (React.createElement("div", { className: "one-step" },
                 React.createElement("p", { className: "one-step-n" }, "Step 2 of 2"),
-                React.createElement("p", null, "Tap the blue button. It copies a password and opens a page. Fill in that page exactly like this:"),
-                React.createElement("div", { className: "gh-pic", "aria-hidden": "true" },
-                    React.createElement("span", null, "Name"),
-                    React.createElement("b", null, "HOMEWORK"),
-                    React.createElement("span", null, "Secret"),
-                    React.createElement("b", { className: "tall" }, "hold your finger here, then Paste"),
-                    React.createElement("i", null, "Add secret")),
-                React.createElement("a", { className: "btn", href: REPO_SECRET, target: "_blank", rel: "noopener noreferrer", onClick: copyKey }, "Copy and open the page"),
-                React.createElement("button", { className: "btn ghost sm", onClick: () => setSent(true) }, "I tapped Add secret"),
-                React.createElement("p", { className: "hint" }, "The page is GitHub, where your site is kept. Sign in if it asks, then tap the blue button again. Don't paste this password anywhere else."))),
+                !copied ? (React.createElement(React.Fragment, null,
+                    React.createElement("p", null, "First, copy the password."),
+                    React.createElement("button", { className: "btn", onClick: copyKey, disabled: !key }, key ? "Copy" : "Loading..."))) : (React.createElement(React.Fragment, null,
+                    React.createElement("p", { className: "copied-ok", role: "status" },
+                        React.createElement(Icon, { name: "check", size: 18 }),
+                        "Copied"),
+                    React.createElement("p", null, "Now open the page and fill it in exactly like this:"),
+                    React.createElement("div", { className: "gh-pic", "aria-hidden": "true" },
+                        React.createElement("span", null, "Name"),
+                        React.createElement("b", null, "HOMEWORK"),
+                        React.createElement("span", null, "Secret"),
+                        React.createElement("b", { className: "tall" }, "hold your finger here, then Paste"),
+                        React.createElement("i", null, "Add secret")),
+                    React.createElement("a", { className: "btn", href: REPO_SECRET, target: "_blank", rel: "noopener noreferrer" }, "Open the page"),
+                    React.createElement("button", { className: "btn ghost sm", onClick: copyKey }, "Copy again"))),
+                copied && React.createElement("button", { className: "btn ghost sm", onClick: () => setSent(true) }, "I tapped Add secret"),
+                copied && React.createElement("p", { className: "hint" }, "The page is GitHub, where your site is kept. If it asks you to sign in, do that, then come back and tap Open the page again. Don't paste this password anywhere else."))),
             live && React.createElement("button", { className: "link", onClick: stop, disabled: busy }, "Stop on this phone"),
             err && React.createElement("p", { className: "err", role: "alert" }, err)));
     }
