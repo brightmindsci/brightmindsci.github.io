@@ -527,14 +527,18 @@ var __rest = (this && this.__rest) || function (s, e) {
     const fullOffer = (o) => (o && o.titleEn === undefined ? Object.assign(Object.assign({}, o), (OFFER_EXTRA[String(o.title || "").trim()] || {})) : o);
     function normJoin(j) {
         j = j && typeof j === "object" ? j : {};
-        return { intro: String(j.intro || ""), contact: String(j.contact || ""), offers: arr(j.offers).filter((o) => o && !OFFERS_OFF.includes(o.id)).map(fullOffer), groups: arr(j.groups),
+        return { intro: String(j.intro || ""), contact: ownNumber(j.contact), offers: arr(j.offers).filter((o) => o && !OFFERS_OFF.includes(o.id)).map(fullOffer), groups: arr(j.groups),
             about: String(j.about || ""), place: String(j.place || ""),
             highlights: arr(j.highlights).map((x) => String(x || "").trim()).filter(Boolean).slice(0, 4),
             reviews: arr(j.reviews).filter((r) => r && String(r.text || "").trim()) };
     }
+    /* The teacher's own number was once saved with its last digits swapped (payments) and with 255 for 225 (trial bookings),
+       so messages went to someone else.
+       Read it right wherever it is loaded; the next save of the payment details stores it right. */
+    const ownNumber = (n) => String(n || "").replace(/^(\+|00)?255(?=[ .-]?0)/, "$1225").replace(/27[ .-]?04[ .-]?18$/, "240718");
     function normPay(p) {
         p = p && typeof p === "object" ? p : {};
-        return { whatsapp: String(p.whatsapp || ""), accountName: String(p.accountName || ""), note: String(p.note || ""), methods: arr(p.methods) };
+        return { whatsapp: ownNumber(p.whatsapp), accountName: String(p.accountName || ""), note: String(p.note || ""), methods: arr(p.methods) };
     }
     function normSettings(s) {
         s = s && typeof s === "object" ? s : {};
@@ -547,6 +551,8 @@ var __rest = (this && this.__rest) || function (s, e) {
             d = d.slice(2);
         if (d.length === 10)
             d = "225" + d;
+        if (/^2550\d{9}$/.test(d))
+            d = "225" + d.slice(3); /* 255 typed for 225: no Tanzanian number looks like this */
         return d.length >= 8 ? d : "";
     }
     const waLink = (phone, text) => `https://wa.me/${waDigits(phone)}?text=${encodeURIComponent(text)}`;
@@ -3733,7 +3739,7 @@ var __rest = (this && this.__rest) || function (s, e) {
             try {
                 un = db.doc(path).onSnapshot((s) => {
                     const d = (s.exists && s.data()) || {};
-                    setBiz({ places: arr(d.places), schools: arr(d.schools), teacher: d.teacher && typeof d.teacher === "object" ? { name: d.teacher.name || "", phone: d.teacher.phone || "" } : { name: "", phone: "" } });
+                    setBiz({ places: arr(d.places), schools: arr(d.schools), teacher: d.teacher && typeof d.teacher === "object" ? { name: d.teacher.name || "", phone: ownNumber(d.teacher.phone) } : { name: "", phone: "" } });
                     setReady(true);
                 }, () => setReady(true));
             }
