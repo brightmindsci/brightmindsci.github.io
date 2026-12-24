@@ -1032,6 +1032,10 @@ var __rest = (this && this.__rest) || function (s, e) {
     }
     /* ---------- icons ---------- */
     const ICONS = {
+        print: React.createElement(React.Fragment, null,
+            React.createElement("path", { d: "M7 9V3h10v6" }),
+            React.createElement("path", { d: "M7 18H4v-7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7h-3" }),
+            React.createElement("path", { d: "M7 14h10v7H7z" })),
         book: React.createElement(React.Fragment, null,
             React.createElement("path", { d: "M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" }),
             React.createElement("path", { d: "M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" })),
@@ -3518,10 +3522,14 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
                             arr(w.cards).length,
                             " words. ",
                             w.about)),
-                    React.createElement("div", { className: "pay-actions" }, added(w) ? React.createElement("span", { className: "muted small" },
-                        React.createElement(Icon, { name: "check", size: 15 }),
-                        " In Words")
-                        : openId !== w.id && React.createElement("button", { className: "btn sm", onClick: () => { setGroup(groups[1] || EVERYONE); setOpenId(w.id); } }, "Add to Vocab")),
+                    React.createElement("div", { className: "pay-actions" },
+                        React.createElement("button", { className: "btn ghost sm", "aria-label": `Print ${w.title}`, onClick: () => printPage(w.title, React.createElement(PrintWordList, { list: w })) },
+                            React.createElement(Icon, { name: "print", size: 16 }),
+                            "Print"),
+                        added(w) ? React.createElement("span", { className: "muted small" },
+                            React.createElement(Icon, { name: "check", size: 15 }),
+                            " In Words")
+                            : openId !== w.id && React.createElement("button", { className: "btn sm", onClick: () => { setGroup(groups[1] || EVERYONE); setOpenId(w.id); } }, "Add to Vocab")),
                     openId === w.id && (React.createElement("div", { className: "inline-add lib-add" },
                         React.createElement("select", { className: "inp", "aria-label": `Who ${w.title} is for`, value: group, onChange: (e) => setGroup(e.target.value) },
                             React.createElement(GroupOptions, { groups: groups })),
@@ -3559,8 +3567,127 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
     }
     const PLAN_SKIP = ["Start here", "Checklists", "Extras"];
     const isLessonItem = (it) => !PLAN_SKIP.includes(it.section);
+    /* the Library's headings, youngest first; gym plans are for school classes, so they never go on a student's list */
+    const GYM = "Gym";
+    const LIBRARY_LEVELS = [...AUDIENCES, GYM];
+    /* these handouts get a box to draw each word instead of a line to write it in French */
+    const KID_LEVELS = ["Little kids", "Kids"];
+    const isEnglishCourse = (c) => c.level !== GYM;
+    function coursesByLevel(courses) {
+        const levelOf = (c) => (LIBRARY_LEVELS.includes(c.level) ? c.level : "Other");
+        return [...LIBRARY_LEVELS, "Other"].map((level) => ({ level, list: courses.filter((c) => levelOf(c) === level) })).filter((g) => g.list.length);
+    }
     const lessonTopic = (title) => String(title || "").replace(/^(Lesson \d+|Bonus [A-Z]|Week \d+)\s*[–:-]\s*/, "");
-    function LessonPage({ backLabel, onBack, kicker, title, actions, body, prev, next, onPrev, onNext }) {
+    /* ---------- printing: a clean black-on-white page, from the phone's or computer's own print screen ---------- */
+    let printRoot = null;
+    function printPage(title, content) {
+        if (!printRoot) {
+            const el = document.createElement("div");
+            el.className = "print-root";
+            document.body.appendChild(el);
+            printRoot = ReactDOM.createRoot(el);
+        }
+        ReactDOM.flushSync(() => printRoot.render(content));
+        const pageTitle = document.title;
+        document.title = title; /* the name a saved PDF gets */
+        document.body.classList.add("printing");
+        /* phones draw the preview after print() returns, so the page is only put back on the next tap or key */
+        const events = ["pointerdown", "keydown"];
+        const restore = () => {
+            document.body.classList.remove("printing");
+            document.title = pageTitle;
+            events.forEach((e) => window.removeEventListener(e, restore, true));
+        };
+        events.forEach((e) => window.addEventListener(e, restore, true));
+        window.print();
+    }
+    function PrintLesson({ kicker, title, body }) {
+        return (React.createElement("section", { className: "print-page" },
+            kicker && React.createElement("p", { className: "print-kicker" }, kicker),
+            React.createElement("h1", null, title),
+            React.createElement(Md, { text: body })));
+    }
+    /* splits "a, b (c, d); e" at the commas and semicolons that aren't inside brackets */
+    const splitWords = (text) => text.split(/[,;]\s*(?![^(]*\))/).map((w) => w.trim().replace(/\.$/, "")).filter(Boolean);
+    /* a lesson's notes as handout parts: words for the table, sentences to say, and anything else as it is */
+    function handoutParts(notes) {
+        const words = [], sentences = [], other = [];
+        String(notes || "").split("\n").map((l) => l.trim()).filter(Boolean).forEach((line) => {
+            const m = line.match(/^(New words|Words|Key sentences|Phrases):\s*(.+)$/);
+            if (!m) {
+                other.push(line);
+                return;
+            }
+            const quoted = m[2].match(/"[^"]+"|“[^”]+”/g) || [];
+            if (/words/i.test(m[1])) {
+                splitWords(m[2].replace(/"[^"]+"|“[^”]+”/g, ",")).filter((w) => w.split(/\s+/).length <= 4).forEach((w) => words.push(w));
+                quoted.forEach((x) => sentences.push(x.slice(1, -1)));
+            }
+            else if (quoted.length)
+                quoted.forEach((x) => sentences.push(x.slice(1, -1)));
+            else
+                other.push(m[2]);
+        });
+        return { words, sentences, other };
+    }
+    function PrintHandout({ send, draw }) {
+        const { words, sentences, other } = send.handout ? { words: arr(send.handout.words), sentences: arr(send.handout.say), other: [] } : handoutParts(send.notes);
+        /* long lists go two words to a row, so the handout stays on one sheet */
+        const cols = words.length > (draw ? 6 : 10) ? 2 : 1;
+        const perCol = Math.ceil(words.length / cols);
+        const colNums = [0, 1].slice(0, cols);
+        return (React.createElement("section", { className: "print-page print-handout" },
+            React.createElement("p", { className: "print-who" },
+                React.createElement("span", null, "Name / Nom :"),
+                React.createElement("span", null, "Date :")),
+            React.createElement("h1", null, send.title),
+            words.length > 0 && (React.createElement(React.Fragment, null,
+                React.createElement("h2", null, "Words / Mots"),
+                React.createElement("table", { className: "print-words" },
+                    React.createElement("thead", null,
+                        React.createElement("tr", null, colNums.map((c) => React.createElement(React.Fragment, { key: c },
+                            React.createElement("th", { scope: "col" }, "English"),
+                            React.createElement("th", { scope: "col" }, draw ? "Draw it / Dessine" : "Français"))))),
+                    React.createElement("tbody", null, words.slice(0, perCol).map((_, k) => (React.createElement("tr", { key: k, className: draw ? "print-draw" : "" }, colNums.map((c) => React.createElement(React.Fragment, { key: c },
+                        React.createElement("td", null, words[c * perCol + k] || ""),
+                        React.createElement("td", null)))))))))),
+            sentences.length > 0 && React.createElement(React.Fragment, null,
+                React.createElement("h2", null, "Say it / \u00C0 dire"),
+                React.createElement("ul", { className: sentences.length > 4 ? "print-two" : "" }, sentences.map((x, k) => React.createElement("li", { key: k }, x)))),
+            other.length > 0 && React.createElement(React.Fragment, null,
+                React.createElement("h2", null, "Remember / \u00C0 retenir"),
+                other.map((x, k) => React.createElement("p", { key: k }, x))),
+            send.homework && React.createElement(React.Fragment, null,
+                React.createElement("h2", null, "Homework / Devoirs"),
+                React.createElement("p", null, send.homework)),
+            !draw && React.createElement(React.Fragment, null,
+                React.createElement("h2", null, "My sentences / Mes phrases"),
+                [1, 2, 3].map((n) => React.createElement("div", { key: n, className: "print-line" })))));
+    }
+    function PrintWordList({ list }) {
+        const cards = arr(list.cards);
+        if (list.kids) {
+            return (React.createElement("section", { className: "print-page" },
+                React.createElement("div", { className: "print-cards" }, cards.map((c, k) => React.createElement("div", { key: k, className: "print-card" },
+                    React.createElement("span", { className: "print-pic", "aria-hidden": "true" }, c.pic),
+                    React.createElement("span", null, c.en))))));
+        }
+        const examples = cards.some((c) => c.ex);
+        return (React.createElement("section", { className: "print-page" },
+            React.createElement("h1", null, list.title),
+            React.createElement("table", null,
+                React.createElement("thead", null,
+                    React.createElement("tr", null,
+                        React.createElement("th", { scope: "col" }, "English"),
+                        React.createElement("th", { scope: "col" }, "Fran\u00E7ais"),
+                        examples && React.createElement("th", { scope: "col" }, "Example"))),
+                React.createElement("tbody", null, cards.map((c, k) => React.createElement("tr", { key: k },
+                    React.createElement("td", null,
+                        React.createElement("strong", null, c.en)),
+                    React.createElement("td", null, c.fr),
+                    examples && React.createElement("td", null, c.ex)))))));
+    }
+    function LessonPage({ handout = null, draw = false, backLabel, onBack, kicker, title, actions, body, prev, next, onPrev, onNext }) {
         return (React.createElement("article", { className: "lib-item" },
             React.createElement("button", { className: "back-link", onClick: onBack },
                 React.createElement(Icon, { name: "left" }),
@@ -3568,6 +3695,13 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
             kicker && React.createElement("p", { className: "muted small" }, kicker),
             React.createElement("h3", { className: "lib-title" }, title),
             actions && React.createElement("div", { className: "lib-use" }, actions),
+            React.createElement("div", { className: "lib-print" },
+                React.createElement("button", { className: "btn ghost sm", onClick: () => printPage(title, React.createElement(PrintLesson, { kicker: kicker, title: title, body: body })) },
+                    React.createElement(Icon, { name: "print", size: 16 }),
+                    "Print lesson"),
+                handout && React.createElement("button", { className: "btn ghost sm", onClick: () => printPage(`${handout.title} - handout`, React.createElement(PrintHandout, { send: handout, draw: draw })) },
+                    React.createElement(Icon, { name: "print", size: 16 }),
+                    "Print student handout")),
             React.createElement(Md, { text: body }),
             React.createElement("div", { className: "lib-nav" },
                 prev ? React.createElement("button", { className: "btn ghost sm", onClick: onPrev },
@@ -3623,7 +3757,7 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
                 student.name,
                 "'s list in course order."),
             addBtn && React.createElement("div", { className: "lib-use" }, addBtn),
-            React.createElement("ul", { className: "rows" }, courses.map((c) => {
+            React.createElement("ul", { className: "rows" }, coursesByLevel(courses.filter(isEnglishCourse)).flatMap((g) => g.list).map((c) => {
                 const lessons = arr(c.items).filter(isLessonItem);
                 const fresh = lessons.filter((it) => !have.has(c.id + "/" + it.id));
                 const isOpen = openCourse === c.id;
@@ -3801,10 +3935,10 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
             const k = items.findIndex((x) => x.id === nav.itemId);
             const item = items[k];
             if (item) {
-                return (React.createElement(LessonPage, { backLabel: course.title, onBack: () => go({ view: "course", courseId: course.id }), kicker: item.section, title: item.title, body: item.body, actions: (React.createElement(React.Fragment, null,
+                return (React.createElement(LessonPage, { handout: item.send, draw: KID_LEVELS.includes(course.level), backLabel: course.title, onBack: () => go({ view: "course", courseId: course.id }), kicker: item.section, title: item.title, body: item.body, actions: (React.createElement(React.Fragment, null,
                         item.send && React.createElement("button", { className: "btn", onClick: () => onUse(item.send) }, "Use for a class"),
                         item.send && React.createElement("p", { className: "hint" }, "Opens a new lesson with the words and home practice filled in, ready to pick the group and save for your students."),
-                        plansOn && isLessonItem(item) && React.createElement(AddToStudent, { roster: students, onAdd: (sid) => appendTo(sid, [{ course: course.id, item: item.id }]) }))), prev: items[k - 1], next: items[k + 1], onPrev: () => go({ view: "item", courseId: course.id, itemId: items[k - 1].id }), onNext: () => go({ view: "item", courseId: course.id, itemId: items[k + 1].id }) }));
+                        plansOn && isEnglishCourse(course) && isLessonItem(item) && React.createElement(AddToStudent, { roster: students, onAdd: (sid) => appendTo(sid, [{ course: course.id, item: item.id }]) }))), prev: items[k - 1], next: items[k + 1], onPrev: () => go({ view: "item", courseId: course.id, itemId: items[k - 1].id }), onNext: () => go({ view: "item", courseId: course.id, itemId: items[k + 1].id }) }));
             }
         }
         if ((nav.view === "course" || nav.view === "item") && course) {
@@ -3825,6 +3959,12 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
                     "Library"),
                 React.createElement("h3", { className: "lib-title" }, course.title),
                 course.about && React.createElement("p", { className: "muted lib-about" }, course.about),
+                React.createElement("div", { className: "lib-print" },
+                    React.createElement("button", { className: "btn ghost sm", onClick: () => printPage(course.title, React.createElement(React.Fragment, null, items.map((it) => React.createElement(PrintLesson, { key: it.id, kicker: it.section, title: it.title, body: it.body })))) },
+                        React.createElement(Icon, { name: "print", size: 16 }),
+                        "Print all ",
+                        items.length,
+                        " lessons and pages")),
                 sections.map((sec) => (React.createElement("div", { key: sec.name, className: "day-block" },
                     React.createElement("p", { className: "day-name" }, sec.name),
                     sec.intro && React.createElement("p", { className: "hint" }, sec.intro),
@@ -3856,14 +3996,14 @@ Reply with only JSON in this shape: {"title": "...", "notes": "...", "homework":
                                 React.createElement("span", { className: "row-title" }, r.name),
                                 React.createElement("span", { className: "row-sub" }, studentLine(r))),
                             React.createElement(Icon, { name: "right" }))))))))),
-                React.createElement("div", { className: "day-block" },
-                    React.createElement("p", { className: "day-name" }, "All lesson plans"),
-                    courses.length === 0 ? React.createElement(Empty, { text: "No lesson plans yet." }) : (React.createElement("ul", { className: "rows" }, courses.map((c) => (React.createElement("li", { key: c.id },
+                courses.length === 0 ? React.createElement(Empty, { text: "No lesson plans yet." }) : coursesByLevel(courses).map(({ level, list }) => (React.createElement("div", { key: level, className: "day-block" },
+                    React.createElement("p", { className: "day-name" }, level === GYM ? "Gym classes" : level),
+                    React.createElement("ul", { className: "rows" }, list.map((c) => (React.createElement("li", { key: c.id },
                         React.createElement("button", { className: "row-btn", onClick: () => go({ view: "course", courseId: c.id }) },
                             React.createElement("span", { className: "row-main" },
                                 React.createElement("span", { className: "row-title" }, c.title),
                                 React.createElement("span", { className: "row-sub" }, c.about)),
-                            React.createElement(Icon, { name: "right" })))))))),
+                            React.createElement(Icon, { name: "right" }))))))))),
                 data.wordLists.length > 0 && React.createElement(WordListOffers, { lists: data.wordLists, decks: decks, saveDecks: saveDecks, groups: groups, flash: flash }),
                 savedBlock))));
     }

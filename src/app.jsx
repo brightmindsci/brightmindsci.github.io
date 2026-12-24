@@ -902,6 +902,7 @@ function reportText(r, lessons, decks, comment) {
 
 /* ---------- icons ---------- */
 const ICONS = {
+  print: <><path d="M7 9V3h10v6" /><path d="M7 18H4v-7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7h-3" /><path d="M7 14h10v7H7z" /></>,
   book: <><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" /><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" /></>,
   clipboard: <><rect width="8" height="4" x="8" y="2" rx="1" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /><path d="m9 14 2 2 4-4" /></>,
   calendar: <><rect width="18" height="18" x="3" y="4" rx="2" /><path d="M16 2v4" /><path d="M8 2v4" /><path d="M3 10h18" /><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01" /></>,
@@ -3296,6 +3297,7 @@ function WordListOffers({ lists, decks, saveDecks, groups, flash }) {
                   <span className="row-sub">{arr(w.cards).length} words. {w.about}</span>
                 </div>
                 <div className="pay-actions">
+                  <button className="btn ghost sm" aria-label={`Print ${w.title}`} onClick={() => printPage(w.title, <PrintWordList list={w} />)}><Icon name="print" size={16} />Print</button>
                   {added(w) ? <span className="muted small"><Icon name="check" size={15} /> In Words</span>
                     : openId !== w.id && <button className="btn sm" onClick={() => { setGroup(groups[1] || EVERYONE); setOpenId(w.id); }}>Add to Vocab</button>}
                 </div>
@@ -3342,15 +3344,130 @@ function usePlans(db, userId) {
 
 const PLAN_SKIP = ["Start here", "Checklists", "Extras"];
 const isLessonItem = (it) => !PLAN_SKIP.includes(it.section);
+/* the Library's headings, youngest first; gym plans are for school classes, so they never go on a student's list */
+const GYM = "Gym";
+const LIBRARY_LEVELS = [...AUDIENCES, GYM];
+/* these handouts get a box to draw each word instead of a line to write it in French */
+const KID_LEVELS = ["Little kids", "Kids"];
+const isEnglishCourse = (c) => c.level !== GYM;
+function coursesByLevel(courses) {
+  const levelOf = (c) => (LIBRARY_LEVELS.includes(c.level) ? c.level : "Other");
+  return [...LIBRARY_LEVELS, "Other"].map((level) => ({ level, list: courses.filter((c) => levelOf(c) === level) })).filter((g) => g.list.length);
+}
 const lessonTopic = (title) => String(title || "").replace(/^(Lesson \d+|Bonus [A-Z]|Week \d+)\s*[–:-]\s*/, "");
 
-function LessonPage({ backLabel, onBack, kicker, title, actions, body, prev, next, onPrev, onNext }) {
+
+/* ---------- printing: a clean black-on-white page, from the phone's or computer's own print screen ---------- */
+let printRoot = null;
+function printPage(title, content) {
+  if (!printRoot) {
+    const el = document.createElement("div");
+    el.className = "print-root";
+    document.body.appendChild(el);
+    printRoot = ReactDOM.createRoot(el);
+  }
+  ReactDOM.flushSync(() => printRoot.render(content));
+  const pageTitle = document.title;
+  document.title = title; /* the name a saved PDF gets */
+  document.body.classList.add("printing");
+  /* phones draw the preview after print() returns, so the page is only put back on the next tap or key */
+  const events = ["pointerdown", "keydown"];
+  const restore = () => {
+    document.body.classList.remove("printing");
+    document.title = pageTitle;
+    events.forEach((e) => window.removeEventListener(e, restore, true));
+  };
+  events.forEach((e) => window.addEventListener(e, restore, true));
+  window.print();
+}
+function PrintLesson({ kicker, title, body }) {
+  return (
+    <section className="print-page">
+      {kicker && <p className="print-kicker">{kicker}</p>}
+      <h1>{title}</h1>
+      <Md text={body} />
+    </section>
+  );
+}
+/* splits "a, b (c, d); e" at the commas and semicolons that aren't inside brackets */
+const splitWords = (text) => text.split(/[,;]\s*(?![^(]*\))/).map((w) => w.trim().replace(/\.$/, "")).filter(Boolean);
+/* a lesson's notes as handout parts: words for the table, sentences to say, and anything else as it is */
+function handoutParts(notes) {
+  const words = [], sentences = [], other = [];
+  String(notes || "").split("\n").map((l) => l.trim()).filter(Boolean).forEach((line) => {
+    const m = line.match(/^(New words|Words|Key sentences|Phrases):\s*(.+)$/);
+    if (!m) { other.push(line); return; }
+    const quoted = m[2].match(/"[^"]+"|“[^”]+”/g) || [];
+    if (/words/i.test(m[1])) {
+      splitWords(m[2].replace(/"[^"]+"|“[^”]+”/g, ",")).filter((w) => w.split(/\s+/).length <= 4).forEach((w) => words.push(w));
+      quoted.forEach((x) => sentences.push(x.slice(1, -1)));
+    } else if (quoted.length) quoted.forEach((x) => sentences.push(x.slice(1, -1)));
+    else other.push(m[2]);
+  });
+  return { words, sentences, other };
+}
+function PrintHandout({ send, draw }) {
+  const { words, sentences, other } = send.handout ? { words: arr(send.handout.words), sentences: arr(send.handout.say), other: [] } : handoutParts(send.notes);
+  /* long lists go two words to a row, so the handout stays on one sheet */
+  const cols = words.length > (draw ? 6 : 10) ? 2 : 1;
+  const perCol = Math.ceil(words.length / cols);
+  const colNums = [0, 1].slice(0, cols);
+  return (
+    <section className="print-page print-handout">
+      <p className="print-who"><span>Name / Nom :</span><span>Date :</span></p>
+      <h1>{send.title}</h1>
+      {words.length > 0 && (
+        <>
+          <h2>Words / Mots</h2>
+          <table className="print-words">
+            <thead><tr>{colNums.map((c) => <React.Fragment key={c}><th scope="col">English</th><th scope="col">{draw ? "Draw it / Dessine" : "Français"}</th></React.Fragment>)}</tr></thead>
+            <tbody>
+              {words.slice(0, perCol).map((_, k) => (
+                <tr key={k} className={draw ? "print-draw" : ""}>{colNums.map((c) => <React.Fragment key={c}><td>{words[c * perCol + k] || ""}</td><td /></React.Fragment>)}</tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      )}
+      {sentences.length > 0 && <><h2>Say it / À dire</h2><ul className={sentences.length > 4 ? "print-two" : ""}>{sentences.map((x, k) => <li key={k}>{x}</li>)}</ul></>}
+      {other.length > 0 && <><h2>Remember / À retenir</h2>{other.map((x, k) => <p key={k}>{x}</p>)}</>}
+      {send.homework && <><h2>Homework / Devoirs</h2><p>{send.homework}</p></>}
+      {!draw && <><h2>My sentences / Mes phrases</h2>{[1, 2, 3].map((n) => <div key={n} className="print-line" />)}</>}
+    </section>
+  );
+}
+function PrintWordList({ list }) {
+  const cards = arr(list.cards);
+  if (list.kids) {
+    return (
+      <section className="print-page">
+        <div className="print-cards">{cards.map((c, k) => <div key={k} className="print-card"><span className="print-pic" aria-hidden="true">{c.pic}</span><span>{c.en}</span></div>)}</div>
+      </section>
+    );
+  }
+  const examples = cards.some((c) => c.ex);
+  return (
+    <section className="print-page">
+      <h1>{list.title}</h1>
+      <table>
+        <thead><tr><th scope="col">English</th><th scope="col">Français</th>{examples && <th scope="col">Example</th>}</tr></thead>
+        <tbody>{cards.map((c, k) => <tr key={k}><td><strong>{c.en}</strong></td><td>{c.fr}</td>{examples && <td>{c.ex}</td>}</tr>)}</tbody>
+      </table>
+    </section>
+  );
+}
+
+function LessonPage({ handout = null, draw = false, backLabel, onBack, kicker, title, actions, body, prev, next, onPrev, onNext }) {
   return (
     <article className="lib-item">
       <button className="back-link" onClick={onBack}><Icon name="left" />{backLabel}</button>
       {kicker && <p className="muted small">{kicker}</p>}
       <h3 className="lib-title">{title}</h3>
       {actions && <div className="lib-use">{actions}</div>}
+      <div className="lib-print">
+        <button className="btn ghost sm" onClick={() => printPage(title, <PrintLesson kicker={kicker} title={title} body={body} />)}><Icon name="print" size={16} />Print lesson</button>
+        {handout && <button className="btn ghost sm" onClick={() => printPage(`${handout.title} - handout`, <PrintHandout send={handout} draw={draw} />)}><Icon name="print" size={16} />Print student handout</button>}
+      </div>
       <Md text={body} />
       <div className="lib-nav">
         {prev ? <button className="btn ghost sm" onClick={onPrev}><Icon name="left" size={16} />Previous</button> : <span />}
@@ -3392,7 +3509,7 @@ function AddLessons({ student, courses, have, onAddItems, onAddCustom, onBack })
       <p className="hint">Add a whole course, or tap Pick lessons and tick the ones you want. They go on {student.name}'s list in course order.</p>
       {addBtn && <div className="lib-use">{addBtn}</div>}
       <ul className="rows">
-        {courses.map((c) => {
+        {coursesByLevel(courses.filter(isEnglishCourse)).flatMap((g) => g.list).map((c) => {
           const lessons = arr(c.items).filter(isLessonItem);
           const fresh = lessons.filter((it) => !have.has(c.id + "/" + it.id));
           const isOpen = openCourse === c.id;
@@ -3590,13 +3707,13 @@ function CourseLibrary({ saved, onUse, onRemoveSaved, decks, saveDecks, groups, 
     const item = items[k];
     if (item) {
       return (
-        <LessonPage backLabel={course.title} onBack={() => go({ view: "course", courseId: course.id })}
+        <LessonPage handout={item.send} draw={KID_LEVELS.includes(course.level)} backLabel={course.title} onBack={() => go({ view: "course", courseId: course.id })}
           kicker={item.section} title={item.title} body={item.body}
           actions={(
             <>
               {item.send && <button className="btn" onClick={() => onUse(item.send)}>Use for a class</button>}
               {item.send && <p className="hint">Opens a new lesson with the words and home practice filled in, ready to pick the group and save for your students.</p>}
-              {plansOn && isLessonItem(item) && <AddToStudent roster={students} onAdd={(sid) => appendTo(sid, [{ course: course.id, item: item.id }])} />}
+              {plansOn && isEnglishCourse(course) && isLessonItem(item) && <AddToStudent roster={students} onAdd={(sid) => appendTo(sid, [{ course: course.id, item: item.id }])} />}
             </>
           )}
           prev={items[k - 1]} next={items[k + 1]}
@@ -3618,6 +3735,9 @@ function CourseLibrary({ saved, onUse, onRemoveSaved, decks, saveDecks, groups, 
         <button className="back-link" onClick={() => go({ view: "home" })}><Icon name="left" />Library</button>
         <h3 className="lib-title">{course.title}</h3>
         {course.about && <p className="muted lib-about">{course.about}</p>}
+        <div className="lib-print">
+          <button className="btn ghost sm" onClick={() => printPage(course.title, <>{items.map((it) => <PrintLesson key={it.id} kicker={it.section} title={it.title} body={it.body} />)}</>)}><Icon name="print" size={16} />Print all {items.length} lessons and pages</button>
+        </div>
         {sections.map((sec) => (
           <div key={sec.name} className="day-block">
             <p className="day-name">{sec.name}</p>
@@ -3681,11 +3801,11 @@ function CourseLibrary({ saved, onUse, onRemoveSaved, decks, saveDecks, groups, 
               )}
             </div>
           )}
-          <div className="day-block">
-            <p className="day-name">All lesson plans</p>
-            {courses.length === 0 ? <Empty text="No lesson plans yet." /> : (
+          {courses.length === 0 ? <Empty text="No lesson plans yet." /> : coursesByLevel(courses).map(({ level, list }) => (
+            <div key={level} className="day-block">
+              <p className="day-name">{level === GYM ? "Gym classes" : level}</p>
               <ul className="rows">
-                {courses.map((c) => (
+                {list.map((c) => (
                   <li key={c.id}>
                     <button className="row-btn" onClick={() => go({ view: "course", courseId: c.id })}>
                       <span className="row-main"><span className="row-title">{c.title}</span><span className="row-sub">{c.about}</span></span>
@@ -3694,8 +3814,8 @@ function CourseLibrary({ saved, onUse, onRemoveSaved, decks, saveDecks, groups, 
                   </li>
                 ))}
               </ul>
-            )}
-          </div>
+            </div>
+          ))}
           {data.wordLists.length > 0 && <WordListOffers lists={data.wordLists} decks={decks} saveDecks={saveDecks} groups={groups} flash={flash} />}
           {savedBlock}
         </>

@@ -22,10 +22,12 @@ The teacher asked that their real name and personal Google address never appear 
 The teacher's lesson plans, shown to the teacher only in Lessons → Library. The file itself is public like the rest of the site, so it holds no student names, client details or term dates.
 
 - Shape: `{ updated, courses: [{ id, title, level, about, items: [{ id, section, sectionIntro?, title, body, send? }] }], wordLists: [{ id, title, about, cards: [{ en, fr, ex }] }] }`. Keep ids stable; items show in file order, grouped by `section`.
+- `level` is the Library heading: Little kids, Kids, Teens, Adults, Conversation or Gym (`LIBRARY_LEVELS`). `Gym` courses are the teacher's school gym plans: they have no `send` or `skills`, and never go on a student's list.
 - `body` is light markdown: `###` headings, `**bold**`, `_italic_`, `- ` and `1. ` lists (indent 2+ spaces for a sub-item), `| tables |` (the first row is the header).
 - `send` is what "Use for a class" fills into a new lesson for students: `{ title, notes, homework }`. Leave it out for pages that aren't a class (routines, checklists, quizzes).
 - A word list's "Add to Vocab" copies it into the site's word lists for the group the teacher picks. Cards may have `pic` (one emoji); lists marked `kids: true` are the picture lists. A word list with 4 or more pictures gets the Listen and Memory games.
 - `skills` on a course: `[{ id, unit, unitFr, en, fr }]`, the "I can..." statements the teacher ticks per student (Library → a student → What <name> can do). Students read them in their language, so write both. Keep ids stable: ticks are stored as `<courseId>/<skillId>`.
+- Printing: the teacher prints from the site, not from the docs. `printPage(title, content)` puts a clean copy in `.print-root` and opens the print screen. Each lesson has Print lesson, and Print student handout when it has `send` (words, sentences and homework come from `send`, so keep the `New words:` / `Words:` / `Phrases:` / `Key sentences:` line labels, or set `send.handout: { words, say }` when the notes mix in teaching instructions); a course prints whole; picture lists print as cards, other word lists as a table.
 - To add plans from one of the teacher's Claude docs: read the doc with the Claude Docs tools, turn it into a course or items here, run `node src/build.js` (it fails on invalid JSON), commit and push.
 
 ## Teacher screens
