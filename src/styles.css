@@ -757,7 +757,8 @@ button.class-top>svg{flex:none;color:var(--ink-soft);transition:transform .15s}
 .trial-chip{white-space:nowrap}
 .disc-tabs{gap:7px}.disc-tabs button{padding:6px 11px;font-size:13.5px}
 .who:has(.trial-chip)>.trial-chip{overflow:visible;flex:none;font-size:12px;padding-left:8px;padding-right:8px}
-.top:has(.trial-chip){gap:8px}
+/* the name keeps its full width; when the links don't fit beside it (the teacher has one more), they go on a second line */
+.top:has(.trial-chip){gap:8px;flex-wrap:wrap}.top:has(.trial-chip) .brand{flex:none}.who:has(.trial-chip){margin-left:auto}.who:has(.trial-chip) .link{white-space:nowrap;flex:none}
 @media (max-width:385px){.top:has(.trial-chip) .brand{font-size:17px}.who:has(.trial-chip){gap:7px;font-size:13px}}
 @media (max-width:340px){.trial-chip{display:none}.price-cards{grid-template-columns:1fr 1fr;gap:8px}.price-card{padding:10px}.price-n{font-size:17px}.disc-book{padding-left:10px;padding-right:10px;min-width:0;white-space:normal}}
 .teacher-pic{display:block;width:132px;height:132px;margin:0 auto 14px;border-radius:50%;object-fit:cover;border:4px solid var(--surface);box-shadow:0 0 0 3px var(--accent)}
