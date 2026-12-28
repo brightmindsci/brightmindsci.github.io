@@ -280,7 +280,7 @@ var __rest = (this && this.__rest) || function (s, e) {
             trialBadge: "Free trial", trialBanner: "You're trying Bright Minds for free. Students get their own lessons, homework and progress.",
             tabDiscover: "Discover", tabSignup: "Sign up", trialTagline: "English classes that keep going at home.",
             discKicker: "English classes in Grand-Bassam", tortNames: ["Egg", "Baby", "Curious", "Scholar", "Queen"], tortNext: (n) => `${n} more ${n === 1 ? "leaf" : "leaves"} to grow`, tortTop: "Fully grown. Amazing!", tortToday: "Play a game to feed your tortoise", tortKeep: "Play today to keep your flame",
-            tortMonthly: "A new tortoise starts on the 1st of each month. 2 new games count each day.", tortStreak: (n) => `${n} days in a row`, tortLeaves: (n) => `${n} leaves`, tortGrew: "Your tortoise grew!", tortNow: (n) => `It is now: ${n}. Well done!`, tortGo: "Continue",
+            tortPrize: "🎁 Become Queen this month and win 1 free class!", tortPrizeSoon: "🎁 From January, Queen wins 1 free class!", tortWon: (m) => `🎁 You won a free class in ${m}! Your teacher will plan it with you.`, tortMonthly: "A new tortoise starts on the 1st of each month. 2 new games count each day.", tortStreak: (n) => `${n} days in a row`, tortLeaves: (n) => `${n} leaves`, tortGrew: "Your tortoise grew!", tortNow: (n) => `It is now: ${n}. Well done!`, tortGo: "Continue",
             tortHow: { sent: "Send your homework", stars: "Get 3 stars from the teacher", vocab: "Get 3 stars in a new game", day: "Practice every day" },
             notifTitle: "Get a notification for new homework", notifText: "Your phone tells you when the teacher adds homework or replies to you.", notifGo: "Turn on", notifWait: "Turning on...", notifOn: "Homework notifications are on.", notifStop: "Turn off",
             notifNo: "Your phone is blocking notifications for Bright Minds. Allow them in your phone's settings, then come back.", notifFail: "That didn't work. Check your connection and try again.",
@@ -428,7 +428,7 @@ var __rest = (this && this.__rest) || function (s, e) {
             trialBadge: "Essai gratuit", trialBanner: "Vous essayez Bright Minds gratuitement. Les élèves ont leurs propres leçons, devoirs et progrès.",
             tabDiscover: "Découvrir", tabSignup: "S'inscrire", trialTagline: "Des cours d'anglais qui continuent à la maison.",
             discKicker: "Cours d'anglais à Grand-Bassam", tortNames: ["Œuf", "Bébé", "Curieuse", "Savante", "Reine"], tortNext: (n) => `Encore ${n} ${n === 1 ? "feuille" : "feuilles"} pour grandir`, tortTop: "Elle a fini de grandir. Bravo !", tortToday: "Jouez pour nourrir votre tortue", tortKeep: "Jouez aujourd'hui pour garder la flamme",
-            tortMonthly: "Une nouvelle tortue commence le 1er de chaque mois. 2 nouveaux jeux comptent chaque jour.", tortStreak: (n) => `${n} jours de suite`, tortLeaves: (n) => `${n} feuilles`, tortGrew: "Votre tortue a grandi !", tortNow: (n) => `Nouvelle étape : ${n}. Bravo !`, tortGo: "Continuer",
+            tortPrize: "🎁 Devenez Reine ce mois-ci et gagnez 1 cours gratuit !", tortPrizeSoon: "🎁 Dès janvier, la Reine gagne 1 cours gratuit !", tortWon: (m) => `🎁 Vous avez gagné un cours gratuit en ${m} ! Votre professeur le planifie avec vous.`, tortMonthly: "Une nouvelle tortue commence le 1er de chaque mois. 2 nouveaux jeux comptent chaque jour.", tortStreak: (n) => `${n} jours de suite`, tortLeaves: (n) => `${n} feuilles`, tortGrew: "Votre tortue a grandi !", tortNow: (n) => `Nouvelle étape : ${n}. Bravo !`, tortGo: "Continuer",
             tortHow: { sent: "Envoyer un devoir", stars: "Recevoir 3 étoiles du professeur", vocab: "Avoir 3 étoiles à un nouveau jeu", day: "S'entraîner chaque jour" },
             notifTitle: "Recevoir une notification pour les devoirs", notifText: "Votre téléphone vous prévient quand le professeur ajoute un devoir ou vous répond.", notifGo: "Activer", notifWait: "Activation...", notifOn: "Notifications des devoirs activées.", notifStop: "Désactiver",
             notifNo: "Votre téléphone bloque les notifications de Bright Minds. Autorisez-les dans les réglages du téléphone, puis revenez.", notifFail: "Ça n'a pas marché. Vérifiez votre connexion et réessayez.",
@@ -2535,6 +2535,9 @@ var __rest = (this && this.__rest) || function (s, e) {
     const tortMonth = () => todayISO().slice(0, 7);
     const lastMonth = (month) => addDays(month + "-01", -1).slice(0, 7);
     const tortMonthOf = (k) => (/^20\d\d-\d\d[-/]/.test(k) ? k.slice(0, 7) : TORT_FIRST);
+    /* Queen wins one free class that month, from January 2027 on (the teacher's choice, 28 Dec 2026). The teacher ticks it as given:
+       progress/{studentId}.free = { "2027-01": "2027-02-03" }. */
+    const wonClass = (score, month) => month > TORT_FIRST && score.stage === 4;
     /* this month and the one before are kept; older entries go */
     const tortFresh = (list) => { const from = lastMonth(tortMonth()); return arr(list).filter((k) => tortMonthOf(k) >= from); };
     const SEEN = "seen/"; // "2027-01/seen/3": the stage this student has already been shown, so another phone doesn't show it again
@@ -2651,6 +2654,19 @@ var __rest = (this && this.__rest) || function (s, e) {
                 "\uD83C\uDF43 ",
                 s.leaves)) : null;
     }
+    /* months whose free class this student won and hasn't had yet: this month and the last */
+    const freeOwed = (s) => (s ? [[lastMonth(tortMonth()), s.before], [tortMonth(), s]].filter(([m, x]) => x && wonClass(x, m) && !s.free[m]).map(([m]) => m) : []);
+    function FreeClass({ r, flash = null }) {
+        const s = useTortFor(r);
+        const [err, setErr] = useState(false);
+        const give = (m) => { setErr(false); FB.db.doc("progress/" + r.id).set({ free: { [m]: todayISO() } }, { merge: true }).then(() => flash && flash("Saved. Free class given."), () => setErr(true)); };
+        return freeOwed(s).map((m) => (React.createElement("div", { className: "tort-prize", key: m },
+            React.createElement("span", null,
+                "\uD83C\uDF81 Won a free class in ",
+                monthLabel(m)),
+            React.createElement("button", { className: "btn sm", onClick: () => give(m) }, "Mark as given"),
+            err && React.createElement("span", { className: "err", role: "alert" }, "That didn't save. Try again."))));
+    }
     function TortTeacher({ r }) {
         const s = useTortFor(r);
         if (!s)
@@ -2673,10 +2689,11 @@ var __rest = (this && this.__rest) || function (s, e) {
                         ": ",
                         React.createElement("strong", null, names[s.before.stage]),
                         ", \uD83C\uDF43 ",
-                        s.before.leaves)))));
+                        s.before.leaves))),
+            React.createElement(FreeClass, { r: r })));
     }
     function Tortoise({ me, prog = null }) {
-        const { t } = useT();
+        const { t, lang } = useT();
         const [, bump] = useState(0);
         const [open, setOpen] = useState(false);
         useEffect(() => { const f = () => bump((n) => n + 1); tortSubs.add(f); return () => { tortSubs.delete(f); }; }, []);
@@ -2684,6 +2701,8 @@ var __rest = (this && this.__rest) || function (s, e) {
         const grew = tortReady === me.id && s.stage > tortSeen(x);
         const ok = () => { const y = tortOf(me.id); ls.set(tortKey(me.id), Object.assign(Object.assign({}, y), { vocab: [...y.vocab, tortMonth() + "/" + SEEN + s.stage] })); tortSubs.forEach((f) => f(0)); };
         const next = s.at[s.stage + 1];
+        const prizes = me.id !== "guest"; // the trial shows no prize
+        const month = tortMonth(), owed = prizes ? freeOwed(Object.assign(Object.assign({}, s), { before: tortScore(x, prog, lastMonth(month)), free: (prog && prog.free) || {} })) : [];
         const pct = next ? Math.round(((s.leaves - s.at[s.stage]) / (next - s.at[s.stage])) * 100) : 100;
         return (React.createElement("div", { className: "tort" },
             React.createElement("button", { className: "tort-main", "aria-expanded": open, onClick: () => setOpen(!open) },
@@ -2700,13 +2719,15 @@ var __rest = (this && this.__rest) || function (s, e) {
                     React.createElement("span", { className: "tort-bar" },
                         React.createElement("i", { style: { width: pct + "%" } })),
                     React.createElement("span", { className: "tort-say" }, s.now ? (next ? t("tortNext", next - s.leaves) : t("tortTop")) : s.streak ? t("tortKeep") : t("tortToday")))),
+            owed.map((m) => React.createElement("p", { className: "tort-prize", key: m }, t("tortWon", monthLabel(m, lang)))),
             open && (React.createElement("div", { className: "tort-more" },
                 React.createElement("ol", { className: "tort-steps" }, names.map((n, k) => React.createElement("li", { key: k, className: k <= s.stage ? "on" : "" },
                     React.createElement(TortPic, { stage: k, size: 48 }),
                     React.createElement("span", null, n),
                     React.createElement("small", null,
                         "\uD83C\uDF43 ",
-                        s.at[k])))),
+                        s.at[k],
+                        prizes && k === 4 ? " 🎁" : "")))),
                 React.createElement("ul", { className: "tort-how" }, [["sent", "✏️"], ["stars", "⭐"], ["vocab", "🎈"], ["day", "🔥"]].map(([k, pic]) => React.createElement("li", { key: k },
                     React.createElement("span", { "aria-hidden": "true" }, pic),
                     t("tortHow")[k],
@@ -2714,12 +2735,16 @@ var __rest = (this && this.__rest) || function (s, e) {
                         "+",
                         LEAF[k],
                         " \uD83C\uDF43")))),
+                prizes && React.createElement("p", { className: "tort-rule" },
+                    React.createElement("strong", null, t(month > TORT_FIRST ? "tortPrize" : "tortPrizeSoon"))),
                 React.createElement("p", { className: "tort-say tort-rule" }, t("tortMonthly")))),
             grew && (React.createElement("div", { className: "tort-pop", role: "dialog", "aria-modal": "true", "aria-label": t("tortGrew") },
                 React.createElement("div", { className: "tort-card" },
                     React.createElement(TortPic, { stage: s.stage, size: 190 }),
                     React.createElement("h3", null, t("tortGrew")),
                     React.createElement("p", null, t("tortNow", names[s.stage])),
+                    owed.includes(month) && React.createElement("p", null,
+                        React.createElement("strong", null, t("tortWon", monthLabel(month, lang)))),
                     React.createElement("button", { className: "btn", autoFocus: true, onClick: ok }, t("tortGo")))))));
     }
     /* "+2" with a leaf, over any screen, when leaves are won */
@@ -7629,6 +7654,7 @@ Homework: (the task)`;
             }))));
     }
     function TodayTeacher({ signups = [], start = null, people, groups, view, records, plansH, hw, voiceList, money, pay, db, userId, flash, onFile, onGo }) {
+        const tortFor = useContext(TortCtx);
         const [logFor, setLogFor] = useState(null);
         const [mode, setMode] = useState(start || "home");
         const [open, setOpen] = useState(null);
@@ -7761,6 +7787,18 @@ Homework: (the task)`;
                                 lessonGroups(l).join(", "))),
                         React.createElement("button", { className: "btn ghost sm", "aria-expanded": hwOpen === l.id, onClick: () => setHwOpen(hwOpen === l.id ? null : l.id) }, hwOpen === l.id ? "Close" : "Check")),
                     hwOpen === l.id && React.createElement(HomeworkCheck, { lesson: l, people: people, hw: hw, voiceList: voiceList, flash: flash })))))) : React.createElement("p", { className: "hint" }, "All the homework is checked.")));
+        const winners = tortFor ? people.filter((r) => freeOwed(tortFor(r)).length) : [];
+        if (mode === "free")
+            return (React.createElement("section", null,
+                React.createElement("button", { className: "back-link", onClick: () => go("home") },
+                    React.createElement(Icon, { name: "left" }),
+                    "Today"),
+                React.createElement("h2", { className: "h today-title" }, "Free Classes Won"),
+                React.createElement("p", { className: "hint" }, winners.length ? "They grew their tortoise into a Queen. Give the class without logging it, so it doesn't use up their pack." : "Every free class has been given."),
+                winners.map((r) => React.createElement("div", { className: "tort", key: r.id },
+                    React.createElement("button", { className: "row-main link-like", onClick: () => onFile(r.id) },
+                        React.createElement("span", { className: "row-title" }, r.name)),
+                    React.createElement(FreeClass, { r: r, flash: flash })))));
         if (mode === "pay")
             return (React.createElement("section", null,
                 React.createElement("button", { className: "back-link", onClick: () => go("home") },
@@ -7775,6 +7813,7 @@ Homework: (the task)`;
                         r.phone ? React.createElement(WaButton, { phone: r.phone, text: reminderText(r, pay), ghost: true }, "Remind") : React.createElement(CopyButton, { text: reminderText(r, pay), label: `Copy a reminder for ${r.name}`, caption: "Copy" }))))))) : React.createElement("p", { className: "hint" }, "Everyone has paid.")));
         const newSignups = signups.filter((x) => !x.done).length;
         const jobs = [
+            winners.length > 0 && { id: "free", pic: "🎁", label: "Free classes won", n: winners.length },
             newSignups > 0 && { id: "signups", pic: "🙋", label: "Sign-ups and messages", n: newSignups },
             unlogged.length > 0 && { id: "log", pic: "📝", label: "Classes to log", n: unlogged.length },
             newVoice > 0 && { id: "answers", pic: "🎧", label: "New answers", n: newVoice },
@@ -7782,7 +7821,7 @@ Homework: (the task)`;
             toPay.length > 0 && { id: "pay", pic: "💰", label: "Still to pay", n: toPay.length },
             { id: "messages", pic: "💬", label: "Message families" },
         ].filter(Boolean);
-        const JOB_TINT = { signups: 1, log: 5, answers: 4, homework: 0, pay: 3, messages: 2 };
+        const JOB_TINT = { free: 3, signups: 1, log: 5, answers: 4, homework: 0, pay: 3, messages: 2 };
         return (React.createElement("section", null,
             React.createElement("h2", { className: "h today-title" }, "Today"),
             React.createElement("p", { className: "muted today-date" }, longDate(today)),
@@ -7943,7 +7982,7 @@ Homework: (the task)`;
         const tortAll = useCollectionMap("tort", isTeacher);
         const signupAll = useCollectionMap("signups", isTeacher);
         const signups = useMemo(() => Object.values(signupAll.map), [signupAll.map]);
-        const tortFor = useMemo(() => (isTeacher ? (r) => { const d = tortAll.map[r.code] || {}; const x = { days: arr(d.days), sent: arr(d.sent), vocab: arr(d.vocab) }, prog = progressAll.map[r.id]; return Object.assign(Object.assign({}, tortScore(x, prog)), { before: tortScore(x, prog, lastMonth(tortMonth())) }); } : null), [isTeacher, tortAll.map, progressAll.map]);
+        const tortFor = useMemo(() => (isTeacher ? (r) => { const d = tortAll.map[r.code] || {}; const x = { days: arr(d.days), sent: arr(d.sent), vocab: arr(d.vocab) }, prog = progressAll.map[r.id]; return Object.assign(Object.assign({}, tortScore(x, prog)), { before: tortScore(x, prog, lastMonth(tortMonth())), free: (prog && prog.free) || {} }); } : null), [isTeacher, tortAll.map, progressAll.map]);
         const voiceAll = useCollectionMap("voice", isTeacher);
         const answersAll = useCollectionMap("answers", isTeacher);
         /* what students handed in: voice notes and written answers together */

@@ -217,7 +217,7 @@ const STR = {
     trialBadge: "Free trial", trialBanner: "You're trying Bright Minds for free. Students get their own lessons, homework and progress.",
     tabDiscover: "Discover", tabSignup: "Sign up", trialTagline: "English classes that keep going at home.",
     discKicker: "English classes in Grand-Bassam", tortNames: ["Egg", "Baby", "Curious", "Scholar", "Queen"], tortNext: (n) => `${n} more ${n === 1 ? "leaf" : "leaves"} to grow`, tortTop: "Fully grown. Amazing!", tortToday: "Play a game to feed your tortoise", tortKeep: "Play today to keep your flame",
-    tortMonthly: "A new tortoise starts on the 1st of each month. 2 new games count each day.", tortStreak: (n) => `${n} days in a row`, tortLeaves: (n) => `${n} leaves`, tortGrew: "Your tortoise grew!", tortNow: (n) => `It is now: ${n}. Well done!`, tortGo: "Continue",
+    tortPrize: "🎁 Become Queen this month and win 1 free class!", tortPrizeSoon: "🎁 From January, Queen wins 1 free class!", tortWon: (m) => `🎁 You won a free class in ${m}! Your teacher will plan it with you.`, tortMonthly: "A new tortoise starts on the 1st of each month. 2 new games count each day.", tortStreak: (n) => `${n} days in a row`, tortLeaves: (n) => `${n} leaves`, tortGrew: "Your tortoise grew!", tortNow: (n) => `It is now: ${n}. Well done!`, tortGo: "Continue",
     tortHow: { sent: "Send your homework", stars: "Get 3 stars from the teacher", vocab: "Get 3 stars in a new game", day: "Practice every day" },
     notifTitle: "Get a notification for new homework", notifText: "Your phone tells you when the teacher adds homework or replies to you.", notifGo: "Turn on", notifWait: "Turning on...", notifOn: "Homework notifications are on.", notifStop: "Turn off",
     notifNo: "Your phone is blocking notifications for Bright Minds. Allow them in your phone's settings, then come back.", notifFail: "That didn't work. Check your connection and try again.",
@@ -365,7 +365,7 @@ const STR = {
     trialBadge: "Essai gratuit", trialBanner: "Vous essayez Bright Minds gratuitement. Les élèves ont leurs propres leçons, devoirs et progrès.",
     tabDiscover: "Découvrir", tabSignup: "S'inscrire", trialTagline: "Des cours d'anglais qui continuent à la maison.",
     discKicker: "Cours d'anglais à Grand-Bassam", tortNames: ["Œuf", "Bébé", "Curieuse", "Savante", "Reine"], tortNext: (n) => `Encore ${n} ${n === 1 ? "feuille" : "feuilles"} pour grandir`, tortTop: "Elle a fini de grandir. Bravo !", tortToday: "Jouez pour nourrir votre tortue", tortKeep: "Jouez aujourd'hui pour garder la flamme",
-    tortMonthly: "Une nouvelle tortue commence le 1er de chaque mois. 2 nouveaux jeux comptent chaque jour.", tortStreak: (n) => `${n} jours de suite`, tortLeaves: (n) => `${n} feuilles`, tortGrew: "Votre tortue a grandi !", tortNow: (n) => `Nouvelle étape : ${n}. Bravo !`, tortGo: "Continuer",
+    tortPrize: "🎁 Devenez Reine ce mois-ci et gagnez 1 cours gratuit !", tortPrizeSoon: "🎁 Dès janvier, la Reine gagne 1 cours gratuit !", tortWon: (m) => `🎁 Vous avez gagné un cours gratuit en ${m} ! Votre professeur le planifie avec vous.`, tortMonthly: "Une nouvelle tortue commence le 1er de chaque mois. 2 nouveaux jeux comptent chaque jour.", tortStreak: (n) => `${n} jours de suite`, tortLeaves: (n) => `${n} feuilles`, tortGrew: "Votre tortue a grandi !", tortNow: (n) => `Nouvelle étape : ${n}. Bravo !`, tortGo: "Continuer",
     tortHow: { sent: "Envoyer un devoir", stars: "Recevoir 3 étoiles du professeur", vocab: "Avoir 3 étoiles à un nouveau jeu", day: "S'entraîner chaque jour" },
     notifTitle: "Recevoir une notification pour les devoirs", notifText: "Votre téléphone vous prévient quand le professeur ajoute un devoir ou vous répond.", notifGo: "Activer", notifWait: "Activation...", notifOn: "Notifications des devoirs activées.", notifStop: "Désactiver",
     notifNo: "Votre téléphone bloque les notifications de Bright Minds. Autorisez-les dans les réglages du téléphone, puis revenez.", notifFail: "Ça n'a pas marché. Vérifiez votre connexion et réessayez.",
@@ -2118,6 +2118,9 @@ const GAMES_A_DAY = 2;
 const tortMonth = () => todayISO().slice(0, 7);
 const lastMonth = (month) => addDays(month + "-01", -1).slice(0, 7);
 const tortMonthOf = (k) => (/^20\d\d-\d\d[-/]/.test(k) ? k.slice(0, 7) : TORT_FIRST);
+/* Queen wins one free class that month, from January 2027 on (the teacher's choice, 28 Dec 2026). The teacher ticks it as given:
+   progress/{studentId}.free = { "2027-01": "2027-02-03" }. */
+const wonClass = (score, month) => month > TORT_FIRST && score.stage === 4;
 /* this month and the one before are kept; older entries go */
 const tortFresh = (list) => { const from = lastMonth(tortMonth()); return arr(list).filter((k) => tortMonthOf(k) >= from); };
 const SEEN = "seen/"; // "2027-01/seen/3": the stage this student has already been shown, so another phone doesn't show it again
@@ -2204,6 +2207,20 @@ function TortCount({ r }) {
   const s = useTortFor(r);
   return s ? <span className="tort-count"><span className={"tort-flame" + (s.streak ? " on" : "")} aria-label={`${s.streak} days in a row`}>🔥 {s.streak}</span> <span aria-label={`${s.leaves} leaves`}>🍃 {s.leaves}</span></span> : null;
 }
+/* months whose free class this student won and hasn't had yet: this month and the last */
+const freeOwed = (s) => (s ? [[lastMonth(tortMonth()), s.before], [tortMonth(), s]].filter(([m, x]) => x && wonClass(x, m) && !s.free[m]).map(([m]) => m) : []);
+function FreeClass({ r, flash = null }) {
+  const s = useTortFor(r);
+  const [err, setErr] = useState(false);
+  const give = (m) => { setErr(false); FB.db.doc("progress/" + r.id).set({ free: { [m]: todayISO() } }, { merge: true }).then(() => flash && flash("Saved. Free class given."), () => setErr(true)); };
+  return freeOwed(s).map((m) => (
+    <div className="tort-prize" key={m}>
+      <span>🎁 Won a free class in {monthLabel(m)}</span>
+      <button className="btn sm" onClick={() => give(m)}>Mark as given</button>
+      {err && <span className="err" role="alert">That didn't save. Try again.</span>}
+    </div>
+  ));
+}
 function TortTeacher({ r }) {
   const s = useTortFor(r);
   if (!s) return null;
@@ -2217,11 +2234,11 @@ function TortTeacher({ r }) {
         <span className="tort-say">{next ? `${next - s.leaves} more to become ${names[s.stage + 1]}. ` : "Fully grown. "}{s.last ? `Last practiced ${fmtDate(s.last)}.` : "No practice yet."}</span>
         {s.before.leaves > 0 && <span className="tort-say">{monthLabel(lastMonth(tortMonth()))}: <strong>{names[s.before.stage]}</strong>, 🍃 {s.before.leaves}</span>}
       </span>
-    </div></div>
+    </div><FreeClass r={r} /></div>
   );
 }
 function Tortoise({ me, prog = null }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const [, bump] = useState(0);
   const [open, setOpen] = useState(false);
   useEffect(() => { const f = () => bump((n) => n + 1); tortSubs.add(f); return () => { tortSubs.delete(f); }; }, []);
@@ -2229,6 +2246,8 @@ function Tortoise({ me, prog = null }) {
   const grew = tortReady === me.id && s.stage > tortSeen(x);
   const ok = () => { const y = tortOf(me.id); ls.set(tortKey(me.id), { ...y, vocab: [...y.vocab, tortMonth() + "/" + SEEN + s.stage] }); tortSubs.forEach((f) => f(0)); };
   const next = s.at[s.stage + 1];
+  const prizes = me.id !== "guest"; // the trial shows no prize
+  const month = tortMonth(), owed = prizes ? freeOwed({ ...s, before: tortScore(x, prog, lastMonth(month)), free: (prog && prog.free) || {} }) : [];
   const pct = next ? Math.round(((s.leaves - s.at[s.stage]) / (next - s.at[s.stage])) * 100) : 100;
   return (
     <div className="tort">
@@ -2240,12 +2259,14 @@ function Tortoise({ me, prog = null }) {
           <span className="tort-say">{s.now ? (next ? t("tortNext", next - s.leaves) : t("tortTop")) : s.streak ? t("tortKeep") : t("tortToday")}</span>
         </span>
       </button>
+      {owed.map((m) => <p className="tort-prize" key={m}>{t("tortWon", monthLabel(m, lang))}</p>)}
       {open && (
         <div className="tort-more">
-          <ol className="tort-steps">{names.map((n, k) => <li key={k} className={k <= s.stage ? "on" : ""}><TortPic stage={k} size={48} /><span>{n}</span><small>🍃 {s.at[k]}</small></li>)}</ol>
+          <ol className="tort-steps">{names.map((n, k) => <li key={k} className={k <= s.stage ? "on" : ""}><TortPic stage={k} size={48} /><span>{n}</span><small>🍃 {s.at[k]}{prizes && k === 4 ? " 🎁" : ""}</small></li>)}</ol>
           <ul className="tort-how">
             {[["sent", "✏️"], ["stars", "⭐"], ["vocab", "🎈"], ["day", "🔥"]].map(([k, pic]) => <li key={k}><span aria-hidden="true">{pic}</span>{t("tortHow")[k]}<b>+{LEAF[k]} 🍃</b></li>)}
           </ul>
+          {prizes && <p className="tort-rule"><strong>{t(month > TORT_FIRST ? "tortPrize" : "tortPrizeSoon")}</strong></p>}
           <p className="tort-say tort-rule">{t("tortMonthly")}</p>
         </div>
       )}
@@ -2255,6 +2276,7 @@ function Tortoise({ me, prog = null }) {
             <TortPic stage={s.stage} size={190} />
             <h3>{t("tortGrew")}</h3>
             <p>{t("tortNow", names[s.stage])}</p>
+            {owed.includes(month) && <p><strong>{t("tortWon", monthLabel(month, lang))}</strong></p>}
             <button className="btn" autoFocus onClick={ok}>{t("tortGo")}</button>
           </div>
         </div>
@@ -7127,6 +7149,7 @@ function SignupsTeacher({ list, flash, onBack }) {
   );
 }
 function TodayTeacher({ signups = [], start = null, people, groups, view, records, plansH, hw, voiceList, money, pay, db, userId, flash, onFile, onGo }) {
+  const tortFor = useContext(TortCtx);
   const [logFor, setLogFor] = useState(null);
   const [mode, setMode] = useState(start || "home");
   const [open, setOpen] = useState(null);
@@ -7271,6 +7294,15 @@ function TodayTeacher({ signups = [], start = null, people, groups, view, record
       ) : <p className="hint">All the homework is checked.</p>}
     </section>
   );
+  const winners = tortFor ? people.filter((r) => freeOwed(tortFor(r)).length) : [];
+  if (mode === "free") return (
+    <section>
+      <button className="back-link" onClick={() => go("home")}><Icon name="left" />Today</button>
+      <h2 className="h today-title">Free Classes Won</h2>
+      <p className="hint">{winners.length ? "They grew their tortoise into a Queen. Give the class without logging it, so it doesn't use up their pack." : "Every free class has been given."}</p>
+      {winners.map((r) => <div className="tort" key={r.id}><button className="row-main link-like" onClick={() => onFile(r.id)}><span className="row-title">{r.name}</span></button><FreeClass r={r} flash={flash} /></div>)}
+    </section>
+  );
   if (mode === "pay") return (
     <section>
       <button className="back-link" onClick={() => go("home")}><Icon name="left" />Today</button>
@@ -7292,6 +7324,7 @@ function TodayTeacher({ signups = [], start = null, people, groups, view, record
 
   const newSignups = signups.filter((x) => !x.done).length;
   const jobs = [
+    winners.length > 0 && { id: "free", pic: "🎁", label: "Free classes won", n: winners.length },
     newSignups > 0 && { id: "signups", pic: "🙋", label: "Sign-ups and messages", n: newSignups },
     unlogged.length > 0 && { id: "log", pic: "📝", label: "Classes to log", n: unlogged.length },
     newVoice > 0 && { id: "answers", pic: "🎧", label: "New answers", n: newVoice },
@@ -7299,7 +7332,7 @@ function TodayTeacher({ signups = [], start = null, people, groups, view, record
     toPay.length > 0 && { id: "pay", pic: "💰", label: "Still to pay", n: toPay.length },
     { id: "messages", pic: "💬", label: "Message families" },
   ].filter(Boolean);
-  const JOB_TINT = { signups: 1, log: 5, answers: 4, homework: 0, pay: 3, messages: 2 };
+  const JOB_TINT = { free: 3, signups: 1, log: 5, answers: 4, homework: 0, pay: 3, messages: 2 };
   return (
     <section>
       <h2 className="h today-title">Today</h2>
@@ -7456,7 +7489,7 @@ function App() {
   const tortAll = useCollectionMap("tort", isTeacher);
   const signupAll = useCollectionMap("signups", isTeacher);
   const signups = useMemo(() => Object.values(signupAll.map), [signupAll.map]);
-  const tortFor = useMemo(() => (isTeacher ? (r) => { const d = tortAll.map[r.code] || {}; const x = { days: arr(d.days), sent: arr(d.sent), vocab: arr(d.vocab) }, prog = progressAll.map[r.id]; return { ...tortScore(x, prog), before: tortScore(x, prog, lastMonth(tortMonth())) }; } : null), [isTeacher, tortAll.map, progressAll.map]);
+  const tortFor = useMemo(() => (isTeacher ? (r) => { const d = tortAll.map[r.code] || {}; const x = { days: arr(d.days), sent: arr(d.sent), vocab: arr(d.vocab) }, prog = progressAll.map[r.id]; return { ...tortScore(x, prog), before: tortScore(x, prog, lastMonth(tortMonth())), free: (prog && prog.free) || {} }; } : null), [isTeacher, tortAll.map, progressAll.map]);
   const voiceAll = useCollectionMap("voice", isTeacher);
   const answersAll = useCollectionMap("answers", isTeacher);
   /* what students handed in: voice notes and written answers together */
