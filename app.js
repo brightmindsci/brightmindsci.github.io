@@ -226,7 +226,7 @@ var __rest = (this && this.__rest) || function (s, e) {
             games: "Games", learnGame: "Learn", learnSub: "See it, hear it, say it", listenSub: "Tap the right picture", memorySub: "Find the pairs", spellGame: "Spell", spellSub: "Put the letters in order", popGame: "Balloons", popSub: "Pop the right one", matchGame: "Match", matchSub: "Go with went", quizSub: "What does it mean?",
             popHow: "Hear a word, then pop the balloon with its picture.", popHowRead: "Read the word, then pop the balloon with its picture.", spellHow: "Tap the letters to write the word.", spellPast: (v) => `${v}: write the past`, matchHow: "Tap a verb, then its past.", hintLetter: "Help me",
             starsHere: (n, m) => `${n} of ${m} stars`, winMsgs: ["Good try!", "Well done!", "Amazing!"], balloonN: (n) => `Balloon ${n}`,
-            picLists: "Words with pictures", verbLists: "Verbs", nTopics: (n) => `${n} topics`, nLists: (n) => `${n} lists`, printList: "Print this list",
+            picLists: "Words with pictures", verbLists: "Verbs", prepLists: "Prepositions", conjLists: "Conjunctions", gapGame: "Fill the gap", gapSub: "Find the missing word", gapHow: "Tap the word that's missing.", noneShown: "Your teacher hasn't opened any word lists for you yet.", nTopics: (n) => `${n} ${n === 1 ? "topic" : "topics"}`, nLists: (n) => `${n} ${n === 1 ? "list" : "lists"}`, printList: "Print this list",
             lessonPages: (n) => `Lesson pages (${n})`, lessonHandout: "Print the lesson handout", printPages: (n) => (n === 1 ? "Print this page" : `Print these ${n} pages`),
             allLists: "All lists", flashcards: "Flashcards", quiz: "Quiz", emptyList: "This list has no words yet.",
             tapMeaning: "Tap to see the meaning", ariaFront: (w) => `${w}. Tap to see the meaning.`, ariaBack: (w) => `${w}. Tap to see the English word.`,
@@ -374,7 +374,7 @@ var __rest = (this && this.__rest) || function (s, e) {
             games: "Jeux", learnGame: "Apprendre", learnSub: "Regarde, écoute, répète", listenSub: "Touche la bonne image", memorySub: "Trouve les paires", spellGame: "Épeler", spellSub: "Mets les lettres en ordre", popGame: "Ballons", popSub: "Éclate le bon ballon", matchGame: "Relier", matchSub: "Go avec went", quizSub: "Ça veut dire quoi ?",
             popHow: "Écoute le mot, puis éclate le ballon avec la bonne image.", popHowRead: "Lis le mot, puis éclate le ballon avec la bonne image.", spellHow: "Touche les lettres pour écrire le mot.", spellPast: (v) => `${v} : écris le passé`, matchHow: "Touche un verbe, puis son passé.", hintLetter: "Aide-moi",
             starsHere: (n, m) => `${n} étoile${n > 1 ? "s" : ""} sur ${m}`, winMsgs: ["Bien essayé !", "Bravo !", "Incroyable !"], balloonN: (n) => `Ballon ${n}`,
-            picLists: "Mots en images", verbLists: "Verbes", nTopics: (n) => `${n} thèmes`, nLists: (n) => `${n} listes`, printList: "Imprimer cette liste",
+            picLists: "Mots en images", verbLists: "Verbes", prepLists: "Prépositions", conjLists: "Conjonctions", gapGame: "Phrase à trous", gapSub: "Trouve le mot qui manque", gapHow: "Touche le mot qui manque.", noneShown: "Votre professeur ne vous a pas encore ouvert de liste de mots.", nTopics: (n) => `${n} thème${n > 1 ? "s" : ""}`, nLists: (n) => `${n} liste${n > 1 ? "s" : ""}`, printList: "Imprimer cette liste",
             lessonPages: (n) => `Pages de la leçon (${n})`, lessonHandout: "Imprimer la fiche de la leçon", printPages: (n) => (n === 1 ? "Imprimer cette page" : `Imprimer ces ${n} pages`),
             allLists: "Toutes les listes", flashcards: "Cartes", quiz: "Quiz", emptyList: "Cette liste n'a pas encore de mots.",
             tapMeaning: "Touchez pour voir la traduction", ariaFront: (w) => `${w}. Touchez pour voir la traduction.`, ariaBack: (w) => `${w}. Touchez pour voir le mot anglais.`,
@@ -552,7 +552,7 @@ var __rest = (this && this.__rest) || function (s, e) {
     }
     function normSettings(s) {
         s = s && typeof s === "object" ? s : {};
-        return { showStatus: s.showStatus !== false, push: s.push === true };
+        return { showStatus: s.showStatus !== false, push: s.push === true, vocabOff: arr(s.vocabOff).filter((x) => typeof x === "string") };
     }
     /* WhatsApp wants the full international number as digits; Ivorian numbers are 10 digits locally. */
     function waDigits(raw) {
@@ -690,6 +690,8 @@ var __rest = (this && this.__rest) || function (s, e) {
             d.solo = true;
         if (r.rewards)
             d.rewards = true;
+        if (Array.isArray(r.hide))
+            d.hide = r.hide;
         if (r.due)
             d.due = r.due;
         if (r.due && r.per)
@@ -2911,17 +2913,86 @@ var __rest = (this && this.__rest) || function (s, e) {
                 React.createElement("div", null, g.pairs.map((p) => React.createElement("button", { key: p.id, className: "opt match-opt" + cls(p) + (pick === p.id ? " picked" : ""), "aria-pressed": pick === p.id, disabled: found.includes(p.id), onClick: () => left(p) }, p.base))),
                 React.createElement("div", null, g.right.map((p) => React.createElement("button", { key: p.id, className: "opt match-opt" + cls(p) + (shake === p.id ? " shake" : ""), disabled: found.includes(p.id), onClick: () => right(p) }, p.past))))));
     }
+    /* Fill the gap, for the prepositions and conjunctions: the list's example sentence with its word taken out, and the French
+       word as the clue, so only one answer fits. */
+    function gapsOf(deck) {
+        if (!FOLDERS.some((f) => f.gaps && f.id === deck.folder))
+            return [];
+        return deck.cards.map((c) => {
+            const m = new RegExp("(^|[^A-Za-z'])(" + c.en + ")(?![A-Za-z'])", "i").exec(c.ex);
+            if (!m)
+                return null;
+            const at = m.index + m[1].length;
+            return { c, before: c.ex.slice(0, at), after: c.ex.slice(at + c.en.length) };
+        }).filter(Boolean);
+    }
+    const GAP_ROUNDS = 8;
+    function FillGap({ deck, onStars }) {
+        const { t } = useT();
+        const deal = () => shuffle(gapsOf(deck)).slice(0, GAP_ROUNDS).map((g) => (Object.assign(Object.assign({}, g), { options: shuffle([g.c, ...shuffle(deck.cards.filter((c) => c.id !== g.c.id)).slice(0, 3)]) })));
+        const [qs, setQs] = useState(deal);
+        const [n, setN] = useState(0);
+        const [wrong, setWrong] = useState([]);
+        const [right, setRight] = useState(false);
+        const [clean, setClean] = useState(0);
+        const q = qs[n];
+        const tap = (c) => {
+            if (right || wrong.includes(c.id))
+                return;
+            if (c.id !== q.c.id) {
+                chime("bad");
+                setWrong((w) => [...w, c.id]);
+                return;
+            }
+            chime("good");
+            setRight(true);
+            speak(q.c.ex);
+            if (!wrong.length)
+                setClean((x) => x + 1);
+        };
+        const next = () => { if (n + 1 >= qs.length)
+            onStars(starsFor(clean, qs.length)); setN(n + 1); setWrong([]); setRight(false); };
+        const again = () => { setQs(deal()); setN(0); setWrong([]); setRight(false); setClean(0); };
+        if (!q)
+            return React.createElement(React.Fragment, null,
+                React.createElement("div", { className: "panel result" },
+                    React.createElement(WonStars, { n: starsFor(clean, qs.length) })),
+                React.createElement("button", { className: "btn", onClick: again },
+                    React.createElement(Icon, { name: "again", size: 16 }),
+                    t("playAgain")));
+        return (React.createElement("div", null,
+            React.createElement("p", { className: "muted small", style: { marginBottom: 8 } }, t("xOfY", n + 1, qs.length)),
+            React.createElement("div", { className: "panel game-ask" },
+                React.createElement("p", { className: "gap-line", lang: "en" },
+                    q.before,
+                    React.createElement("span", { className: "gap-word" + (right ? " done" : "") }, right ? q.c.en : "?"),
+                    q.after),
+                React.createElement("span", { className: "muted", lang: "fr" }, q.c.fr)),
+            React.createElement("div", { className: "options" }, q.options.map((c) => {
+                const ok = right && c.id === q.c.id, bad = wrong.includes(c.id);
+                return React.createElement("button", { key: c.id, className: "opt" + (ok ? " right" : "") + (bad ? " wrong" : ""), disabled: right || bad, onClick: () => tap(c) },
+                    React.createElement("span", null, c.en),
+                    ok && React.createElement(Icon, { name: "check", size: 20, label: t("correctAnswer") }),
+                    bad && React.createElement(Icon, { name: "x", size: 20, label: t("yourAnswer") }));
+            })),
+            React.createElement("div", { className: "feedback" }, right ? React.createElement(React.Fragment, null,
+                canSpeak && React.createElement("button", { className: "btn ghost sm", onClick: () => speak(q.c.ex) },
+                    React.createElement(Icon, { name: "volume", size: 16 }),
+                    t("hearSentence")),
+                React.createElement("button", { className: "btn", onClick: next }, n + 1 < qs.length ? t("nextQ") : t("seeScore"))) : React.createElement("p", { className: "hint" }, t("gapHow")))));
+    }
     const GAMES = [
         { id: "listen", pic: "👂", title: "listenGame", sub: "listenSub", fits: (d) => d.cards.filter((c) => c.pic).length >= 4, C: ListenTap },
         { id: "pop", pic: "🎈", title: "popGame", sub: "popSub", fits: (d) => d.cards.filter((c) => c.pic).length >= 4, C: Balloons },
         { id: "memory", pic: "🧠", title: "memoryGame", sub: "memorySub", fits: (d) => d.cards.filter((c) => c.pic).length >= 4, C: Memory },
         { id: "match", pic: "🔗", title: "matchGame", sub: "matchSub", fits: (d) => matchPairs(d).length >= 5, C: MatchVerbs },
+        { id: "gap", pic: "🧩", title: "gapGame", sub: "gapSub", fits: (d) => gapsOf(d).length >= 4, C: FillGap },
         { id: "spell", pic: "✏️", title: "spellGame", sub: "spellSub", fits: (d) => spellWords(d).length >= 3, C: Spell },
         { id: "quiz", pic: "❓", title: "quiz", sub: "quizSub", fits: (d) => d.cards.length >= 4, C: Quiz },
     ];
     const gamesFor = (deck) => GAMES.filter((g) => g.fits(deck));
     /* one word list: learn it with cards, then play. The same screen for students, the free trial and the teacher. */
-    function Study({ deck, onBack, backLabel, print = null }) {
+    function Study({ deck, onBack, backLabel, print = null, who = null }) {
         const { t } = useT();
         const [mode, setMode] = useState(null);
         useEffect(() => { warmVoice(deck.cards.map((c) => c.en)); }, [deck.id]);
@@ -2967,7 +3038,8 @@ var __rest = (this && this.__rest) || function (s, e) {
                     React.createElement("em", null, t(g.sub)),
                     React.createElement(StarRow, { n: got[g.id] || 0 })))))),
             print && React.createElement("div", { className: "lib-print" },
-                React.createElement(PrintLink, { file: print, name: deck.title }, t("printList")))));
+                React.createElement(PrintLink, { file: print, name: deck.title }, t("printList"))),
+            who));
     }
     /* tap a picture: it jumps, says its word and shows it */
     function HearPic({ c }) {
@@ -2976,31 +3048,39 @@ var __rest = (this && this.__rest) || function (s, e) {
             React.createElement("span", { key: n, className: n ? "jump" : "", "aria-hidden": "true" }, c.pic),
             React.createElement("small", null, c.en)));
     }
-    /* The ready-made lists in courses.json (pictures and verbs) are in everyone's Vocab, whatever their group. */
+    /* The ready-made lists in courses.json are in Vocab, whatever a student's group, unless the teacher hid them (see hiddenFor). */
     function readyLists(data, lang) {
         return arr(data && data.wordLists).map((w) => ({
-            id: w.id, ready: true, pictures: !!w.kids, title: (lang === "fr" && w.titleFr) || w.title.replace(/ \(pictures\)$/, ""), group: EVERYONE,
+            id: w.id, ready: true, pictures: !!w.kids, folder: w.kids ? "pics" : w.kind || "verbs", title: (lang === "fr" && w.titleFr) || w.title.replace(/ \(pictures\)$/, ""), group: EVERYONE,
             cards: arr(w.cards).map((c, k) => (Object.assign({ id: w.id + "-" + k, en: c.en, fr: c.fr, ex: c.ex || "" }, (c.pic ? { pic: c.pic } : {})))),
         }));
     }
     /* Colors that go round a page, one per card, lesson unit or topic: .tint-0 to .tint-5 in styles.css. */
     const tint = (k) => "tint-" + (((k % 6) + 6) % 6);
-    /* Vocab opens on two folders, words with pictures and verbs. The teacher had "My lists" taken out on 24 Dec 2026: lists they
+    /* Vocab opens on one folder for each kind of list. The teacher had "My lists" taken out on 24 Dec 2026: lists they
        made before are still saved (content.decks), only not shown here. */
-    const FOLDER_TITLE = { pics: "picLists", verbs: "verbLists" };
+    const FOLDERS = [
+        { id: "pics", title: "picLists", pic: "🖼️" },
+        { id: "verbs", title: "verbLists", pic: "🏃", peek: "go · went · gone" },
+        { id: "prepositions", title: "prepLists", pic: "📦", peek: "in · on · under", gaps: true },
+        { id: "conjunctions", title: "conjLists", pic: "🔗", peek: "and · but · because", gaps: true },
+    ];
+    const folderTitle = (id) => (FOLDERS.find((f) => f.id === id) || FOLDERS[0]).title;
+    /* Who sees what (28 Dec 2026): students/{code}.hide lists the word lists the teacher hid from that student. A student with
+       no hide follows settings.vocabOff, what the teacher last chose for everyone. The free trial always shows every list. */
+    const hiddenFor = (r, off) => (r && Array.isArray(r.hide) ? r.hide : arr(off));
     function VocabFolders({ lists, folder, setFolder, onOpen }) {
         const { t } = useT();
         useEffect(() => { loadWordVoice(); }, []);
-        const pics = lists.filter((d) => d.pictures);
-        const verbs = lists.filter((d) => !d.pictures);
         const go = (f) => { setFolder(f); window.scrollTo(0, 0); };
-        if (folder) {
+        const inside = lists.filter((d) => d.folder === folder);
+        if (folder && inside.length) {
             return (React.createElement(React.Fragment, null,
                 React.createElement("button", { className: "back-link", onClick: () => go(null) },
                     React.createElement(Icon, { name: "left" }),
                     t("words")),
-                React.createElement("h3", { className: "lib-title" }, t(FOLDER_TITLE[folder])),
-                folder === "verbs" ? (React.createElement("ul", { className: "folders" }, verbs.map((d, k) => (React.createElement("li", { key: d.id },
+                React.createElement("h3", { className: "lib-title" }, t(folderTitle(folder))),
+                folder !== "pics" ? (React.createElement("ul", { className: "folders" }, inside.map((d, k) => (React.createElement("li", { key: d.id },
                     React.createElement("button", { className: "folder slim " + tint(k), onClick: () => onOpen(d.id) },
                         React.createElement("span", { className: "row-main" },
                             React.createElement("span", { className: "row-title" }, d.title),
@@ -3008,7 +3088,7 @@ var __rest = (this && this.__rest) || function (s, e) {
                         sumStars(d.id) > 0 && React.createElement("em", { className: "tile-stars" },
                             React.createElement(Icon, { name: "star", size: 13 }),
                             sumStars(d.id)),
-                        React.createElement(Icon, { name: "right" }))))))) : (React.createElement("ul", { className: "tiles" }, pics.map((d, k) => React.createElement("li", { key: d.id },
+                        React.createElement(Icon, { name: "right" }))))))) : (React.createElement("ul", { className: "tiles" }, inside.map((d, k) => React.createElement("li", { key: d.id },
                     React.createElement("button", { className: "tile " + tint(k), onClick: () => onOpen(d.id) },
                         React.createElement("span", { "aria-hidden": "true" }, d.cards[0].pic),
                         d.title,
@@ -3016,50 +3096,129 @@ var __rest = (this && this.__rest) || function (s, e) {
                             React.createElement(Icon, { name: "star", size: 13 }),
                             sumStars(d.id)))))))));
         }
-        const show = (list) => list.slice(0, 5).map((d) => d.cards[0].pic).join(" ");
-        const cards = [
-            pics.length > 0 && ["pics", "🖼️", t("nTopics", pics.length), show(pics.slice(3))],
-            verbs.length > 0 && ["verbs", "🏃", t("nLists", verbs.length), "go · went · gone"],
-        ].filter(Boolean);
-        return (React.createElement("ul", { className: "folders" }, cards.map(([id, pic, sub, peek], k) => (React.createElement("li", { key: id },
-            React.createElement("button", { className: "folder " + tint(k), onClick: () => go(id) },
-                React.createElement("span", { className: "folder-pic", "aria-hidden": "true" }, pic),
-                React.createElement("span", { className: "row-main" },
-                    React.createElement("span", { className: "row-title" }, t(FOLDER_TITLE[id])),
-                    React.createElement("span", { className: "row-sub" }, sub),
-                    React.createElement("span", { className: "folder-peek", "aria-hidden": "true" }, peek)),
-                React.createElement(Icon, { name: "right" })))))));
+        const show = (list) => (list.length > 5 ? list.slice(3) : list).slice(0, 5).map((d) => d.cards[0].pic).join(" ");
+        return (React.createElement("ul", { className: "folders" }, FOLDERS.map((f, k) => {
+            const own = lists.filter((d) => d.folder === f.id);
+            return own.length > 0 && (React.createElement("li", { key: f.id },
+                React.createElement("button", { className: "folder " + tint(k), onClick: () => go(f.id) },
+                    React.createElement("span", { className: "folder-pic", "aria-hidden": "true" }, f.pic),
+                    React.createElement("span", { className: "row-main" },
+                        React.createElement("span", { className: "row-title" }, t(f.title)),
+                        React.createElement("span", { className: "row-sub" }, t(f.id === "pics" ? "nTopics" : "nLists", own.length)),
+                        React.createElement("span", { className: "folder-peek", "aria-hidden": "true" }, f.peek || show(own))),
+                    React.createElement(Icon, { name: "right" }))));
+        })));
     }
     const deckPrint = (deck) => (deck.ready ? `lists/${deck.id}` : null);
-    function WordsStudent({ me, prog = null }) {
+    function WordsStudent({ me, prog = null, off = [] }) {
         const { t, lang } = useT();
         const { status, data } = useCourses();
         const [openId, setOpenId] = useState(null);
         const [folder, setFolder] = useState(null);
-        const lists = readyLists(data, lang);
+        const hide = me.id === "guest" ? [] : hiddenFor(me, off);
+        const all = readyLists(data, lang);
+        const lists = all.filter((d) => !hide.includes(d.id));
         const deck = lists.find((d) => d.id === openId);
         const open = (id) => setOpenId(id);
         if (deck)
-            return React.createElement(Study, { deck: deck, backLabel: folder && t(FOLDER_TITLE[folder]), print: deckPrint(deck), onBack: () => setOpenId(null) });
+            return React.createElement(Study, { deck: deck, backLabel: folder && t(folderTitle(folder)), print: deckPrint(deck), onBack: () => setOpenId(null) });
         return (React.createElement("section", null,
             React.createElement("h2", { className: "h" }, t("words")),
             !folder && React.createElement(Tortoise, { me: me, prog: prog }),
             me.level && !folder && React.createElement("p", { className: "level-chip" }, t("yourLevel", levelName(me.level, lang))),
-            lists.length === 0 && status !== "loading" && React.createElement(Empty, { text: t(status === "error" ? "offline" : "noLists") }),
+            lists.length === 0 && status !== "loading" && React.createElement(Empty, { text: t(status === "error" ? "offline" : all.length ? "noneShown" : "noLists") }),
             React.createElement(VocabFolders, { lists: lists, folder: folder, setFolder: setFolder, onOpen: open })));
     }
     /* ---------- words: teacher ---------- */
-    function WordsTeacher({ openId, setOpenId }) {
+    /* names hold for "Kids A" and one-to-one students alike */
+    const vocabTargets = (roster) => {
+        const byName = [...roster].sort((a, b) => String(a.name).localeCompare(String(b.name)));
+        const groups = [...new Set(byName.filter((r) => !isSolo(r) && r.group).map((r) => r.group))].sort().filter((g) => byName.filter((r) => r.group === g).length > 1);
+        return { byName, groups };
+    };
+    /* Vocab, "Who Sees What": pick everyone, a group or one student, then tick the lists they see. Saved at once. */
+    function VocabWho({ lists, roster, off, onShow, start = "", onBack }) {
+        const [target, setTarget] = useState(start);
+        const { byName, groups } = vocabTargets(roster);
+        const who = target.startsWith("g:") ? byName.filter((r) => !isSolo(r) && r.group === target.slice(2)) : target ? byName.filter((r) => "s:" + r.id === target) : byName;
+        const sees = (d) => (who.length ? who.filter((r) => !hiddenFor(r, off).includes(d.id)).length : off.includes(d.id) ? 0 : 1);
+        const all = who.length || 1;
+        const pick = (id, label) => React.createElement("button", { key: id, type: "button", "aria-pressed": target === id, onClick: () => setTarget(id) }, label);
+        return (React.createElement("section", { className: "vocab-who" },
+            React.createElement("button", { className: "back-link", onClick: onBack },
+                React.createElement(Icon, { name: "left" }),
+                "Vocabulary"),
+            React.createElement("h3", { className: "lib-title" }, "Who Sees What"),
+            React.createElement("div", { className: "chip-pick", role: "group", "aria-label": "Who" },
+                pick("", "Everyone"),
+                groups.map((g) => pick("g:" + g, g)),
+                byName.map((r) => pick("s:" + r.id, r.name))),
+            FOLDERS.map((f) => {
+                const own = lists.filter((d) => d.folder === f.id);
+                if (!own.length)
+                    return null;
+                const full = own.every((d) => sees(d) === all);
+                return (React.createElement("div", { key: f.id, className: "who-folder" },
+                    React.createElement("div", { className: "h-row" },
+                        React.createElement("p", { className: "day-name" }, STR.en[f.title]),
+                        React.createElement("button", { className: "link", onClick: () => onShow(target, own.map((d) => d.id), !full) }, full ? "Hide all" : "Show all")),
+                    own.map((d) => {
+                        const n = sees(d);
+                        return (React.createElement("label", { key: d.id, className: "check" },
+                            React.createElement("input", { type: "checkbox", checked: n === all, ref: (el) => { if (el)
+                                    el.indeterminate = n > 0 && n < all; }, onChange: () => onShow(target, [d.id], n < all) }),
+                            React.createElement("span", null,
+                                d.title,
+                                n > 0 && n < all && React.createElement("span", { className: "row-sub" },
+                                    n,
+                                    " of ",
+                                    all,
+                                    " students"))));
+                    })));
+            }),
+            React.createElement("p", { className: "hint" }, "Ticked lists show in their Vocab. New students start with what you last chose for Everyone.")));
+    }
+    /* under a list on the teacher's side: tap a name to show or hide this list */
+    function ListWho({ deck, roster, off, onShow }) {
+        const { byName } = vocabTargets(roster);
+        if (!byName.length)
+            return null;
+        const sees = (r) => !hiddenFor(r, off).includes(deck.id);
+        const all = byName.every(sees);
+        return (React.createElement("div", { className: "list-who" },
+            React.createElement("p", { className: "day-name" }, "Who Sees This List"),
+            React.createElement("div", { className: "chip-pick", role: "group", "aria-label": "Who sees this list" },
+                React.createElement("button", { type: "button", "aria-pressed": all, onClick: () => onShow("", [deck.id], !all) }, "Everyone"),
+                byName.map((r) => React.createElement("button", { key: r.id, type: "button", "aria-pressed": sees(r), onClick: () => onShow("s:" + r.id, [deck.id], !sees(r)) }, r.name)))));
+    }
+    function WordsTeacher({ openId, setOpenId, roster, saveRoster, settings, saveSettings, startWho = null }) {
         const { data } = useCourses();
         const [folder, setFolder] = useState(null);
+        const [who, setWho] = useState(startWho);
         const lists = readyLists(data, "en");
         const deck = lists.find((d) => d.id === openId);
         const open = (id) => setOpenId(id);
+        const off = arr(settings.vocabOff);
+        /* target: "" for everyone (and new students), "g:<group>" or "s:<student id>" */
+        const onShow = (target, ids, show) => {
+            const change = (list) => (show ? list.filter((x) => !ids.includes(x)) : [...new Set([...list, ...ids])]);
+            const hit = (r) => !target || (target.startsWith("g:") ? !isSolo(r) && r.group === target.slice(2) : r.id === target.slice(2));
+            /* for everyone, only students with their own choices need a new record: the others follow the setting */
+            const next = roster.map((r) => (hit(r) && (target || Array.isArray(r.hide)) ? Object.assign(Object.assign({}, r), { hide: change(hiddenFor(r, off)) }) : r));
+            if (next.some((r, k) => r !== roster[k]))
+                saveRoster(next);
+            if (!target)
+                saveSettings(Object.assign(Object.assign({}, settings), { vocabOff: change(off) }));
+        };
+        if (who !== null)
+            return React.createElement(VocabWho, { lists: lists, roster: roster, off: off, onShow: onShow, start: who, onBack: () => { setWho(null); window.scrollTo(0, 0); } });
         if (deck)
-            return React.createElement(Study, { deck: deck, backLabel: deck.pictures ? "Words with pictures" : "Verbs", print: deckPrint(deck), onBack: () => setOpenId(null) });
+            return React.createElement(Study, { deck: deck, backLabel: STR.en[folderTitle(deck.folder)], print: deckPrint(deck), onBack: () => setOpenId(null), who: React.createElement(ListWho, { deck: deck, roster: roster, off: off, onShow: onShow }) });
         return (React.createElement("section", null,
             React.createElement(VocabFolders, { lists: lists, folder: folder, setFolder: setFolder, onOpen: open }),
-            !folder && React.createElement("p", { className: "hint" }, "Every student has these in their Vocab.")));
+            !folder && React.createElement("button", { className: "btn ghost", onClick: () => { setWho(""); window.scrollTo(0, 0); } },
+                React.createElement(Icon, { name: "users", size: 18 }),
+                "Who Sees What")));
     }
     /* ---------- lessons & homework ---------- */
     /* The Library lesson a class lesson came from: lesson.plan is "<courseId>/<itemId>". Lessons saved before 24 Dec 2026 have
@@ -3168,7 +3327,7 @@ var __rest = (this && this.__rest) || function (s, e) {
                     React.createElement("div", { className: "chip-pick", role: "group", "aria-label": "One-to-one students" }, all.filter((g) => solo.has(g)).map(chip))))),
             React.createElement("span", { className: "hint" }, value.length ? "Tap every student or group that gets this." : "Pick at least one student or group.")));
     }
-    function LessonsTeacher({ lessons, groups, saveLessons, flash, db, userId, roster = [], voiceNotes = {}, progressMap = {}, plansH, hw, people = roster, start = null, openDeck = null, setOpenDeck = () => { } }) {
+    function LessonsTeacher({ lessons, groups, saveLessons, flash, db, userId, roster = [], voiceNotes = {}, progressMap = {}, plansH, hw, people = roster, start = null, openDeck = null, setOpenDeck = () => { }, saveRoster, settings, saveSettings }) {
         const [mode, setMode] = useState(() => (start && start.mode) || "lessons");
         const [form, setForm] = useState(null);
         const lib = useLibrary(db, userId);
@@ -3192,10 +3351,9 @@ var __rest = (this && this.__rest) || function (s, e) {
             const item = Object.assign(Object.assign({}, rest), { group: chosen[0], title: form.title.trim(), notes: form.notes.trim(), homework: form.homework.trim() });
             if (chosen.length > 1)
                 item.groups = chosen;
-            if (form.id)
-                saveLessons(lessons.map((l) => (l.id === form.id ? item : l)));
-            else
-                saveLessons([Object.assign(Object.assign({}, item), { id: uid() }), ...lessons]);
+            const saved = saveLessons(form.id ? lessons.map((l) => (l.id === form.id ? item : l)) : [Object.assign(Object.assign({}, item), { id: uid() }), ...lessons]);
+            if (saved === false)
+                return; // the lists are still opening: keep the form so nothing typed is lost
             const pend = pending.current;
             pending.current = null;
             if (pend && !form.id && plansH.on) {
@@ -3229,7 +3387,7 @@ var __rest = (this && this.__rest) || function (s, e) {
                 React.createElement("button", { "aria-pressed": mode === "voice", onClick: () => { pending.current = null; setMode("voice"); } },
                     "Answers",
                     newVoice ? React.createElement("span", { className: "seg-count", "aria-label": `${newVoice} new` }, newVoice) : ""))),
-            mode === "words" ? React.createElement(WordsTeacher, { openId: openDeck, setOpenId: setOpenDeck })
+            mode === "words" ? React.createElement(WordsTeacher, { openId: openDeck, setOpenId: setOpenDeck, roster: roster, saveRoster: saveRoster, settings: settings, saveSettings: saveSettings, startWho: start && start.who ? start.who : null })
                 : mode === "voice" ? React.createElement(VoiceInbox, { notes: voiceNotes, progressMap: progressMap, roster: roster, flash: flash }) : mode === "library" ? (React.createElement("div", { className: "library" },
                     React.createElement(CourseLibrary, { key: libKey, startNav: libKey === 0 && start ? start.nav : null, progressMap: progressMap, saved: lib.items, onUse: usePlan, flash: flash, roster: roster, plansH: plansH, onRemoveSaved: (id) => lib.remove(id).catch(() => flash("That didn't save. Check your connection and try again.")) }))) : (React.createElement(React.Fragment, null,
                     form && (React.createElement("div", { className: "form" },
@@ -4343,6 +4501,8 @@ var __rest = (this && this.__rest) || function (s, e) {
                 entry.level = form.level;
             if (prev && prev.rewards)
                 entry.rewards = true;
+            if (prev && Array.isArray(prev.hide))
+                entry.hide = prev.hide;
             if (form.show && fee > 0) {
                 entry.due = fee;
                 entry.per = size === null ? DEFAULT_CLASSES : size;
@@ -7195,8 +7355,9 @@ Homework: (the task)`;
             fams.some((f) => !f.phone) && React.createElement("p", { className: "hint" }, "Families without a WhatsApp number get a Copy button. Add numbers with Edit student in Students.")));
     }
     /* ---------- one page per student ---------- */
-    function StudentFile({ r, schedule, changes, lessons, plans, progress, voiceList, hw, money, records, flash, onBack, onGo }) {
+    function StudentFile({ r, schedule, changes, lessons, plans, progress, voiceList, hw, money, records, flash, onBack, onGo, vocabOff = [] }) {
         const { data } = useCourses();
+        const words = arr(data && data.wordLists);
         const courses = data ? data.courses : [];
         const now = new Date();
         const next = upcomingClasses(schedule.filter((s) => forGroup(s.group, r.group)), changes, now, 21)[0];
@@ -7247,6 +7408,11 @@ Homework: (the task)`;
                         " can do"),
                     React.createElement("button", { className: "btn ghost sm", onClick: () => onGo("lessons", { lessons: { mode: "library", nav: { view: "skills", studentId: r.id } } }) }, "Update")),
                 React.createElement("p", null, skills ? `${skills} ${skills === 1 ? "thing" : "things"} ticked so far.` : "Nothing ticked yet.")),
+            React.createElement("div", { className: "file-sec" },
+                React.createElement("div", { className: "h-row" },
+                    React.createElement("h3", { className: "today-h" }, "Vocab"),
+                    React.createElement("button", { className: "btn ghost sm", onClick: () => onGo("lessons", { lessons: { mode: "words", who: "s:" + r.id } }) }, "Change")),
+                React.createElement("p", null, words.length ? `Sees ${words.filter((w) => !hiddenFor(r, vocabOff).includes(w.id)).length} of ${words.length} word lists.` : "Opening the word lists...")),
             React.createElement("div", { className: "file-sec" },
                 React.createElement("h3", { className: "today-h" }, "Classes and notes"),
                 visits.length === 0 ? React.createElement("p", { className: "hint" }, "No classes logged in the last two months.") : (React.createElement("ul", { className: "visit-list" }, visits.map((x) => (React.createElement("li", { key: x.id, className: x.kind === "absent" ? "is-absent" : "" },
@@ -7731,7 +7897,7 @@ Homework: (the task)`;
             }
             if (!fullH.cur.current) {
                 flash("Still opening your lists. Try again in a moment.");
-                return;
+                return false;
             }
             const told = key === "lessons" && content.settings.push ? newHomework(arr(fullH.cur.current.lessons), value) : [];
             const full = Object.assign(Object.assign({}, fullH.cur.current), { [key]: value });
@@ -7907,7 +8073,7 @@ Homework: (the task)`;
             screen = (React.createElement(BusinessTeacher, { notify: React.createElement(NotifySetup, { userId: userId, user: user, settings: content.settings, saveSettings: saveContent("settings"), flash: flash }), bizH: bizH, db: db, userId: userId, flash: flash, pay: view.pay, downloads: downloads, onBack: () => { setBizOpen(false); window.scrollTo(0, 0); }, roster: roster, schedule: view.schedule, changes: view.changes, join: view.join, saveJoin: saveContent("join"), groups: groups }));
         }
         else if (fileR) {
-            screen = (React.createElement(StudentFile, { r: fileR, schedule: view.schedule, changes: view.changes, lessons: view.lessons, plans: plansH.on ? plansH.plans : {}, progress: progressAll.map[fileR.id], voiceList: handIns, hw: hwChecks, money: Object.assign(Object.assign({}, moneyNow), { rewards: rewardsBy }), records: records, flash: flash, onBack: () => { setFileOf(null); window.scrollTo(0, 0); }, onGo: goTab }));
+            screen = (React.createElement(StudentFile, { r: fileR, schedule: view.schedule, changes: view.changes, lessons: view.lessons, plans: plansH.on ? plansH.plans : {}, progress: progressAll.map[fileR.id], voiceList: handIns, hw: hwChecks, money: Object.assign(Object.assign({}, moneyNow), { rewards: rewardsBy }), records: records, flash: flash, onBack: () => { setFileOf(null); window.scrollTo(0, 0); }, onGo: goTab, vocabOff: content.settings.vocabOff }));
         }
         else if (isTeacher) {
             if (current === "today")
@@ -7919,7 +8085,7 @@ Homework: (the task)`;
                     React.createElement(NoticesTeacher, { notices: view.notices, groups: groups, saveNotices: saveContent("notices"), flash: flash }),
                     React.createElement(Classes, { schedule: view.schedule, changes: view.changes, saveChanges: saveContent("changes"), notices: view.notices, saveNotices: saveContent("notices"), isTeacher: true, groups: groups, saveSchedule: saveContent("schedule"), flash: flash, roster: people, att: attToday, lessons: view.lessons })));
             else if (current === "lessons")
-                screen = React.createElement(LessonsTeacher, { key: jump ? JSON.stringify(jump) : "lessons", start: jump && jump.lessons, lessons: view.lessons, groups: groups, saveLessons: saveContent("lessons"), flash: flash, db: db, userId: userId, roster: roster, people: people, voiceNotes: handInMap, progressMap: progressAll.map, plansH: plansH, hw: hwChecks, openDeck: openDeck, setOpenDeck: setOpenDeck });
+                screen = React.createElement(LessonsTeacher, { key: jump ? JSON.stringify(jump) : "lessons", start: jump && jump.lessons, lessons: view.lessons, groups: groups, saveLessons: saveContent("lessons"), flash: flash, db: db, userId: userId, roster: roster, people: people, voiceNotes: handInMap, progressMap: progressAll.map, plansH: plansH, hw: hwChecks, openDeck: openDeck, setOpenDeck: setOpenDeck, saveRoster: saveRoster, settings: content.settings, saveSettings: saveContent("settings") });
             else
                 screen = (React.createElement(StudentsTeacher, { roster: roster, saveRoster: saveRoster, pay: view.pay, savePay: saveContent("pay"), settings: view.settings, saveSettings: saveContent("settings"), lessons: view.lessons, decks: view.decks, schedule: view.schedule, changes: view.changes, places: bizH.biz.places, downloads: downloads, teacherName: bizH.biz.teacher.name || view.pay.accountName, money: Object.assign(Object.assign({}, moneyNow), { rewards: rewardsBy }), records: records, flash: flash, startOpen: jump && jump.openId, onFile: openFile, key: jump && jump.openId ? "open-" + jump.openId : "students" }));
         }
@@ -7937,7 +8103,7 @@ Homework: (the task)`;
                     screen = React.createElement(TrialSignup, { key: signupStart || "form", startTest: signupStart === "test", onTestDone: canTeach ? null : countTest, join: view.join, pay: view.pay, schedule: view.schedule, counts: view.groupCounts });
             }
             else if (current === "words")
-                screen = React.createElement(WordsStudent, { me: meR, prog: progDoc });
+                screen = React.createElement(WordsStudent, { me: meR, prog: progDoc, off: content.settings.vocabOff });
             else if (current === "homework")
                 screen = React.createElement(HomeworkStudent, { lessons: view.lessons, me: meR, st: st, done: done, onToggle: toggleDone, prog: progDoc, voiceSent: voiceSent, onVoiceSent: addVoiceSent, written: writtenSent, onWritten: addWritten });
             else if (current === "progress")
