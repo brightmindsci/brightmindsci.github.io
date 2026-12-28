@@ -8559,10 +8559,10 @@ Homework: (the task)`;
     function NewVersion() {
         const [ready, setReady] = useState(false);
         useEffect(() => {
-            const tag = document.querySelector('script[src^="app.js?v="]');
-            if (!tag)
+            const files = (html) => (html.match(/(app\.js|app\.css|courses\.json)\?v=\w+/g) || []).sort().join(" ");
+            const mine = files([...document.querySelectorAll("script, link")].map((x) => x.outerHTML).join(" "));
+            if (!mine.includes("app.js"))
                 return undefined;
-            const mine = tag.getAttribute("src");
             let left = 0, last = 0, stop = false;
             const look = async (free) => {
                 if (Date.now() - last < 20000)
@@ -8570,18 +8570,18 @@ Homework: (the task)`;
                 last = Date.now();
                 try {
                     const res = await fetch("./?fresh=" + last, { cache: "no-store" });
-                    const m = res.ok && (await res.text()).match(/src="(app\.js\?v=[^"]+)"/);
-                    if (stop || !m || m[1] === mine)
+                    const now = res.ok ? files(await res.text()) : "";
+                    if (stop || !now.includes("app.js") || now === mine)
                         return;
                     let tried = null;
                     try {
                         tried = sessionStorage.getItem("bm:tried");
-                        sessionStorage.setItem("bm:tried", m[1]);
+                        sessionStorage.setItem("bm:tried", now);
                     }
                     catch (e) {
-                        tried = m[1];
+                        tried = now;
                     }
-                    if (free && tried !== m[1] && !document.hidden && !unsent())
+                    if (free && tried !== now && !document.hidden && !unsent())
                         window.location.reload();
                     else
                         setReady(true);

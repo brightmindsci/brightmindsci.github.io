@@ -7976,20 +7976,20 @@ const unsent = () => (micLive && micLive.state === "recording") || !!document.qu
 function NewVersion() {
   const [ready, setReady] = useState(false);
   useEffect(() => {
-    const tag = document.querySelector('script[src^="app.js?v="]');
-    if (!tag) return undefined;
-    const mine = tag.getAttribute("src");
+    const files = (html) => (html.match(/(app\.js|app\.css|courses\.json)\?v=\w+/g) || []).sort().join(" ");
+    const mine = files([...document.querySelectorAll("script, link")].map((x) => x.outerHTML).join(" "));
+    if (!mine.includes("app.js")) return undefined;
     let left = 0, last = 0, stop = false;
     const look = async (free) => {
       if (Date.now() - last < 20000) return;
       last = Date.now();
       try {
         const res = await fetch("./?fresh=" + last, { cache: "no-store" });
-        const m = res.ok && (await res.text()).match(/src="(app\.js\?v=[^"]+)"/);
-        if (stop || !m || m[1] === mine) return;
+        const now = res.ok ? files(await res.text()) : "";
+        if (stop || !now.includes("app.js") || now === mine) return;
         let tried = null;
-        try { tried = sessionStorage.getItem("bm:tried"); sessionStorage.setItem("bm:tried", m[1]); } catch (e) { tried = m[1]; }
-        if (free && tried !== m[1] && !document.hidden && !unsent()) window.location.reload(); else setReady(true);
+        try { tried = sessionStorage.getItem("bm:tried"); sessionStorage.setItem("bm:tried", now); } catch (e) { tried = now; }
+        if (free && tried !== now && !document.hidden && !unsent()) window.location.reload(); else setReady(true);
       } catch (e) { /* no internet: next time */ }
     };
     const seen = () => { if (document.hidden) left = Date.now(); else look(left > 0 && Date.now() - left > AWAY_LONG); };
