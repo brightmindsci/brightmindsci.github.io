@@ -2693,20 +2693,22 @@ const FOLDERS = [
 ];
 const folderTitle = (id) => (FOLDERS.find((f) => f.id === id) || FOLDERS[0]).title;
 /* Who sees what (28 Dec 2026): students/{code}.hide lists the word lists the teacher hid from that student. A student with
-   no hide follows settings.vocabOff, what the teacher last chose for everyone. The free trial shows every list but
-   the verbs (the teacher asked). */
+   no hide follows settings.vocabOff, what the teacher last chose for everyone. The free trial shows
+   only the words with pictures (the teacher asked: no verbs, prepositions or conjunctions). */
 const hiddenFor = (r, off) => (r && Array.isArray(r.hide) ? r.hide : arr(off));
 function VocabFolders({ lists, folder, setFolder, onOpen }) {
   const { t } = useT();
   useEffect(() => { loadWordVoice(); }, []);
   const go = (f) => { setFolder(f); window.scrollTo(0, 0); };
-  const inside = lists.filter((d) => d.folder === folder);
-  if (folder && inside.length) {
+  const only = lists.length > 0 && lists.every((d) => d.folder === lists[0].folder); // a single folder opens by itself
+  const shown = only ? lists[0].folder : folder;
+  const inside = lists.filter((d) => d.folder === shown);
+  if (shown && inside.length) {
     return (
       <>
-        <button className="back-link" onClick={() => go(null)}><Icon name="left" />{t("words")}</button>
-        <h3 className="lib-title">{t(folderTitle(folder))}</h3>
-        {folder !== "pics" ? (
+        {!only && <button className="back-link" onClick={() => go(null)}><Icon name="left" />{t("words")}</button>}
+        <h3 className="lib-title">{t(folderTitle(shown))}</h3>
+        {shown !== "pics" ? (
           <ul className="folders">
             {inside.map((d, k) => (
               <li key={d.id}>
@@ -2753,7 +2755,7 @@ function WordsStudent({ me, prog = null, off = [] }) {
   const [folder, setFolder] = useState(null);
   const guest = me.id === "guest";
   const hide = guest ? [] : hiddenFor(me, off);
-  const all = readyLists(data, lang).filter((d) => !guest || d.folder !== "verbs");
+  const all = readyLists(data, lang).filter((d) => !guest || d.folder === "pics");
   const lists = all.filter((d) => !hide.includes(d.id));
   const deck = lists.find((d) => d.id === openId);
   const open = (id) => setOpenId(id);

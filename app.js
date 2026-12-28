@@ -3222,21 +3222,23 @@ var __rest = (this && this.__rest) || function (s, e) {
     ];
     const folderTitle = (id) => (FOLDERS.find((f) => f.id === id) || FOLDERS[0]).title;
     /* Who sees what (28 Dec 2026): students/{code}.hide lists the word lists the teacher hid from that student. A student with
-       no hide follows settings.vocabOff, what the teacher last chose for everyone. The free trial shows every list but
-       the verbs (the teacher asked). */
+       no hide follows settings.vocabOff, what the teacher last chose for everyone. The free trial shows
+       only the words with pictures (the teacher asked: no verbs, prepositions or conjunctions). */
     const hiddenFor = (r, off) => (r && Array.isArray(r.hide) ? r.hide : arr(off));
     function VocabFolders({ lists, folder, setFolder, onOpen }) {
         const { t } = useT();
         useEffect(() => { loadWordVoice(); }, []);
         const go = (f) => { setFolder(f); window.scrollTo(0, 0); };
-        const inside = lists.filter((d) => d.folder === folder);
-        if (folder && inside.length) {
+        const only = lists.length > 0 && lists.every((d) => d.folder === lists[0].folder); // a single folder opens by itself
+        const shown = only ? lists[0].folder : folder;
+        const inside = lists.filter((d) => d.folder === shown);
+        if (shown && inside.length) {
             return (React.createElement(React.Fragment, null,
-                React.createElement("button", { className: "back-link", onClick: () => go(null) },
+                !only && React.createElement("button", { className: "back-link", onClick: () => go(null) },
                     React.createElement(Icon, { name: "left" }),
                     t("words")),
-                React.createElement("h3", { className: "lib-title" }, t(folderTitle(folder))),
-                folder !== "pics" ? (React.createElement("ul", { className: "folders" }, inside.map((d, k) => (React.createElement("li", { key: d.id },
+                React.createElement("h3", { className: "lib-title" }, t(folderTitle(shown))),
+                shown !== "pics" ? (React.createElement("ul", { className: "folders" }, inside.map((d, k) => (React.createElement("li", { key: d.id },
                     React.createElement("button", { className: "folder slim " + tint(k), onClick: () => onOpen(d.id) },
                         React.createElement("span", { className: "row-main" },
                             React.createElement("span", { className: "row-title" }, d.title),
@@ -3273,7 +3275,7 @@ var __rest = (this && this.__rest) || function (s, e) {
         const [folder, setFolder] = useState(null);
         const guest = me.id === "guest";
         const hide = guest ? [] : hiddenFor(me, off);
-        const all = readyLists(data, lang).filter((d) => !guest || d.folder !== "verbs");
+        const all = readyLists(data, lang).filter((d) => !guest || d.folder === "pics");
         const lists = all.filter((d) => !hide.includes(d.id));
         const deck = lists.find((d) => d.id === openId);
         const open = (id) => setOpenId(id);
