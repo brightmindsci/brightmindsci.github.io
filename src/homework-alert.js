@@ -37,7 +37,8 @@ async function main() {
   await call(`${DOCS}/push/robot`, "PATCH", { fields: { sid: { stringValue: "robot" }, at: { stringValue: new Date().toISOString() } } });
   if (!phones.length) return "no phone to tell";
   const since = new Date(Date.now() - 3 * 864e5).toISOString();
-  const found = (await Promise.all(["answers", "voice"].map((c) => query(c, "at", "GREATER_THAN", since)))).flat().filter((d) => !flag(d, "heard") && !flag(d, "told"));
+  const recent = (await Promise.all(["answers", "voice"].map((c) => query(c, "at", "GREATER_THAN", since)))).flat();
+  const found = recent.filter((d) => !flag(d, "heard") && !flag(d, "told"));
   const by = new Map();
   found.forEach((d) => { const k = str(d, "sid"); by.set(k, [...(by.get(k) || []), d]); });
   let told = 0;
@@ -67,6 +68,6 @@ async function main() {
     const titles = [...new Set(list.map((d) => str(d, "title")).filter(Boolean))];
     await tell(list, { title: `${str(list[0], "name") || "A student"} sent homework`, body: titles.join(", ").slice(0, 200), tag: "ans-" + sid + "-" + list[0].name.split("/").pop(), lang: "en", open: "answers" });
   }
-  return refused.size ? "a phone refused it: " + [...refused].join(", ") : told ? "sent" : "nothing new";
+  return refused.size ? "a phone refused it: " + [...refused].join(", ") : told ? "sent" : "nothing new, " + (recent.some((d) => flag(d, "told")) ? "an alert did go out in the last three days" : recent.length ? "homework was opened in the app before any alert" : "no homework in the last three days");
 }
 main().then((x) => console.log(x), (e) => { console.error("Failed: " + e.message); process.exitCode = 1; });
