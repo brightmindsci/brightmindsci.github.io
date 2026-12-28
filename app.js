@@ -280,7 +280,7 @@ var __rest = (this && this.__rest) || function (s, e) {
             trialBadge: "Free trial", trialBanner: "You're trying Bright Minds for free. Students get their own lessons, homework and progress.",
             tabDiscover: "Discover", tabSignup: "Sign up", trialTagline: "English classes that keep going at home.",
             discKicker: "English classes in Grand-Bassam", tortNames: ["Egg", "Baby", "Curious", "Scholar", "Queen"], tortNext: (n) => `${n} more ${n === 1 ? "leaf" : "leaves"} to grow`, tortTop: "Fully grown. Amazing!", tortToday: "Play a game to feed your tortoise", tortKeep: "Play today to keep your flame",
-            tortStreak: (n) => `${n} days in a row`, tortLeaves: (n) => `${n} leaves`, tortGrew: "Your tortoise grew!", tortNow: (n) => `It is now: ${n}. Well done!`, tortGo: "Continue",
+            tortMonthly: "A new tortoise starts on the 1st of each month. 2 new games count each day.", tortStreak: (n) => `${n} days in a row`, tortLeaves: (n) => `${n} leaves`, tortGrew: "Your tortoise grew!", tortNow: (n) => `It is now: ${n}. Well done!`, tortGo: "Continue",
             tortHow: { sent: "Send your homework", stars: "Get 3 stars from the teacher", vocab: "Get 3 stars in a new game", day: "Practice every day" },
             notifTitle: "Get a notification for new homework", notifText: "Your phone tells you when the teacher adds homework or replies to you.", notifGo: "Turn on", notifWait: "Turning on...", notifOn: "Homework notifications are on.", notifStop: "Turn off",
             notifNo: "Your phone is blocking notifications for Bright Minds. Allow them in your phone's settings, then come back.", notifFail: "That didn't work. Check your connection and try again.",
@@ -428,7 +428,7 @@ var __rest = (this && this.__rest) || function (s, e) {
             trialBadge: "Essai gratuit", trialBanner: "Vous essayez Bright Minds gratuitement. Les élèves ont leurs propres leçons, devoirs et progrès.",
             tabDiscover: "Découvrir", tabSignup: "S'inscrire", trialTagline: "Des cours d'anglais qui continuent à la maison.",
             discKicker: "Cours d'anglais à Grand-Bassam", tortNames: ["Œuf", "Bébé", "Curieuse", "Savante", "Reine"], tortNext: (n) => `Encore ${n} ${n === 1 ? "feuille" : "feuilles"} pour grandir`, tortTop: "Elle a fini de grandir. Bravo !", tortToday: "Jouez pour nourrir votre tortue", tortKeep: "Jouez aujourd'hui pour garder la flamme",
-            tortStreak: (n) => `${n} jours de suite`, tortLeaves: (n) => `${n} feuilles`, tortGrew: "Votre tortue a grandi !", tortNow: (n) => `Nouvelle étape : ${n}. Bravo !`, tortGo: "Continuer",
+            tortMonthly: "Une nouvelle tortue commence le 1er de chaque mois. 2 nouveaux jeux comptent chaque jour.", tortStreak: (n) => `${n} jours de suite`, tortLeaves: (n) => `${n} feuilles`, tortGrew: "Votre tortue a grandi !", tortNow: (n) => `Nouvelle étape : ${n}. Bravo !`, tortGo: "Continuer",
             tortHow: { sent: "Envoyer un devoir", stars: "Recevoir 3 étoiles du professeur", vocab: "Avoir 3 étoiles à un nouveau jeu", day: "S'entraîner chaque jour" },
             notifTitle: "Recevoir une notification pour les devoirs", notifText: "Votre téléphone vous prévient quand le professeur ajoute un devoir ou vous répond.", notifGo: "Activer", notifWait: "Activation...", notifOn: "Notifications des devoirs activées.", notifStop: "Désactiver",
             notifNo: "Votre téléphone bloque les notifications de Bright Minds. Autorisez-les dans les réglages du téléphone, puis revenez.", notifFail: "Ça n'a pas marché. Vérifiez votre connexion et réessayez.",
@@ -2520,33 +2520,43 @@ var __rest = (this && this.__rest) || function (s, e) {
         tortDid("vocab", n === 3 ? id + "/" + game : "");
     }
     /* ---------- the student's tortoise: a light game around homework and Vocab ----------
-       The teacher asked for something "kind of like Duolingo", "just a bit" (24 Dec 2026). Leaves make it grow and never go down;
-       the flame counts days in a row. Kept on the phone, per student, in bm:tort:<id> = { days, sent, vocab, seen }, and online in
+       The teacher asked for something "kind of like Duolingo", "just a bit" (24 Dec 2026). Leaves make it grow, and it starts
+       again as an egg on the 1st of each month (asked on 28 Dec 2026); the flame counts days in a row, across months.
+       Entries start with their month or day ("2027-01/lesson", "2027-01-15/list/game"); those without a date are from December 2026. Kept on the phone, per student, in bm:tort:<id> = { days, sent, vocab, seen }, and online in
        tort/{code} so a new phone brings it back (useTortSync): the two are always added together, never replaced;
        the teacher's stars come from the student's progress record. */
     /* egg, baby, curious, scholar, queen: the same tortoise as the app icon */
     const TORT_ART = ["<g transform=\"translate(256 430) scale(0.85) translate(-256 -430)\"><ellipse cx=\"256\" cy=\"424\" rx=\"120\" ry=\"16\" fill=\"#0002\"/><path d=\"M256 120c80 0 130 110 130 180a130 124 0 0 1-260 0c0-70 50-180 130-180z\" fill=\"#FFF3DA\" stroke=\"#E3AE62\" stroke-width=\"10\"/><circle cx=\"206\" cy=\"250\" r=\"20\" fill=\"#E3AE62\"/><circle cx=\"300\" cy=\"212\" r=\"15\" fill=\"#E3AE62\"/><circle cx=\"310\" cy=\"320\" r=\"24\" fill=\"#E3AE62\"/><circle cx=\"216\" cy=\"350\" r=\"14\" fill=\"#E3AE62\"/></g>", "<g transform=\"translate(256 430) scale(0.68) translate(-256 -430)\"><ellipse cx=\"250\" cy=\"420\" rx=\"170\" ry=\"16\" fill=\"#0002\"/><path d=\"M92 352q-40 2-54 26q34 10 66-4z\" fill=\"#5BA64C\"/><rect x=\"128\" y=\"340\" width=\"66\" height=\"78\" rx=\"28\" fill=\"#5BA64C\"/><rect x=\"292\" y=\"340\" width=\"66\" height=\"78\" rx=\"28\" fill=\"#5BA64C\"/><path d=\"M318 356q58 0 66-74l72 20q-8 92-112 92z\" fill=\"#7CC36A\"/><circle cx=\"406\" cy=\"236\" r=\"82\" fill=\"#7CC36A\"/><path d=\"M78 362C78 232 146 150 226 150s148 82 148 212z\" fill=\"#C98A3C\"/><path d=\"M226 178l50 34v56l-50 32-50-32v-56z\" fill=\"#E3AE62\" stroke=\"#9A6426\" stroke-width=\"10\" stroke-linejoin=\"round\"/><path d=\"M276 212l44-10M276 268l70 34M226 300v58M176 268l-70 34M176 212l-44-10M226 178v-26\" stroke=\"#9A6426\" stroke-width=\"10\" stroke-linecap=\"round\"/><rect x=\"62\" y=\"340\" width=\"328\" height=\"36\" rx=\"18\" fill=\"#9A6426\"/><circle cx=\"380\" cy=\"228\" r=\"21\" fill=\"#fff\"/><circle cx=\"440\" cy=\"228\" r=\"21\" fill=\"#fff\"/><circle cx=\"385\" cy=\"231\" r=\"12\" fill=\"#14213D\"/><circle cx=\"444\" cy=\"231\" r=\"12\" fill=\"#14213D\"/><circle cx=\"389\" cy=\"226\" r=\"4\" fill=\"#fff\"/><circle cx=\"448\" cy=\"226\" r=\"4\" fill=\"#fff\"/><path d=\"M388 268q24 24 48 0\" fill=\"none\" stroke=\"#14213D\" stroke-width=\"10\" stroke-linecap=\"round\"/><circle cx=\"360\" cy=\"262\" r=\"12\" fill=\"#F49A8A\"/><circle cx=\"462\" cy=\"262\" r=\"12\" fill=\"#F49A8A\"/></g>", "<g transform=\"translate(256 430) scale(0.85) translate(-256 -430)\"><ellipse cx=\"250\" cy=\"420\" rx=\"170\" ry=\"16\" fill=\"#0002\"/><path d=\"M92 352q-40 2-54 26q34 10 66-4z\" fill=\"#5BA64C\"/><rect x=\"128\" y=\"340\" width=\"66\" height=\"78\" rx=\"28\" fill=\"#5BA64C\"/><rect x=\"292\" y=\"340\" width=\"66\" height=\"78\" rx=\"28\" fill=\"#5BA64C\"/><path d=\"M318 356q58 0 66-74l72 20q-8 92-112 92z\" fill=\"#7CC36A\"/><circle cx=\"406\" cy=\"236\" r=\"74\" fill=\"#7CC36A\"/><path d=\"M78 362C78 232 146 150 226 150s148 82 148 212z\" fill=\"#C98A3C\"/><path d=\"M226 178l50 34v56l-50 32-50-32v-56z\" fill=\"#E3AE62\" stroke=\"#9A6426\" stroke-width=\"10\" stroke-linejoin=\"round\"/><path d=\"M276 212l44-10M276 268l70 34M226 300v58M176 268l-70 34M176 212l-44-10M226 178v-26\" stroke=\"#9A6426\" stroke-width=\"10\" stroke-linecap=\"round\"/><rect x=\"62\" y=\"340\" width=\"328\" height=\"36\" rx=\"18\" fill=\"#9A6426\"/><circle cx=\"380\" cy=\"228\" r=\"21\" fill=\"#fff\"/><circle cx=\"440\" cy=\"228\" r=\"21\" fill=\"#fff\"/><circle cx=\"385\" cy=\"231\" r=\"12\" fill=\"#14213D\"/><circle cx=\"444\" cy=\"231\" r=\"12\" fill=\"#14213D\"/><circle cx=\"389\" cy=\"226\" r=\"4\" fill=\"#fff\"/><circle cx=\"448\" cy=\"226\" r=\"4\" fill=\"#fff\"/><path d=\"M388 268q24 24 48 0\" fill=\"none\" stroke=\"#14213D\" stroke-width=\"10\" stroke-linecap=\"round\"/><circle cx=\"360\" cy=\"262\" r=\"12\" fill=\"#F49A8A\"/><circle cx=\"462\" cy=\"262\" r=\"12\" fill=\"#F49A8A\"/></g>", "<ellipse cx=\"250\" cy=\"420\" rx=\"170\" ry=\"16\" fill=\"#0002\"/><path d=\"M92 352q-40 2-54 26q34 10 66-4z\" fill=\"#5BA64C\"/><rect x=\"128\" y=\"340\" width=\"66\" height=\"78\" rx=\"28\" fill=\"#5BA64C\"/><rect x=\"292\" y=\"340\" width=\"66\" height=\"78\" rx=\"28\" fill=\"#5BA64C\"/><path d=\"M318 356q58 0 66-74l72 20q-8 92-112 92z\" fill=\"#7CC36A\"/><circle cx=\"406\" cy=\"236\" r=\"74\" fill=\"#7CC36A\"/><path d=\"M78 362C78 232 146 150 226 150s148 82 148 212z\" fill=\"#C98A3C\"/><path d=\"M226 178l50 34v56l-50 32-50-32v-56z\" fill=\"#E3AE62\" stroke=\"#9A6426\" stroke-width=\"10\" stroke-linejoin=\"round\"/><path d=\"M276 212l44-10M276 268l70 34M226 300v58M176 268l-70 34M176 212l-44-10M226 178v-26\" stroke=\"#9A6426\" stroke-width=\"10\" stroke-linecap=\"round\"/><rect x=\"62\" y=\"340\" width=\"328\" height=\"36\" rx=\"18\" fill=\"#9A6426\"/><circle cx=\"380\" cy=\"228\" r=\"21\" fill=\"#fff\"/><circle cx=\"440\" cy=\"228\" r=\"21\" fill=\"#fff\"/><circle cx=\"385\" cy=\"231\" r=\"12\" fill=\"#14213D\"/><circle cx=\"444\" cy=\"231\" r=\"12\" fill=\"#14213D\"/><circle cx=\"389\" cy=\"226\" r=\"4\" fill=\"#fff\"/><circle cx=\"448\" cy=\"226\" r=\"4\" fill=\"#fff\"/><path d=\"M388 268q24 24 48 0\" fill=\"none\" stroke=\"#14213D\" stroke-width=\"10\" stroke-linecap=\"round\"/><circle cx=\"360\" cy=\"262\" r=\"12\" fill=\"#F49A8A\"/><circle cx=\"462\" cy=\"262\" r=\"12\" fill=\"#F49A8A\"/><path d=\"M406 118l96 40-96 40-96-40z\" fill=\"#14213D\"/><path d=\"M362 180v22q44 20 88 0v-22l-44 18z\" fill=\"#22345C\"/><path d=\"M490 162v44\" stroke=\"#FFC93C\" stroke-width=\"8\"/><circle cx=\"490\" cy=\"212\" r=\"10\" fill=\"#FFC93C\"/>", "<ellipse cx=\"250\" cy=\"420\" rx=\"170\" ry=\"16\" fill=\"#0002\"/><path d=\"M92 352q-40 2-54 26q34 10 66-4z\" fill=\"#5BA64C\"/><rect x=\"128\" y=\"340\" width=\"66\" height=\"78\" rx=\"28\" fill=\"#5BA64C\"/><rect x=\"292\" y=\"340\" width=\"66\" height=\"78\" rx=\"28\" fill=\"#5BA64C\"/><path d=\"M318 356q58 0 66-74l72 20q-8 92-112 92z\" fill=\"#7CC36A\"/><circle cx=\"406\" cy=\"236\" r=\"74\" fill=\"#7CC36A\"/><path d=\"M78 362C78 232 146 150 226 150s148 82 148 212z\" fill=\"#C98A3C\"/><path d=\"M226 178l50 34v56l-50 32-50-32v-56z\" fill=\"#E3AE62\" stroke=\"#9A6426\" stroke-width=\"10\" stroke-linejoin=\"round\"/><path d=\"M276 212l44-10M276 268l70 34M226 300v58M176 268l-70 34M176 212l-44-10M226 178v-26\" stroke=\"#9A6426\" stroke-width=\"10\" stroke-linecap=\"round\"/><rect x=\"62\" y=\"340\" width=\"328\" height=\"36\" rx=\"18\" fill=\"#9A6426\"/><circle cx=\"380\" cy=\"228\" r=\"21\" fill=\"#fff\"/><circle cx=\"440\" cy=\"228\" r=\"21\" fill=\"#fff\"/><circle cx=\"385\" cy=\"231\" r=\"12\" fill=\"#14213D\"/><circle cx=\"444\" cy=\"231\" r=\"12\" fill=\"#14213D\"/><circle cx=\"389\" cy=\"226\" r=\"4\" fill=\"#fff\"/><circle cx=\"448\" cy=\"226\" r=\"4\" fill=\"#fff\"/><path d=\"M388 268q24 24 48 0\" fill=\"none\" stroke=\"#14213D\" stroke-width=\"10\" stroke-linecap=\"round\"/><circle cx=\"360\" cy=\"262\" r=\"12\" fill=\"#F49A8A\"/><circle cx=\"462\" cy=\"262\" r=\"12\" fill=\"#F49A8A\"/><path d=\"M352 176l-10-74 38 30 26-44 26 44 38-30-10 74z\" fill=\"#FFC93C\" stroke=\"#D99A0B\" stroke-width=\"7\" stroke-linejoin=\"round\"/>"];
     const LEAF = { sent: 3, stars: 2, vocab: 1, day: 1 };
-    const TORT_AT = [0, 3, 10, 25, 50];
+    /* Queen should take most of a month of steady work, not one afternoon of games: only GAMES_A_DAY new games feed it each day */
+    const tortAt = (month) => (month <= TORT_FIRST ? [0, 3, 10, 25, 50] : [0, 5, 15, 35, 60]);
+    const TORT_FIRST = "2026-12";
+    const GAMES_A_DAY = 2;
+    const tortMonth = () => todayISO().slice(0, 7);
+    const lastMonth = (month) => addDays(month + "-01", -1).slice(0, 7);
+    const tortMonthOf = (k) => (/^20\d\d-\d\d[-/]/.test(k) ? k.slice(0, 7) : TORT_FIRST);
+    /* this month and the one before are kept; older entries go */
+    const tortFresh = (list) => { const from = lastMonth(tortMonth()); return arr(list).filter((k) => tortMonthOf(k) >= from); };
+    const SEEN = "seen/"; // "2027-01/seen/3": the stage this student has already been shown, so another phone doesn't show it again
+    const isSeen = (k) => k.slice(7).startsWith("/" + SEEN);
+    const tortSeen = (x) => x.vocab.filter((k) => isSeen(k) && tortMonthOf(k) === tortMonth()).reduce((a, k) => Math.max(a, Number(k.slice(8 + SEEN.length)) || 0), tortMonth() === TORT_FIRST ? x.seen || 0 : 0);
     let tortWho = null; // the student using this phone now; empty on the teacher's side, where games don't count
     const tortSubs = new Set();
     const tortKey = (id) => "bm:tort:" + id;
     function tortOf(id) {
-        const x = ls.get(tortKey(id), null);
-        if (x)
-            return { days: arr(x.days), sent: arr(x.sent), vocab: arr(x.vocab), seen: x.seen };
-        /* first time: count what was already done on this phone */
-        const had = (k) => Object.entries(ls.get(k, {}) || {}).filter(([, v]) => arr(v).length).map(([l]) => l);
-        const vocab = Object.entries(ls.get("bm:stars", {}) || {}).flatMap(([d, g]) => Object.entries(g || {}).filter(([, n]) => n === 3).map(([k]) => d + "/" + k));
-        return { days: [], sent: id === "guest" ? [] : [...new Set([...had("bm:written"), ...had("bm:voice")])], vocab };
+        const x = ls.get(tortKey(id), null) || {};
+        return { days: arr(x.days), sent: tortFresh(x.sent), vocab: tortFresh(x.vocab), seen: x.seen || 0 };
     }
     function tortDid(kind, key) {
         if (!tortWho)
             return;
         const x = tortOf(tortWho), today = todayISO();
         let won = 0;
-        if (key && !x[kind].includes(key)) {
-            x[kind].push(key);
+        const month = today.slice(0, 7), mine = x[kind].filter((k) => (kind === "sent" || tortMonthOf(k) === month) && !isSeen(k)); // a homework feeds it once, a game once a month
+        const bare = (k) => k.replace(/^20\d\d-\d\d(-\d\d)?\//, "");
+        const full = kind === "vocab" && mine.filter((k) => k.startsWith(today + "/")).length >= GAMES_A_DAY;
+        if (key && !full && !mine.some((k) => bare(k) === key)) {
+            x[kind].push((kind === "vocab" ? today : month) + "/" + key);
             won += LEAF[kind];
         }
         if (!x.days.includes(today)) {
@@ -2577,17 +2587,19 @@ var __rest = (this && this.__rest) || function (s, e) {
                 const x = tortOf(sid), more = {};
                 TORT_LISTS.forEach((k) => { const add = x[k].filter((v) => !arr(far[k]).includes(v)); if (add.length)
                     more[k] = firebase.firestore.FieldValue.arrayUnion(...add); });
-                if ((x.seen || 0) > (far.seen || 0))
-                    more.seen = x.seen;
                 if (Object.keys(more).length)
                     ref.set(Object.assign(Object.assign({ sid }, more), { at: new Date().toISOString() }), { merge: true }).catch(() => { });
+                const old = {};
+                ["sent", "vocab"].forEach((k) => { const gone = arr(far[k]).filter((v) => !tortFresh([v]).length); if (gone.length)
+                    old[k] = firebase.firestore.FieldValue.arrayRemove(...gone); });
+                if (Object.keys(old).length)
+                    ref.set(Object.assign(Object.assign({ sid }, old), { at: new Date().toISOString() }), { merge: true }).catch(() => { });
             };
             const un = ref.onSnapshot((s) => {
                 far = s.exists ? s.data() || {} : {};
                 const x = tortOf(sid), next = Object.assign({}, x);
-                TORT_LISTS.forEach((k) => { next[k] = [...new Set([...x[k], ...arr(far[k])])]; });
-                if (far.seen !== undefined || x.seen !== undefined)
-                    next.seen = Math.max(far.seen || 0, x.seen || 0);
+                TORT_LISTS.forEach((k) => { next[k] = [...new Set([...x[k], ...(k === "days" ? arr(far[k]) : tortFresh(far[k]))])]; });
+                next.seen = Math.max(far.seen || 0, x.seen);
                 if (stable(next) !== stable(x)) {
                     ls.set(tortKey(sid), next);
                     tortSubs.forEach((f) => f(0));
@@ -2601,17 +2613,22 @@ var __rest = (this && this.__rest) || function (s, e) {
             return () => { un(); clearTimeout(late); tortSubs.delete(push); };
         }, [sid, code]);
     }
-    function tortScore(x, prog) {
-        const replies = Object.values((prog && prog.replies) || {}).filter((r) => r && r.lessonId);
-        const sent = new Set([...x.sent, ...replies.map((r) => r.lessonId)]);
+    function tortScore(x, prog, month = tortMonth()) {
+        const mine = (list) => list.filter((k) => tortMonthOf(k) === month && !isSeen(k));
+        const lessons = (list) => list.map((k) => k.split("/").pop());
+        const replies = Object.values((prog && prog.replies) || {}).filter((r) => r && r.lessonId && (String(r.at || "").slice(0, 7) || TORT_FIRST) === month);
+        /* homework the teacher answered counts as sent, unless it was already counted the month before */
+        const before = new Set(lessons(x.sent.filter((k) => tortMonthOf(k) < month)));
+        const sent = new Set([...lessons(mine(x.sent)), ...replies.map((r) => r.lessonId).filter((id) => !before.has(id))]);
         const starred = new Set(replies.filter((r) => r.stars === 3).map((r) => r.lessonId));
-        const leaves = sent.size * LEAF.sent + starred.size * LEAF.stars + x.vocab.length * LEAF.vocab + x.days.length * LEAF.day;
-        const stage = TORT_AT.reduce((a, n, k) => (leaves >= n ? k : a), 0);
+        const days = x.days.filter((d) => d.slice(0, 7) === month).length;
+        const leaves = sent.size * LEAF.sent + starred.size * LEAF.stars + mine(x.vocab).length * LEAF.vocab + days * LEAF.day;
+        const at = tortAt(month), stage = at.reduce((a, n, k) => (leaves >= n ? k : a), 0);
         const today = todayISO(), now = x.days.includes(today);
         let streak = 0;
         for (let d = now ? today : addDays(today, -1); x.days.includes(d); d = addDays(d, -1))
             streak++;
-        return { leaves, stage, streak, now, last: [...x.days].sort().slice(-1)[0] || "" };
+        return { leaves, stage, at, streak, now, last: [...x.days].sort().slice(-1)[0] || "" };
     }
     function TortPic({ stage, size }) {
         return React.createElement("svg", { className: "tort-pic", viewBox: "0 0 512 512", width: size, height: size, "aria-hidden": "true", dangerouslySetInnerHTML: { __html: TORT_ART[stage] } });
@@ -2638,7 +2655,7 @@ var __rest = (this && this.__rest) || function (s, e) {
         const s = useTortFor(r);
         if (!s)
             return null;
-        const names = STR.en.tortNames, next = TORT_AT[s.stage + 1], from = TORT_AT[s.stage];
+        const names = STR.en.tortNames, next = s.at[s.stage + 1], from = s.at[s.stage];
         return (React.createElement("div", { className: "tort" },
             React.createElement("div", { className: "tort-main still" },
                 React.createElement(TortPic, { stage: s.stage, size: 84 }),
@@ -2650,7 +2667,13 @@ var __rest = (this && this.__rest) || function (s, e) {
                         React.createElement("i", { style: { width: (next ? Math.round(((s.leaves - from) / (next - from)) * 100) : 100) + "%" } })),
                     React.createElement("span", { className: "tort-say" },
                         next ? `${next - s.leaves} more to become ${names[s.stage + 1]}. ` : "Fully grown. ",
-                        s.last ? `Last practiced ${fmtDate(s.last)}.` : "No practice yet.")))));
+                        s.last ? `Last practiced ${fmtDate(s.last)}.` : "No practice yet."),
+                    s.before.leaves > 0 && React.createElement("span", { className: "tort-say" },
+                        monthLabel(lastMonth(tortMonth())),
+                        ": ",
+                        React.createElement("strong", null, names[s.before.stage]),
+                        ", \uD83C\uDF43 ",
+                        s.before.leaves)))));
     }
     function Tortoise({ me, prog = null }) {
         const { t } = useT();
@@ -2658,12 +2681,10 @@ var __rest = (this && this.__rest) || function (s, e) {
         const [open, setOpen] = useState(false);
         useEffect(() => { const f = () => bump((n) => n + 1); tortSubs.add(f); return () => { tortSubs.delete(f); }; }, []);
         const x = tortOf(me.id), s = tortScore(x, prog), names = t("tortNames");
-        useEffect(() => { if (x.seen === undefined)
-            ls.set(tortKey(me.id), Object.assign(Object.assign({}, x), { seen: s.stage })); }, []);
-        const grew = tortReady === me.id && x.seen !== undefined && s.stage > x.seen;
-        const ok = () => { ls.set(tortKey(me.id), Object.assign(Object.assign({}, tortOf(me.id)), { seen: s.stage })); tortSubs.forEach((f) => f(0)); };
-        const next = TORT_AT[s.stage + 1];
-        const pct = next ? Math.round(((s.leaves - TORT_AT[s.stage]) / (next - TORT_AT[s.stage])) * 100) : 100;
+        const grew = tortReady === me.id && s.stage > tortSeen(x);
+        const ok = () => { const y = tortOf(me.id); ls.set(tortKey(me.id), Object.assign(Object.assign({}, y), { vocab: [...y.vocab, tortMonth() + "/" + SEEN + s.stage] })); tortSubs.forEach((f) => f(0)); };
+        const next = s.at[s.stage + 1];
+        const pct = next ? Math.round(((s.leaves - s.at[s.stage]) / (next - s.at[s.stage])) * 100) : 100;
         return (React.createElement("div", { className: "tort" },
             React.createElement("button", { className: "tort-main", "aria-expanded": open, onClick: () => setOpen(!open) },
                 React.createElement(TortPic, { stage: s.stage, size: 84 }),
@@ -2685,14 +2706,15 @@ var __rest = (this && this.__rest) || function (s, e) {
                     React.createElement("span", null, n),
                     React.createElement("small", null,
                         "\uD83C\uDF43 ",
-                        TORT_AT[k])))),
+                        s.at[k])))),
                 React.createElement("ul", { className: "tort-how" }, [["sent", "✏️"], ["stars", "⭐"], ["vocab", "🎈"], ["day", "🔥"]].map(([k, pic]) => React.createElement("li", { key: k },
                     React.createElement("span", { "aria-hidden": "true" }, pic),
                     t("tortHow")[k],
                     React.createElement("b", null,
                         "+",
                         LEAF[k],
-                        " \uD83C\uDF43")))))),
+                        " \uD83C\uDF43")))),
+                React.createElement("p", { className: "tort-say tort-rule" }, t("tortMonthly")))),
             grew && (React.createElement("div", { className: "tort-pop", role: "dialog", "aria-modal": "true", "aria-label": t("tortGrew") },
                 React.createElement("div", { className: "tort-card" },
                     React.createElement(TortPic, { stage: s.stage, size: 190 }),
@@ -7039,7 +7061,7 @@ Homework: (the task)`;
         if (ask) {
             return (React.createElement("section", null,
                 React.createElement("h2", { className: "h" }, t("trialWrite")),
-                React.createElement("div", { className: "panel su-form" },
+                React.createElement("div", { className: "form su-form" },
                     React.createElement(Field, { label: t("askName") },
                         React.createElement("input", { id: "su-name", className: "inp", autoComplete: "name", maxLength: 80, value: form.name, onChange: (e) => { set("name", e.target.value); setErr(""); } })),
                     phoneField,
@@ -7921,7 +7943,7 @@ Homework: (the task)`;
         const tortAll = useCollectionMap("tort", isTeacher);
         const signupAll = useCollectionMap("signups", isTeacher);
         const signups = useMemo(() => Object.values(signupAll.map), [signupAll.map]);
-        const tortFor = useMemo(() => (isTeacher ? (r) => { const d = tortAll.map[r.code] || {}; return tortScore({ days: arr(d.days), sent: arr(d.sent), vocab: arr(d.vocab) }, progressAll.map[r.id]); } : null), [isTeacher, tortAll.map, progressAll.map]);
+        const tortFor = useMemo(() => (isTeacher ? (r) => { const d = tortAll.map[r.code] || {}; const x = { days: arr(d.days), sent: arr(d.sent), vocab: arr(d.vocab) }, prog = progressAll.map[r.id]; return Object.assign(Object.assign({}, tortScore(x, prog)), { before: tortScore(x, prog, lastMonth(tortMonth())) }); } : null), [isTeacher, tortAll.map, progressAll.map]);
         const voiceAll = useCollectionMap("voice", isTeacher);
         const answersAll = useCollectionMap("answers", isTeacher);
         /* what students handed in: voice notes and written answers together */
