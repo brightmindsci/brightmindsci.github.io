@@ -231,11 +231,11 @@ var __rest = (this && this.__rest) || function (s, e) {
             allLists: "All lists", flashcards: "Flashcards", quiz: "Quiz", emptyList: "This list has no words yet.",
             tapMeaning: "Tap to see the meaning", ariaFront: (w) => `${w}. Tap to see the meaning.`, ariaBack: (w) => `${w}. Tap to see the English word.`,
             xOfY: (a, b) => `${a} of ${b}`, hearSentence: "Hear the sentence", hearWord: "Hear the word", back: "Back", mix: "Mix", next: "Next",
-            quizMin: "A quiz needs at least 4 words in the list.", yourScore: "Your score", perfect: "Perfect score!", great: "Great work.",
-            practiceMore: "Practice the flashcards, then try again.", newBest: "New best score", best: (s, t) => `Best: ${s} of ${t}`, tryAgain: "Try again",
-            questionN: (i, n) => `Question ${i} of ${n}`, whatMeans: "What does this mean?", howSay: "How do you say this in English?",
-            correctAnswer: "Correct answer", yourAnswer: "Your answer", correct: "Correct!", notQuite: "Not quite. The answer is ",
-            nextQ: "Next question", seeScore: "See my score",
+            quizMin: "A quiz needs at least 4 words in the list.",
+            whatMeans: "What does this mean?", howSay: "How do you say this in English?",
+            correctAnswer: "Correct answer", yourAnswer: "Your answer", notQuite: "Not quite. The answer is ",
+            nextQ: "Next question", seeScore: "See my score", ptsN: (n) => `${n} pts`, ptsBest: (n) => `Your best: ${n} pts`, ptsNew: "New record!", nextGame: (g) => `Next: ${g}`, inRow: (n) => `${n} in a row!`,
+            raceGame: "Race", raceSub: "Beat the hare", raceHow: "Answer fast! With 3 in a row, you go twice as far.", raceLevel: (n) => `Level ${n}`, raceGo: "Go!", raceWon: "You beat the hare!", raceLost: "The hare won this time", raceNext: (n) => `Level ${n}`, raceFaster: "Now the hare gets faster.",
             rewTitle: "Your homework money", rewWon: (x) => `You won ${x}!`, rewOwed: (x) => `Left to pay: ${x}`, rewNext: "Comes off your next payment",
             rewCoins: (n) => `${n} homework rewards won`, rewHow: "Do your homework well: 3 stars wins you 500 or 1,000 FCFA off your classes.", rewAll: (x) => `You've won ${x} in all.`, rewLine: (x) => `${x} off your classes.`,
             homework: "Homework", noLessons: "No lessons yet. Notes and homework from your classes will show up here.",
@@ -344,10 +344,9 @@ var __rest = (this && this.__rest) || function (s, e) {
             hearModel: "Hear it", compareHint: "Listen to both and compare.",
             practiceTitle: (n) => `Practice saying these (${n})`, practiceHint: "Tap the speaker to listen, then the microphone to say it. Tap the speaker twice to hear it slowly.",
             practiceHintNoMic: "Tap the speaker to listen, then say it out loud. Tap twice to hear it slowly.",
-            listenTitle: "Listen and tap", listenHow: "Listen to the word, then tap the right picture.", listenHowRead: "Read the word, then tap the right picture.",
-            startGame: "Start", hearAgain: "Hear it again", tapPicture: "Tap the right picture", yesStar: "Yes! You get a star.", gotIt: "Yes, that's it!",
-            starsN: (n) => `${n} ${n === 1 ? "star" : "stars"}`, starsOf: (s, n) => `${s} ${s === 1 ? "star" : "stars"} out of ${n}!`, playAgain: "Play again",
-            pictureN: (k) => `Picture ${k}`, cardN: (k) => `Card ${k}`, pairsFound: (a, b) => `${a} of ${b} pairs`, movesN: (n) => `${n} ${n === 1 ? "try" : "tries"}`,
+            hearAgain: "Hear it again", tapPicture: "Tap the right picture",
+            starsN: (n) => `${n} ${n === 1 ? "star" : "stars"}`, playAgain: "Play again",
+            pictureN: (k) => `Picture ${k}`, cardN: (k) => `Card ${k}`,
             allPairs: (n) => `You found all the pairs in ${n} tries!`, memoryHow: "Find each picture and its word. Tap two cards.",
             writeAnswer: "Write my answer", writeAnother: "Write another answer", writeHint: "Type your answer in English. You can also tap the microphone and say it: your words are written for you.",
             writeLabel: "Your answer", sayToWrite: "Say it", writtenSent: (d) => `Written answer sent to your teacher, ${d}`,
@@ -379,11 +378,11 @@ var __rest = (this && this.__rest) || function (s, e) {
             allLists: "Toutes les listes", flashcards: "Cartes", quiz: "Quiz", emptyList: "Cette liste n'a pas encore de mots.",
             tapMeaning: "Touchez pour voir la traduction", ariaFront: (w) => `${w}. Touchez pour voir la traduction.`, ariaBack: (w) => `${w}. Touchez pour voir le mot anglais.`,
             xOfY: (a, b) => `${a} sur ${b}`, hearSentence: "Écouter la phrase", hearWord: "Écouter le mot", back: "Retour", mix: "Mélanger", next: "Suivant",
-            quizMin: "Il faut au moins 4 mots dans la liste pour faire un quiz.", yourScore: "Votre score", perfect: "Score parfait !", great: "Très bien !",
-            practiceMore: "Révisez les cartes, puis réessayez.", newBest: "Nouveau record", best: (s, t) => `Record : ${s} sur ${t}`, tryAgain: "Réessayer",
-            questionN: (i, n) => `Question ${i} sur ${n}`, whatMeans: "Que veut dire ceci ?", howSay: "Comment dit-on ceci en anglais ?",
-            correctAnswer: "Bonne réponse", yourAnswer: "Votre réponse", correct: "Bravo !", notQuite: "Pas tout à fait. La réponse est ",
-            nextQ: "Question suivante", seeScore: "Voir mon score",
+            quizMin: "Il faut au moins 4 mots dans la liste pour faire un quiz.",
+            whatMeans: "Que veut dire ceci ?", howSay: "Comment dit-on ceci en anglais ?",
+            correctAnswer: "Bonne réponse", yourAnswer: "Votre réponse", notQuite: "Pas tout à fait. La réponse est ",
+            nextQ: "Question suivante", seeScore: "Voir mon score", ptsN: (n) => `${n} pts`, ptsBest: (n) => `Ton record : ${n} pts`, ptsNew: "Nouveau record !", nextGame: (g) => `Suite : ${g}`, inRow: (n) => `${n} de suite !`,
+            raceGame: "Course", raceSub: "Bats le lièvre", raceHow: "Réponds vite ! Après 3 bonnes réponses de suite, tu avances deux fois plus.", raceLevel: (n) => `Niveau ${n}`, raceGo: "Partez !", raceWon: "Tu as battu le lièvre !", raceLost: "Le lièvre a gagné cette fois", raceNext: (n) => `Niveau ${n}`, raceFaster: "Maintenant, le lièvre va plus vite.",
             rewTitle: "Vos devoirs vous rapportent", rewWon: (x) => `Vous gagnez ${x} !`, rewOwed: (x) => `Reste à payer : ${x}`, rewNext: "En moins sur votre prochain paiement",
             rewCoins: (n) => `${n} récompenses gagnées`, rewHow: "Faites bien vos devoirs : 3 étoiles, c'est 500 ou 1 000 FCFA en moins sur vos cours.", rewAll: (x) => `Vous avez gagné ${x} en tout.`, rewLine: (x) => `${x} en moins sur vos cours.`,
             homework: "Devoirs", noLessons: "Pas encore de leçon. Les notes et les devoirs de vos cours apparaîtront ici.",
@@ -492,10 +491,9 @@ var __rest = (this && this.__rest) || function (s, e) {
             hearModel: "Écouter le modèle", compareHint: "Écoutez les deux et comparez.",
             practiceTitle: (n) => `S'entraîner à les dire (${n})`, practiceHint: "Touchez le haut-parleur pour écouter, puis le micro pour le dire. Touchez deux fois pour écouter lentement.",
             practiceHintNoMic: "Touchez le haut-parleur pour écouter, puis dites-le à voix haute. Touchez deux fois pour écouter lentement.",
-            listenTitle: "Écoute et touche", listenHow: "Écoute le mot, puis touche la bonne image.", listenHowRead: "Lis le mot, puis touche la bonne image.",
-            startGame: "Commencer", hearAgain: "Réécouter", tapPicture: "Touche la bonne image", yesStar: "Oui ! Tu gagnes une étoile.", gotIt: "Oui, c'est ça !",
-            starsN: (n) => `${n} étoile${n > 1 ? "s" : ""}`, starsOf: (s, n) => `${s} étoile${s > 1 ? "s" : ""} sur ${n} !`, playAgain: "Rejouer",
-            pictureN: (k) => `Image ${k}`, cardN: (k) => `Carte ${k}`, pairsFound: (a, b) => `${a} paire${a > 1 ? "s" : ""} sur ${b}`, movesN: (n) => `${n} essai${n > 1 ? "s" : ""}`,
+            hearAgain: "Réécouter", tapPicture: "Touche la bonne image",
+            starsN: (n) => `${n} étoile${n > 1 ? "s" : ""}`, playAgain: "Rejouer",
+            pictureN: (k) => `Image ${k}`, cardN: (k) => `Carte ${k}`,
             allPairs: (n) => `Tu as trouvé toutes les paires en ${n} essais !`, memoryHow: "Trouve chaque image et son mot. Touche deux cartes.",
             writeAnswer: "Écrire ma réponse", writeAnother: "Écrire une autre réponse", writeHint: "Écrivez votre réponse en anglais. Vous pouvez aussi toucher le micro et la dire : vos mots s'écrivent tout seuls.",
             writeLabel: "Votre réponse", sayToWrite: "La dire", writtenSent: (d) => `Réponse écrite envoyée au professeur, ${d}`,
@@ -2351,66 +2349,50 @@ var __rest = (this && this.__rest) || function (s, e) {
         const { t } = useT();
         const pool = deck.cards.filter((c) => c.pic);
         const rounds = Math.min(8, pool.length * 2);
-        const makeRound = (prevId) => {
+        const makeRound = (k, prevId) => {
             const target = shuffle(pool.filter((c) => c.id !== prevId))[0] || pool[0];
             const seen = new Set([target.pic]);
-            const others = shuffle(pool.filter((c) => c.id !== target.id)).filter((c) => (seen.has(c.pic) ? false : (seen.add(c.pic), true))).slice(0, 3);
+            const others = shuffle(pool.filter((c) => c.id !== target.id)).filter((c) => (seen.has(c.pic) ? false : (seen.add(c.pic), true))).slice(0, k < rounds / 2 ? 3 : 5); // six pictures in the second half
             return { target, options: shuffle([target, ...others]) };
         };
-        const [started, setStarted] = useState(false);
+        const play = usePlay(), later = useLater();
         const [n, setN] = useState(0);
-        const [round, setRound] = useState(null);
+        const [round, setRound] = useState(() => makeRound(0));
         const [stars, setStars] = useState(0);
         const [wrong, setWrong] = useState([]);
         const [right, setRight] = useState(false);
-        const begin = () => { const r = makeRound(); setRound(r); setN(0); setStars(0); setWrong([]); setRight(false); setStarted(true); speak(r.target.en); };
-        const next = () => {
-            if (n + 1 >= rounds) {
-                setN(rounds);
-                onStars(starsFor(stars, rounds));
-                return;
-            }
-            const r = makeRound(round.target.id);
-            setRound(r);
-            setN(n + 1);
-            setWrong([]);
-            setRight(false);
-            speak(r.target.en);
-        };
+        useEffect(() => { if (n < rounds)
+            speak(round.target.en); }, [round]);
+        const begin = () => { play.reset(); setN(0); setStars(0); setWrong([]); setRight(false); setRound(makeRound(0)); };
         const tap = (c) => {
-            if (right)
+            if (right || wrong.includes(c.id))
                 return;
             speak(c.en);
-            chime(c.id === round.target.id ? "good" : "bad");
-            if (c.id === round.target.id) {
-                setRight(true);
-                if (!wrong.length)
-                    setStars((s) => s + 1);
-            }
-            else
+            if (c.id !== round.target.id) {
+                play.miss();
                 setWrong((w) => [...w, c.id]);
+                return;
+            }
+            const got = stars + (wrong.length ? 0 : 1);
+            play.hit(!wrong.length);
+            setRight(true);
+            setStars(got);
+            later(() => {
+                if (n + 1 >= rounds) {
+                    setN(rounds);
+                    onStars(starsFor(got, rounds));
+                    return;
+                }
+                setN(n + 1);
+                setWrong([]);
+                setRight(false);
+                setRound(makeRound(n + 1, c.id));
+            }, 1300);
         };
-        if (!started) {
-            return (React.createElement("div", { className: "panel game-start" },
-                React.createElement("p", { className: "game-title" }, t("listenTitle")),
-                React.createElement("p", { className: "muted" }, canSpeak ? t("listenHow") : t("listenHowRead")),
-                React.createElement("button", { className: "btn", onClick: begin },
-                    React.createElement(Icon, { name: "play", size: 16 }),
-                    t("startGame"))));
-        }
-        if (n >= rounds) {
-            return (React.createElement("div", null,
-                React.createElement("div", { className: "panel result" },
-                    React.createElement(WonStars, { n: starsFor(stars, rounds) }),
-                    React.createElement("p", { className: "result-big" }, t("starsOf", stars, rounds))),
-                React.createElement("button", { className: "btn", onClick: begin },
-                    React.createElement(Icon, { name: "again", size: 16 }),
-                    t("playAgain"))));
-        }
+        if (n >= rounds)
+            return React.createElement(GameEnd, { n: starsFor(stars, rounds), play: play, onAgain: begin });
         return (React.createElement("div", null,
-            React.createElement("div", { className: "game-bar" },
-                React.createElement("span", { className: "muted small" }, t("xOfY", n + 1, rounds)),
-                React.createElement("span", { className: "game-stars", "aria-label": t("starsN", stars) }, Array.from({ length: stars }, (_, k) => React.createElement(Icon, { key: k, name: "star", size: 16 })))),
+            React.createElement(PlayTop, { play: play, at: n + (right ? 1 : 0), of: rounds }),
             React.createElement("div", { className: "panel game-ask" },
                 canSpeak
                     ? React.createElement("button", { className: "btn ghost", onClick: () => speak(round.target.en) },
@@ -2418,66 +2400,64 @@ var __rest = (this && this.__rest) || function (s, e) {
                         t("hearAgain"))
                     : React.createElement("span", { className: "face-word" }, round.target.en),
                 React.createElement("span", { className: "face-hint" }, t("tapPicture"))),
-            React.createElement("div", { className: "pic-grid" }, round.options.map((c, k) => {
+            React.createElement("div", { className: "pic-grid" + (round.options.length > 4 ? " six" : ""), key: n }, round.options.map((c, k) => {
                 const isR = right && c.id === round.target.id;
                 const isW = wrong.includes(c.id);
-                return (React.createElement("button", { key: c.id, className: "pic-opt" + (isR ? " right" : "") + (isW ? " wrong" : ""), onClick: () => tap(c), disabled: isW || right, "aria-label": isR || isW ? c.en : t("pictureN", k + 1) },
+                return (React.createElement("button", { key: c.id, className: "pic-opt" + (isR ? " right" : "") + (isW ? " wrong" : ""), style: { animationDelay: k * 0.05 + "s" }, onClick: () => tap(c), disabled: isW || right, "aria-label": isR || isW ? c.en : t("pictureN", k + 1) },
                     React.createElement("span", { className: "pic-big", "aria-hidden": "true" }, c.pic),
                     (isR || isW) && React.createElement("span", { className: "pic-word" }, c.en)));
-            })),
-            right && (React.createElement("div", { className: "feedback" },
-                React.createElement("p", { className: "verdict", role: "status" }, wrong.length ? t("gotIt") : t("yesStar")),
-                React.createElement("button", { className: "btn", onClick: next }, n + 1 < rounds ? t("nextQ") : t("seeScore"))))));
+            }))));
     }
     function Memory({ deck, onStars }) {
         const { t } = useT();
         const pool = deck.cards.filter((c) => c.pic);
         const pairs = Math.min(6, pool.length);
         const deal = () => shuffle(shuffle(pool).slice(0, pairs).flatMap((c) => [{ key: c.id + "p", id: c.id, kind: "pic", c }, { key: c.id + "w", id: c.id, kind: "word", c }]));
+        const play = usePlay(), later = useLater();
         const [tiles, setTiles] = useState(deal);
         const [open, setOpen] = useState([]);
         const [found, setFound] = useState([]);
         const [moves, setMoves] = useState(0);
+        const [over, setOver] = useState(false);
         const busy = useRef(false);
+        const starsWon = moves <= pairs + 2 ? 3 : moves <= pairs * 2 ? 2 : 1;
         const flip = (tile) => {
             if (busy.current || open.includes(tile.key) || found.includes(tile.id))
                 return;
             speak(tile.c.en);
             if (!open.length) {
+                chime("step", 0);
                 setOpen([tile.key]);
                 return;
             }
             const first = tiles.find((x) => x.key === open[0]);
             setMoves((m) => m + 1);
             if (first && first.id === tile.id) {
-                chime("good");
+                play.hit();
                 setFound((f) => [...f, tile.id]);
                 setOpen([]);
+                if (found.length + 1 === pairs)
+                    later(() => setOver(true), 1200);
                 return;
             }
+            play.miss(null); // not a mistake: that's how the cards are learned
             setOpen([open[0], tile.key]);
             busy.current = true;
-            setTimeout(() => { setOpen([]); busy.current = false; }, 1100);
+            later(() => { setOpen([]); busy.current = false; }, 1100);
         };
-        const restart = () => { setTiles(deal()); setOpen([]); setFound([]); setMoves(0); };
-        const won = found.length === pairs;
-        const starsWon = moves <= pairs + 2 ? 3 : moves <= pairs * 2 ? 2 : 1;
-        useEffect(() => { if (won)
-            onStars(starsWon); }, [won]);
+        const restart = () => { play.reset(); setTiles(deal()); setOpen([]); setFound([]); setMoves(0); setOver(false); };
+        useEffect(() => { if (over)
+            onStars(starsWon); }, [over]);
+        if (over)
+            return React.createElement(GameEnd, { n: starsWon, play: play, onAgain: restart },
+                React.createElement("p", { className: "muted" }, t("allPairs", moves)));
         return (React.createElement("div", null,
-            React.createElement("div", { className: "game-bar" },
-                React.createElement("span", { className: "muted small" }, t("pairsFound", found.length, pairs)),
-                React.createElement("span", { className: "muted small" }, t("movesN", moves))),
-            won && (React.createElement("div", { className: "panel result" },
-                React.createElement(WonStars, { n: starsWon }),
-                React.createElement("p", { className: "result-big", role: "status" }, t("allPairs", moves)))),
+            React.createElement(PlayTop, { play: play, at: found.length, of: pairs }),
             React.createElement("div", { className: "mem-grid" }, tiles.map((x, k) => {
                 const shown = open.includes(x.key) || found.includes(x.id);
                 return (React.createElement("button", { key: x.key, className: "mem-tile" + (shown ? " shown" : "") + (found.includes(x.id) ? " found" : ""), onClick: () => flip(x), "aria-label": shown ? x.c.en : t("cardN", k + 1), "aria-pressed": shown }, shown ? (x.kind === "pic" ? React.createElement("span", { className: "pic-mid", "aria-hidden": "true" }, x.c.pic) : React.createElement("span", { className: "mem-word" }, x.c.en)) : React.createElement("span", { className: "mem-back", "aria-hidden": "true" }, "?")));
             })),
-            won ? React.createElement("button", { className: "btn", onClick: restart },
-                React.createElement(Icon, { name: "again", size: 16 }),
-                t("playAgain")) : React.createElement("p", { className: "hint" }, t("memoryHow"))));
+            React.createElement("p", { className: "hint" }, t("memoryHow"))));
     }
     function Flashcards({ cards }) {
         const { t } = useT();
@@ -2522,74 +2502,62 @@ var __rest = (this && this.__rest) || function (s, e) {
     function Quiz({ deck, onStars }) {
         const { t } = useT();
         const cards = deck.cards;
+        const play = usePlay(), later = useLater();
         const [qs, setQs] = useState(() => makeQuiz(cards));
         const [idx, setIdx] = useState(0);
         const [picked, setPicked] = useState(null);
         const [score, setScore] = useState(0);
-        const [best, setBest] = useState(() => (ls.get("bm:best", {}) || {})[deck.id] || null);
-        const [newBest, setNewBest] = useState(false);
-        const restart = () => { setQs(makeQuiz(cards)); setIdx(0); setPicked(null); setScore(0); setNewBest(false); };
+        const restart = () => { play.reset(); setQs(makeQuiz(cards)); setIdx(0); setPicked(null); setScore(0); };
         if (cards.length < 4)
             return React.createElement(Empty, { text: t("quizMin") });
-        if (idx >= qs.length) {
-            const total = qs.length;
-            const msg = score === total ? t("perfect") : score / total >= 0.7 ? t("great") : t("practiceMore");
-            return (React.createElement("div", null,
-                React.createElement("div", { className: "panel result" },
-                    React.createElement(WonStars, { n: starsFor(score, total) }),
-                    React.createElement("p", { className: "muted" }, t("yourScore")),
-                    React.createElement("p", { className: "result-big" }, t("xOfY", score, total)),
-                    React.createElement("p", null, msg),
-                    newBest ? React.createElement("p", { className: "new-best" }, t("newBest")) : best && React.createElement("p", { className: "muted small", style: { marginTop: 4 } }, t("best", best.score, best.total))),
-                React.createElement("button", { className: "btn", onClick: restart },
-                    React.createElement(Icon, { name: "again", size: 16 }),
-                    t("tryAgain"))));
-        }
+        if (idx >= qs.length)
+            return React.createElement(GameEnd, { n: starsFor(score, qs.length), play: play, onAgain: restart },
+                React.createElement("p", { className: "muted" }, t("xOfY", score, qs.length)));
         const q = qs[idx];
-        const pick = (o) => { if (picked !== null)
-            return; setPicked(o); chime(o === q.answer ? "good" : "bad"); if (o === q.answer)
-            setScore((s) => s + 1); };
-        const next = () => {
-            const n = idx + 1;
-            if (n >= qs.length)
-                onStars(starsFor(score, qs.length));
-            if (n >= qs.length && score > 0 && (!best || score / qs.length > best.score / best.total)) {
-                const b = { score, total: qs.length };
-                setBest(b);
-                setNewBest(true);
-                ls.set("bm:best", Object.assign(Object.assign({}, (ls.get("bm:best", {}) || {})), { [deck.id]: b }));
-            }
-            setPicked(null);
-            setIdx(n);
+        const next = (got) => { if (idx + 1 >= qs.length)
+            onStars(starsFor(got, qs.length)); setPicked(null); setIdx(idx + 1); };
+        const pick = (o) => {
+            if (picked !== null)
+                return;
+            setPicked(o);
+            if (o !== q.answer) {
+                play.miss();
+                return;
+            } // stays, to read the right answer
+            play.hit();
+            setScore(score + 1);
+            later(() => next(score + 1), 1000);
         };
+        const missed = picked !== null && picked !== q.answer;
         return (React.createElement("div", null,
-            React.createElement("p", { className: "muted small", style: { marginBottom: 8 } }, t("questionN", idx + 1, qs.length)),
-            React.createElement("div", { className: "panel q-prompt" },
+            React.createElement(PlayTop, { play: play, at: idx + (picked !== null ? 1 : 0), of: qs.length }),
+            React.createElement("div", { className: "panel q-prompt", key: idx },
                 React.createElement("span", { className: "face-hint" }, q.dir === "en" ? t("whatMeans") : t("howSay")),
                 q.pic && React.createElement("span", { className: "face-pic small", "aria-hidden": "true" }, q.pic),
                 React.createElement("span", { className: "face-word" }, q.prompt)),
             React.createElement("div", { className: "options" }, q.options.map((o) => {
                 const isRight = picked !== null && o === q.answer;
-                const isWrong = picked !== null && o === picked && o !== q.answer;
+                const isWrong = missed && o === picked;
                 return (React.createElement("button", { key: o, className: "opt" + (isRight ? " right" : "") + (isWrong ? " wrong" : ""), disabled: picked !== null, onClick: () => pick(o) },
                     React.createElement("span", null, o),
                     isRight && React.createElement(Icon, { name: "check", size: 20, label: t("correctAnswer") }),
                     isWrong && React.createElement(Icon, { name: "x", size: 20, label: t("yourAnswer") })));
             })),
-            picked !== null && (React.createElement("p", { className: "verdict", role: "status" }, picked === q.answer ? t("correct") : React.createElement(React.Fragment, null,
+            missed && React.createElement("p", { className: "verdict", role: "status" },
                 t("notQuite"),
                 React.createElement("strong", null, q.answer),
-                "."))),
+                "."),
             React.createElement("div", { className: "feedback" },
                 canSpeak && (q.dir === "en" || picked !== null) && (React.createElement("button", { className: "btn ghost sm", onClick: () => speak(q.en) },
                     React.createElement(Icon, { name: "volume", size: 16 }),
                     t("hearWord"))),
-                picked !== null && React.createElement("button", { className: "btn", onClick: next }, idx + 1 < qs.length ? t("nextQ") : t("seeScore")))));
+                missed && React.createElement("button", { className: "btn", onClick: () => next(score) }, idx + 1 < qs.length ? t("nextQ") : t("seeScore")))));
     }
     /* ---------- Vocab games: sounds, stars and confetti ---------- */
     let audioCtx = null;
-    /* short tones, made on the phone: "good", "bad", "pop" or "win" */
-    function chime(kind) {
+    /* short tones, made on the phone. "good" climbs a note for each right answer in a row (n), "step" for each letter or card. */
+    const LADDER = [0, 2, 4, 7, 9, 12, 14, 16].map((x) => Math.pow(2, x / 12));
+    function chime(kind, n = 0) {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC)
             return;
@@ -2597,19 +2565,21 @@ var __rest = (this && this.__rest) || function (s, e) {
             audioCtx = audioCtx || new AC();
             if (audioCtx.state === "suspended")
                 audioCtx.resume().catch(() => { });
-            const notes = { good: [660, 880], bad: [220], pop: [520, 260], win: [523, 659, 784, 1047] }[kind];
+            const up = LADDER[Math.min(n, LADDER.length - 1)];
+            const notes = { good: [523 * up, 784 * up], step: [440 * up], bad: [220, 185], pop: [520 * up, 260 * up, 1040 * up], tick: [440], go: [880], win: [523, 659, 784, 1047, 784, 1047], end: [523, 440, 392] }[kind];
             notes.forEach((f, k) => {
-                const at = audioCtx.currentTime + k * 0.1;
+                const at = audioCtx.currentTime + k * (kind === "pop" ? 0.06 : 0.1);
                 const osc = audioCtx.createOscillator(), vol = audioCtx.createGain();
-                osc.type = kind === "bad" ? "triangle" : "sine";
+                osc.type = kind === "bad" || kind === "end" ? "triangle" : "sine";
                 osc.frequency.value = f;
+                const long = kind === "win" && k === notes.length - 1 ? 0.5 : 0.18;
                 vol.gain.setValueAtTime(0.0001, at);
                 vol.gain.exponentialRampToValueAtTime(0.12, at + 0.02);
-                vol.gain.exponentialRampToValueAtTime(0.0001, at + 0.18);
+                vol.gain.exponentialRampToValueAtTime(0.0001, at + long);
                 osc.connect(vol);
                 vol.connect(audioCtx.destination);
                 osc.start(at);
-                osc.stop(at + 0.2);
+                osc.stop(at + long + 0.02);
             });
         }
         catch (e) { /* no sound */ }
@@ -2739,8 +2709,9 @@ var __rest = (this && this.__rest) || function (s, e) {
             streak++;
         return { leaves, stage, at, streak, now, last: [...x.days].sort().slice(-1)[0] || "" };
     }
-    function TortPic({ stage, size }) {
-        return React.createElement("svg", { className: "tort-pic", viewBox: "0 0 512 512", width: size, height: size, "aria-hidden": "true", dangerouslySetInnerHTML: { __html: TORT_ART[stage] } });
+    const TORT_BOX = ["96 110 330 330", "96 122 320 320", "64 56 390 390", "32 -36 476 476", "32 -36 476 476"]; // cut close, for the games
+    function TortPic({ stage, size, close = false }) {
+        return React.createElement("svg", { className: "tort-pic", viewBox: close ? TORT_BOX[stage] : "0 0 512 512", width: size, height: size, "aria-hidden": "true", dangerouslySetInnerHTML: { __html: TORT_ART[stage] } });
     }
     /* the teacher sees each student's tortoise next to their name (asked on 24 Dec 2026): TortCtx gives a student's score, or null for students */
     const TortCtx = React.createContext(null);
@@ -2872,14 +2843,95 @@ var __rest = (this && this.__rest) || function (s, e) {
         return React.createElement("span", { className: "star-row", "aria-hidden": "true" }, Array.from({ length: of }, (_, k) => React.createElement("span", { key: k, className: k < n ? "on" : "" },
             React.createElement(Icon, { name: "star", size: size }))));
     }
-    const CONFETTI = Array.from({ length: 24 }, (_, k) => ({ left: `${(k * 41) % 100}%`, animationDelay: `${(k % 8) * 0.07}s`, animationDuration: `${1.5 + (k % 5) * 0.2}s` }));
-    function WonStars({ n }) {
+    const CONFETTI = Array.from({ length: 36 }, (_, k) => ({ left: `${(k * 41) % 100}%`, animationDelay: `${(k % 8) * 0.07}s`, animationDuration: `${1.5 + (k % 5) * 0.2}s` }));
+    /* ---------- playing: points, streaks and the tortoise, the same in every game ----------
+       The teacher asked for more fun (28 Dec 2026): right answers in a row are worth more and sound higher, the student's
+       tortoise walks along the top, and games go on by themselves after a right answer. */
+    function useLater() {
+        const id = useRef(null);
+        useEffect(() => () => clearTimeout(id.current), []);
+        return (f, ms) => { clearTimeout(id.current); id.current = setTimeout(f, ms); };
+    }
+    function usePlay() {
+        const live = useRef({ pts: 0, run: 0, add: 0, k: 0, mood: "" });
+        const [, draw] = useState(0);
+        const set = (x) => { live.current = Object.assign(Object.assign(Object.assign({}, live.current), x), { k: live.current.k + 1 }); draw((n) => n + 1); };
+        return Object.assign(Object.assign({}, live.current), { 
+            /* clean: right at the first try. Returns how many in a row. */
+            hit: (clean = true, sound = "good") => {
+                const { pts, run } = live.current, add = clean ? 10 + Math.min(run, 5) * 5 : 5, now = clean ? run + 1 : 0;
+                chime(sound, run);
+                set({ pts: pts + add, run: now, add, mood: "up" });
+                return now;
+            }, miss: (sound = "bad") => { if (sound)
+                chime(sound); set({ run: 0, add: 0, mood: sound ? "down" : "" }); }, reset: () => set({ pts: 0, run: 0, add: 0, mood: "" }) });
+    }
+    /* the student's own tortoise as last shown to them; never the egg, which can't walk */
+    const playStage = () => (tortWho ? Math.max(1, tortSeen(tortOf(tortWho))) : 1);
+    function PlayScore({ play }) {
         const { t } = useT();
-        useEffect(() => { chime("win"); }, []);
+        return (React.createElement("span", { className: "play-score" },
+            play.run >= 2 && React.createElement("span", { className: "play-run", key: "r" + play.run, "aria-label": t("inRow", play.run) },
+                "\uD83D\uDD25",
+                play.run),
+            React.createElement("strong", null, t("ptsN", play.pts)),
+            play.add > 0 && React.createElement("b", { key: play.k, "aria-hidden": "true" },
+                "+",
+                play.add),
+            play.run >= 3 && (play.run === 3 || play.run % 5 === 0) && React.createElement("span", { className: "run-pop", key: "p" + play.run, role: "status" },
+                "\uD83D\uDD25 ",
+                t("inRow", play.run))));
+    }
+    function PlayTop({ play, at, of }) {
+        const { t } = useT();
+        const pct = Math.min(100, Math.round((at / of) * 100));
+        return (React.createElement("div", { className: "play-top" },
+            React.createElement("div", { className: "play-track", role: "progressbar", "aria-valuemin": 0, "aria-valuemax": of, "aria-valuenow": at, "aria-label": t("xOfY", at, of) },
+                React.createElement("i", { style: { width: pct + "%" } }),
+                React.createElement("span", { className: "play-tort", style: { left: pct + "%" } },
+                    React.createElement("span", { key: play.k, className: play.mood },
+                        React.createElement(TortPic, { stage: playStage(), size: 42, close: true }))),
+                React.createElement("span", { className: "play-flag", "aria-hidden": "true" }, "\uD83C\uDFC1")),
+            React.createElement(PlayScore, { play: play })));
+    }
+    /* which list and game is on, and what to play after it; given by Study */
+    const PlayCtx = React.createContext(null);
+    const PRAISE = ["Good try!", "Well done!", "Amazing!"];
+    /* the end of every game: stars, points, the best so far on this phone (bm:points), then again or the next game */
+    function GameEnd({ n, play, onAgain, again, title, praise, children }) {
+        const { t } = useT();
+        const on = useContext(PlayCtx) || {};
+        const [best] = useState(() => ((ls.get("bm:points", {}) || {})[on.id] || {})[on.game] || 0);
+        const record = best > 0 && play.pts > best;
+        useEffect(() => {
+            chime(n > 1 ? "win" : "end");
+            if (play.pts > best && on.id) {
+                const all = ls.get("bm:points", {}) || {};
+                ls.set("bm:points", Object.assign(Object.assign({}, all), { [on.id]: Object.assign(Object.assign({}, all[on.id]), { [on.game]: play.pts }) }));
+            }
+            const id = setTimeout(() => speak(praise || PRAISE[n - 1]), 750);
+            return () => clearTimeout(id);
+        }, []);
         return (React.createElement(React.Fragment, null,
-            React.createElement("span", { className: "confetti", "aria-hidden": "true" }, CONFETTI.map((st, k) => React.createElement("i", { key: k, className: "tint-" + (k % 6), style: st }))),
-            React.createElement(StarRow, { n: n, size: 40 }),
-            React.createElement("p", { className: "won-msg", role: "status" }, t("winMsgs")[n - 1])));
+            n === 3 && React.createElement("span", { className: "confetti big", "aria-hidden": "true" }, CONFETTI.map((st, k) => React.createElement("i", { key: k, className: "tint-" + (k % 6), style: st }))),
+            React.createElement("div", { className: "panel result" },
+                React.createElement("span", { className: "end-tort" + (n > 1 ? " dance" : "") },
+                    React.createElement(TortPic, { stage: playStage(), size: 110, close: true })),
+                React.createElement("span", { className: "end-stars" },
+                    React.createElement(StarRow, { n: n, size: 42 })),
+                React.createElement("p", { className: "won-msg", role: "status" }, title || t("winMsgs")[n - 1]),
+                children,
+                React.createElement("p", { className: "end-pts" }, t("ptsN", play.pts)),
+                record ? React.createElement("p", { className: "new-best" },
+                    "\uD83C\uDFC6 ",
+                    t("ptsNew")) : best > 0 && React.createElement("p", { className: "muted small" }, t("ptsBest", best))),
+            React.createElement("div", { className: "end-go" },
+                React.createElement("button", { className: "btn", onClick: onAgain }, again || React.createElement(React.Fragment, null,
+                    React.createElement(Icon, { name: "again", size: 16 }),
+                    t("playAgain"))),
+                on.next && React.createElement("button", { className: "btn ghost", onClick: on.go },
+                    React.createElement("span", { "aria-hidden": "true" }, on.next.pic),
+                    t("nextGame", t(on.next.title))))));
     }
     /* What a word list can be played with. Verbs ("go → went → gone") are spelled and matched by their past form. */
     const verbParts = (c) => { const p = String(c.en).split("→").map((x) => x.trim()); return p.length > 1 && p.slice(0, 2).every((x) => /^[a-z]+$/i.test(x)) ? { base: p[0], past: p[1] } : null; };
@@ -2894,10 +2946,12 @@ var __rest = (this && this.__rest) || function (s, e) {
     function Spell({ deck, onStars }) {
         const { t } = useT();
         const deal = () => shuffle(spellWords(deck)).slice(0, 5).map((x) => (Object.assign(Object.assign({}, x), { tiles: shuffle(x.word.split("").filter((ch) => /[a-z]/i.test(ch)).map((ch, k) => ({ ch, k }))) })));
+        const play = usePlay(), later = useLater();
         const [qs, setQs] = useState(deal);
         const [n, setN] = useState(0);
         const [used, setUsed] = useState([]);
         const [miss, setMiss] = useState(0);
+        const slip = useRef(false); // a wrong letter or a hint in this word
         const [shake, setShake] = useState(null);
         const q = qs[n];
         const letters = q ? q.word.split("").filter((ch) => /[a-z]/i.test(ch)) : [];
@@ -2905,168 +2959,171 @@ var __rest = (this && this.__rest) || function (s, e) {
         useEffect(() => { if (q && !q.base)
             speak(q.word); }, [n, qs]);
         const starsWon = miss <= 1 ? 3 : miss <= 5 ? 2 : 1;
+        const put = (tile, stars) => {
+            const next = [...used, tile.k];
+            setUsed(next);
+            if (next.length < letters.length) {
+                chime("step", used.length);
+                return;
+            }
+            play.hit(!slip.current);
+            speak(q.base ? `${q.base}, ${q.word}` : q.word);
+            later(() => { if (n + 1 >= qs.length)
+                onStars(stars); slip.current = false; setUsed([]); setN(n + 1); }, 1700);
+        };
         const tap = (tile) => {
             if (done || used.includes(tile.k))
                 return;
             if (tile.ch.toLowerCase() !== letters[used.length].toLowerCase()) {
-                chime("bad");
+                play.miss();
+                slip.current = true;
                 setMiss((m) => m + 1);
                 setShake(tile.k);
                 setTimeout(() => setShake(null), 400);
                 return;
             }
-            const next = [...used, tile.k];
-            setUsed(next);
-            if (next.length === letters.length) {
-                chime("good");
-                speak(q.base ? `${q.base}, ${q.word}` : q.word);
-            }
+            put(tile, starsWon);
         };
-        const help = () => { const tile = q.tiles.find((x) => !used.includes(x.k) && x.ch.toLowerCase() === letters[used.length].toLowerCase()); if (tile) {
-            setMiss((m) => m + 1);
-            tap(tile);
-        } };
-        const next = () => { if (n + 1 >= qs.length)
-            onStars(starsWon); setUsed([]); setN(n + 1); };
-        const again = () => { setQs(deal()); setN(0); setUsed([]); setMiss(0); };
+        const help = () => {
+            const tile = q.tiles.find((x) => !used.includes(x.k) && x.ch.toLowerCase() === letters[used.length].toLowerCase());
+            if (!tile)
+                return;
+            slip.current = true;
+            setMiss(miss + 1);
+            put(tile, miss + 1 <= 1 ? 3 : miss + 1 <= 5 ? 2 : 1);
+        };
+        const again = () => { play.reset(); slip.current = false; setQs(deal()); setN(0); setUsed([]); setMiss(0); };
         if (!q)
-            return React.createElement(React.Fragment, null,
-                React.createElement("div", { className: "panel result" },
-                    React.createElement(WonStars, { n: starsWon })),
-                React.createElement("button", { className: "btn", onClick: again },
-                    React.createElement(Icon, { name: "again", size: 16 }),
-                    t("playAgain")));
+            return React.createElement(GameEnd, { n: starsWon, play: play, onAgain: again });
         let at = -1;
         return (React.createElement("div", null,
-            React.createElement("p", { className: "muted small", style: { marginBottom: 8 } }, t("xOfY", n + 1, qs.length)),
-            React.createElement("div", { className: "panel game-ask" },
-                q.c.pic && React.createElement("span", { className: "face-pic", "aria-hidden": "true" }, q.c.pic),
+            React.createElement(PlayTop, { play: play, at: n + (done ? 1 : 0), of: qs.length }),
+            React.createElement("div", { className: "panel game-ask", key: n },
+                q.c.pic && React.createElement("span", { className: "face-pic" + (done ? " jump" : ""), "aria-hidden": "true" }, q.c.pic),
                 React.createElement("span", { className: q.base ? "face-word" : "muted" }, q.base ? t("spellPast", q.base) : q.c.fr),
                 q.base && React.createElement("span", { className: "muted" }, q.c.fr),
                 React.createElement("span", { className: "spell-word", role: "status", "aria-label": done ? q.word : `${used.length} / ${letters.length}` }, q.word.split("").map((ch, k) => {
                     if (!/[a-z]/i.test(ch))
                         return React.createElement("span", { key: k, className: "blank gap" }, ch);
                     at += 1;
-                    return React.createElement("span", { key: k, className: "blank" + (at < used.length ? " full" : "") + (done ? " done" : "") }, at < used.length ? ch : "");
+                    return React.createElement("span", { key: k, className: "blank" + (at < used.length ? " full" : "") + (done ? " done" : ""), style: done ? { animationDelay: k * 0.05 + "s" } : null }, at < used.length ? ch : "");
                 }))),
-            done ? React.createElement("div", { className: "feedback" },
-                React.createElement("p", { className: "verdict" }, t("correct")),
-                React.createElement("button", { className: "btn", onClick: next }, n + 1 < qs.length ? t("nextQ") : t("seeScore"))) : (React.createElement(React.Fragment, null,
-                React.createElement("div", { className: "letters" }, q.tiles.map((x, k) => React.createElement("button", { key: x.k, className: "letter tint-" + (k % 6) + (shake === x.k ? " shake" : ""), disabled: used.includes(x.k), onClick: () => tap(x) }, x.ch))),
-                React.createElement("div", { className: "feedback" },
-                    canSpeak && !q.base && React.createElement("button", { className: "btn ghost sm", onClick: () => speak(q.word) },
-                        React.createElement(Icon, { name: "volume", size: 16 }),
-                        t("hearWord")),
-                    React.createElement("button", { className: "btn ghost sm", onClick: help }, t("hintLetter"))),
-                React.createElement("p", { className: "hint", style: { marginTop: 12 } }, t("spellHow"))))));
+            React.createElement("div", { className: "letters" }, q.tiles.map((x, k) => React.createElement("button", { key: n + "-" + x.k, className: "letter tint-" + (k % 6) + (shake === x.k ? " shake" : ""), disabled: used.includes(x.k), onClick: () => tap(x) }, x.ch))),
+            React.createElement("div", { className: "feedback", style: done ? { visibility: "hidden" } : null },
+                canSpeak && !q.base && React.createElement("button", { className: "btn ghost sm", onClick: () => speak(q.word) },
+                    React.createElement(Icon, { name: "volume", size: 16 }),
+                    t("hearWord")),
+                React.createElement("button", { className: "btn ghost sm", onClick: help }, t("hintLetter"))),
+            n === 0 && React.createElement("p", { className: "hint", style: { marginTop: 12 } }, t("spellHow"))));
     }
     const POP_ROUNDS = 8;
+    /* the balloons fly up and away, a little faster each round; when the right one gets away, the word comes back */
     function Balloons({ deck, onStars }) {
         const { t } = useT();
         const pool = deck.cards.filter((c) => c.pic);
-        const make = (prev) => {
-            const target = shuffle(pool.filter((c) => c.id !== prev))[0];
+        const make = (prev, again) => {
+            const target = again || shuffle(pool.filter((c) => c.id !== prev))[0];
             const seen = new Set([target.pic]);
             const others = shuffle(pool).filter((c) => !seen.has(c.pic) && seen.add(c.pic)).slice(0, 3);
-            return { target, options: shuffle([target, ...others]) };
+            return { target, options: shuffle([target, ...others]), waits: shuffle([0, 0.5, 1, 1.5]) };
         };
-        const [n, setN] = useState(-1);
-        const [round, setRound] = useState(null);
+        const play = usePlay(), later = useLater();
+        const [n, setN] = useState(0);
+        const [round, setRound] = useState(() => make());
         const [missed, setMissed] = useState([]); // balloons already tried in this round
+        const [lost, setLost] = useState(0); // times the right one flew away in this round
         const [clean, setClean] = useState(0);
         const [popped, setPopped] = useState(null);
-        const timer = useRef(null);
-        useEffect(() => () => clearTimeout(timer.current), []);
-        const start = (k, prev) => { const r = make(prev); setRound(r); setN(k); setMissed([]); setPopped(null); speak(r.target.en); };
-        const begin = () => { setClean(0); start(0); };
+        useEffect(() => { if (n < POP_ROUNDS)
+            speak(round.target.en); }, [round]);
+        const fresh = (r) => { setMissed([]); setPopped(null); setRound(r); };
+        const begin = () => { play.reset(); setClean(0); setLost(0); setN(0); fresh(make()); };
         const pop = (c) => {
             if (popped || missed.includes(c.id))
                 return;
             if (c.id !== round.target.id) {
-                chime("bad");
+                play.miss();
                 setMissed((m) => [...m, c.id]);
                 return;
             }
-            chime("pop");
+            const first = !missed.length && !lost, right = clean + (first ? 1 : 0);
+            play.hit(first, "pop");
             setPopped(c.id);
-            const right = clean + (missed.length ? 0 : 1);
             setClean(right);
-            timer.current = setTimeout(() => {
+            later(() => {
                 if (n + 1 >= POP_ROUNDS) {
                     onStars(starsFor(right, POP_ROUNDS));
                     setN(POP_ROUNDS);
+                    return;
                 }
-                else
-                    start(n + 1, round.target.id);
+                setLost(0);
+                setN(n + 1);
+                fresh(make(round.target.id));
             }, 900);
         };
-        if (n < 0) {
-            return (React.createElement("div", { className: "panel game-start" },
-                React.createElement("p", { className: "game-big", "aria-hidden": "true" }, "\uD83C\uDF88"),
-                React.createElement("p", { className: "muted" }, t(canSpeak ? "popHow" : "popHowRead")),
-                React.createElement("button", { className: "btn", onClick: begin },
-                    React.createElement(Icon, { name: "play", size: 16 }),
-                    t("startGame"))));
-        }
+        const away = (c, e) => { if (e.animationName !== "bm-fly" || popped || c.id !== round.target.id)
+            return; play.miss(); setLost(lost + 1); fresh(make(null, round.target)); };
         if (n >= POP_ROUNDS)
-            return React.createElement(React.Fragment, null,
-                React.createElement("div", { className: "panel result" },
-                    React.createElement(WonStars, { n: starsFor(clean, POP_ROUNDS) })),
-                React.createElement("button", { className: "btn", onClick: begin },
-                    React.createElement(Icon, { name: "again", size: 16 }),
-                    t("playAgain")));
+            return React.createElement(GameEnd, { n: starsFor(clean, POP_ROUNDS), play: play, onAgain: begin });
         return (React.createElement("div", null,
-            React.createElement("div", { className: "game-bar" },
-                React.createElement("span", { className: "muted small" }, t("xOfY", n + 1, POP_ROUNDS)),
+            React.createElement(PlayTop, { play: play, at: n + (popped ? 1 : 0), of: POP_ROUNDS }),
+            React.createElement("div", { className: "pop-ask" },
+                React.createElement("p", { className: "pop-word" }, canSpeak && !popped && !missed.length && !lost ? "👂" : round.target.en),
                 canSpeak && React.createElement("button", { className: "btn ghost sm", onClick: () => speak(round.target.en) },
                     React.createElement(Icon, { name: "volume", size: 16 }),
                     t("hearAgain"))),
-            React.createElement("p", { className: "pop-word" }, canSpeak && !popped && !missed.length ? "👂" : round.target.en),
-            React.createElement("div", { className: "sky", key: n }, round.options.map((c, k) => (React.createElement("button", { key: c.id, className: `balloon tint-${(k + n) % 6} b${k}` + (popped === c.id ? " popped" : missed.includes(c.id) ? " missed" : ""), onClick: () => pop(c), "aria-label": popped === c.id || missed.includes(c.id) ? c.en : t("balloonN", k + 1) },
-                React.createElement("span", { "aria-hidden": "true" }, popped === c.id ? "💥" : c.pic)))))));
+            React.createElement("div", { className: "sky", key: n + "-" + lost, style: { "--fly": 7.5 - n * 0.35 + lost * 1.5 + "s" } },
+                React.createElement("span", { className: "cloud", "aria-hidden": "true" }, "\u2601\uFE0F"),
+                React.createElement("span", { className: "cloud two", "aria-hidden": "true" }, "\u2601\uFE0F"),
+                round.options.map((c, k) => (React.createElement("button", { key: c.id, className: `balloon tint-${(k + n) % 6} b${k}` + (popped === c.id ? " popped" : missed.includes(c.id) ? " missed" : ""), style: { animationDelay: round.waits[k] + "s" }, onClick: () => pop(c), onAnimationEnd: (e) => away(c, e), "aria-label": popped === c.id || missed.includes(c.id) ? c.en : t("balloonN", k + 1) },
+                    React.createElement("span", { className: "bal" },
+                        React.createElement("span", { "aria-hidden": "true" }, popped === c.id ? "💥" : c.pic)))))),
+            n === 0 && React.createElement("p", { className: "hint", style: { marginTop: 10 } }, t(canSpeak ? "popHow" : "popHowRead"))));
     }
     function MatchVerbs({ deck, onStars }) {
         const { t } = useT();
         const deal = () => { const pairs = shuffle(matchPairs(deck)).slice(0, 5); return { pairs, right: shuffle(pairs) }; };
+        const play = usePlay(), later = useLater();
         const [g, setG] = useState(deal);
         const [pick, setPick] = useState(null);
         const [found, setFound] = useState([]);
         const [miss, setMiss] = useState(0);
+        const slip = useRef(false); // a wrong try for the verb picked now
         const [shake, setShake] = useState(null);
-        const won = found.length === g.pairs.length;
+        const [over, setOver] = useState(false);
         const starsWon = miss <= 1 ? 3 : miss <= 4 ? 2 : 1;
-        useEffect(() => { if (won)
-            onStars(starsWon); }, [won]);
-        const left = (p) => { setPick(p.id); speak(p.base); };
+        useEffect(() => { if (over)
+            onStars(starsWon); }, [over]);
+        const left = (p) => { chime("step", 0); setPick(p.id); speak(p.base); };
         const right = (p) => {
             if (!pick || found.includes(p.id))
                 return;
             if (p.id === pick) {
-                chime("good");
+                play.hit(!slip.current);
+                slip.current = false;
                 speak(`${p.base}, ${p.past}`);
                 setFound((f) => [...f, p.id]);
                 setPick(null);
+                if (found.length + 1 === g.pairs.length)
+                    later(() => setOver(true), 1500);
                 return;
             }
-            chime("bad");
+            play.miss();
+            slip.current = true;
             setMiss((m) => m + 1);
             setShake(p.id);
             setTimeout(() => setShake(null), 400);
         };
-        const again = () => { setG(deal()); setFound([]); setMiss(0); setPick(null); };
-        if (won)
-            return React.createElement(React.Fragment, null,
-                React.createElement("div", { className: "panel result" },
-                    React.createElement(WonStars, { n: starsWon })),
-                React.createElement("button", { className: "btn", onClick: again },
-                    React.createElement(Icon, { name: "again", size: 16 }),
-                    t("playAgain")));
+        const again = () => { play.reset(); slip.current = false; setG(deal()); setFound([]); setMiss(0); setPick(null); setOver(false); };
+        if (over)
+            return React.createElement(GameEnd, { n: starsWon, play: play, onAgain: again });
         const cls = (p) => (found.includes(p.id) ? ` found tint-${found.indexOf(p.id) % 6}` : "");
         return (React.createElement("div", null,
-            React.createElement("p", { className: "hint" }, t("matchHow")),
+            React.createElement(PlayTop, { play: play, at: found.length, of: g.pairs.length }),
             React.createElement("div", { className: "match" },
                 React.createElement("div", null, g.pairs.map((p) => React.createElement("button", { key: p.id, className: "opt match-opt" + cls(p) + (pick === p.id ? " picked" : ""), "aria-pressed": pick === p.id, disabled: found.includes(p.id), onClick: () => left(p) }, p.base))),
-                React.createElement("div", null, g.right.map((p) => React.createElement("button", { key: p.id, className: "opt match-opt" + cls(p) + (shake === p.id ? " shake" : ""), disabled: found.includes(p.id), onClick: () => right(p) }, p.past))))));
+                React.createElement("div", null, g.right.map((p) => React.createElement("button", { key: p.id, className: "opt match-opt" + cls(p) + (shake === p.id ? " shake" : ""), disabled: found.includes(p.id), onClick: () => right(p) }, p.past)))),
+            React.createElement("p", { className: "hint", style: { marginTop: 12 } }, t("matchHow"))));
     }
     /* Fill the gap, for the prepositions and conjunctions: the list's example sentence with its word taken out, and the French
        word as the clue, so only one answer fits. */
@@ -3085,6 +3142,7 @@ var __rest = (this && this.__rest) || function (s, e) {
     function FillGap({ deck, onStars }) {
         const { t } = useT();
         const deal = () => shuffle(gapsOf(deck)).slice(0, GAP_ROUNDS).map((g) => (Object.assign(Object.assign({}, g), { options: shuffle([g.c, ...shuffle(deck.cards.filter((c) => c.id !== g.c.id)).slice(0, 3)]) })));
+        const play = usePlay();
         const [qs, setQs] = useState(deal);
         const [n, setN] = useState(0);
         const [wrong, setWrong] = useState([]);
@@ -3095,11 +3153,11 @@ var __rest = (this && this.__rest) || function (s, e) {
             if (right || wrong.includes(c.id))
                 return;
             if (c.id !== q.c.id) {
-                chime("bad");
+                play.miss();
                 setWrong((w) => [...w, c.id]);
                 return;
             }
-            chime("good");
+            play.hit(!wrong.length);
             setRight(true);
             speak(q.c.ex);
             if (!wrong.length)
@@ -3107,17 +3165,12 @@ var __rest = (this && this.__rest) || function (s, e) {
         };
         const next = () => { if (n + 1 >= qs.length)
             onStars(starsFor(clean, qs.length)); setN(n + 1); setWrong([]); setRight(false); };
-        const again = () => { setQs(deal()); setN(0); setWrong([]); setRight(false); setClean(0); };
+        const again = () => { play.reset(); setQs(deal()); setN(0); setWrong([]); setRight(false); setClean(0); };
         if (!q)
-            return React.createElement(React.Fragment, null,
-                React.createElement("div", { className: "panel result" },
-                    React.createElement(WonStars, { n: starsFor(clean, qs.length) })),
-                React.createElement("button", { className: "btn", onClick: again },
-                    React.createElement(Icon, { name: "again", size: 16 }),
-                    t("playAgain")));
+            return React.createElement(GameEnd, { n: starsFor(clean, qs.length), play: play, onAgain: again });
         return (React.createElement("div", null,
-            React.createElement("p", { className: "muted small", style: { marginBottom: 8 } }, t("xOfY", n + 1, qs.length)),
-            React.createElement("div", { className: "panel game-ask" },
+            React.createElement(PlayTop, { play: play, at: n + (right ? 1 : 0), of: qs.length }),
+            React.createElement("div", { className: "panel game-ask", key: n },
                 React.createElement("p", { className: "gap-line", lang: "en" },
                     q.before,
                     React.createElement("span", { className: "gap-word" + (right ? " done" : "") }, right ? q.c.en : "?"),
@@ -3136,7 +3189,131 @@ var __rest = (this && this.__rest) || function (s, e) {
                     t("hearSentence")),
                 React.createElement("button", { className: "btn", onClick: next }, n + 1 < qs.length ? t("nextQ") : t("seeScore"))) : React.createElement("p", { className: "hint" }, t("gapHow")))));
     }
+    /* Race the hare: each right answer moves the student's tortoise, two steps once there are three in a row. The hare runs by
+       the clock, naps twice as in the fable, and gets faster at each level won (bm:race = { <listId>: level }). */
+    const RACE_STEPS = 14;
+    const RACE_SECS = [55, 46, 39, 33, 28, 24, 21];
+    /* what is asked: pictures to tap for a word heard, the past of a verb, or the English for a French word */
+    function raceCards(deck) {
+        const pics = deck.cards.filter((c) => c.pic);
+        if (pics.length >= 4)
+            return pics.map((c) => ({ id: c.id, ask: c.en, say: c.en, ans: c.pic, pic: true }));
+        const verbs = matchPairs(deck);
+        if (verbs.length >= 5)
+            return verbs.map((v) => ({ id: v.id, ask: `${v.base} → ?`, say: v.base, ans: v.past }));
+        return deck.cards.filter((c) => c.fr && !verbParts(c)).map((c) => ({ id: c.id, ask: c.fr, ans: c.en, fr: true }));
+    }
+    const hareAt = (u) => {
+        const p = [[0, 0], [0.25, 0.35], [0.45, 0.35], [0.7, 0.72], [0.85, 0.72], [1, 1]], k = p.findIndex((x) => u <= x[0]);
+        return k < 0 ? 1 : k === 0 ? 0 : p[k - 1][1] + ((u - p[k - 1][0]) / (p[k][0] - p[k - 1][0])) * (p[k][1] - p[k - 1][1]);
+    };
+    const hareNaps = (u) => (u > 0.25 && u < 0.45) || (u > 0.7 && u < 0.85);
+    function Race({ deck, onStars }) {
+        const { t } = useT();
+        const cards = useMemo(() => raceCards(deck), [deck.id]);
+        const make = (prev) => {
+            const q = shuffle(cards.filter((c) => c.id !== prev))[0], seen = new Set([q.ans]);
+            const others = shuffle(cards.filter((c) => c.ask !== q.ask)).filter((c) => !seen.has(c.ans) && seen.add(c.ans)).slice(0, 3);
+            return { q, options: shuffle([q, ...others]) };
+        };
+        const play = usePlay(), later = useLater();
+        const [level, setLevel] = useState(() => Math.max(1, Number((ls.get("bm:race", {}) || {})[deck.id]) || 1));
+        const [phase, setPhase] = useState("ready"); // ready, run, home (someone arrived), end
+        const [count, setCount] = useState(3);
+        const [round, setRound] = useState(() => make());
+        const [pos, setPos] = useState(0);
+        const [time, setTime] = useState(0);
+        const [mark, setMark] = useState(null); // the option just tapped
+        const [won, setWon] = useState(false);
+        const slip = useRef(false);
+        const secs = RACE_SECS[Math.min(level, RACE_SECS.length) - 1] * (cards[0].pic ? 1 : 1.2);
+        const u = Math.min(1, time / secs);
+        useEffect(() => {
+            if (phase !== "ready")
+                return undefined;
+            chime(count ? "tick" : "go");
+            const id = setTimeout(() => (count ? setCount(count - 1) : setPhase("run")), count ? 700 : 450);
+            return () => clearTimeout(id);
+        }, [phase, count]);
+        useEffect(() => {
+            if (phase !== "run")
+                return undefined;
+            let last = Date.now();
+            const id = setInterval(() => { const now = Date.now(), dt = Math.min(now - last, 400); last = now; if (!document.hidden)
+                setTime((x) => x + dt / 1000); }, 200);
+            return () => clearInterval(id);
+        }, [phase]);
+        useEffect(() => { if (phase === "run" && round.q.say)
+            speak(round.q.say); }, [phase === "run", round]);
+        const home = (win) => {
+            setPhase("home");
+            setWon(win);
+            later(() => {
+                onStars(win ? 3 : pos >= RACE_STEPS * 0.55 ? 2 : 1);
+                if (win)
+                    ls.set("bm:race", Object.assign(Object.assign({}, (ls.get("bm:race", {}) || {})), { [deck.id]: level + 1 }));
+                setPhase("end");
+            }, 1100);
+        };
+        useEffect(() => { if (phase === "run" && u >= 1)
+            home(false); }, [u >= 1, phase]);
+        const tap = (o) => {
+            if (phase !== "run" || mark)
+                return;
+            setMark(o.id);
+            if (o.id !== round.q.id) {
+                play.miss();
+                slip.current = true;
+                later(() => setMark(null), 650);
+                return;
+            }
+            const to = Math.min(RACE_STEPS, pos + (play.hit(!slip.current) >= 3 ? 2 : 1));
+            slip.current = false;
+            setPos(to);
+            if (to >= RACE_STEPS) {
+                home(true);
+                return;
+            }
+            later(() => { setMark(null); setRound(make(round.q.id)); }, 420);
+        };
+        const again = (lv) => { play.reset(); slip.current = false; setLevel(lv); setPos(0); setTime(0); setMark(null); setRound(make(round.q.id)); setCount(3); setPhase("ready"); };
+        if (phase === "end") {
+            return (React.createElement(GameEnd, { n: won ? 3 : pos >= RACE_STEPS * 0.55 ? 2 : 1, play: play, title: t(won ? "raceWon" : "raceLost"), praise: won ? "You win!" : "So close!", onAgain: () => again(won ? level + 1 : level), again: won ? React.createElement(React.Fragment, null,
+                    React.createElement(Icon, { name: "play", size: 16 }),
+                    t("raceNext", level + 1)) : null }, won && React.createElement("p", { className: "muted" }, t("raceFaster"))));
+        }
+        const napping = phase === "run" && hareNaps(u), lane = (x) => ({ left: `calc(${x * 100}% - ${x * 48}px)` });
+        return (React.createElement("div", null,
+            React.createElement("div", { className: "game-bar" },
+                React.createElement("strong", null, t("raceLevel", level)),
+                React.createElement(PlayScore, { play: play })),
+            React.createElement("div", { className: "race" + (phase === "ready" ? " ready" : "") },
+                React.createElement("div", { className: "lane" },
+                    React.createElement("span", { className: "racer hare" + (napping ? " nap" : phase === "run" ? " runs" : ""), style: lane(hareAt(u)) },
+                        React.createElement("i", { "aria-hidden": "true" }, "\uD83D\uDC07"),
+                        napping && React.createElement("em", { "aria-hidden": "true" }, "\uD83D\uDCA4"))),
+                React.createElement("div", { className: "lane" },
+                    React.createElement("span", { className: "racer", style: lane(pos / RACE_STEPS) },
+                        React.createElement("span", { key: play.k, className: play.mood },
+                            React.createElement(TortPic, { stage: playStage(), size: 48, close: true })))),
+                React.createElement("span", { className: "race-end", "aria-hidden": "true" }),
+                phase === "ready" && React.createElement("span", { className: "race-count", key: count, role: "status" }, count || t("raceGo"))),
+            phase === "ready" ? React.createElement("p", { className: "race-how" }, t("raceHow")) : (React.createElement(React.Fragment, null,
+                React.createElement("div", { className: "race-ask" },
+                    React.createElement("span", { className: "face-word", lang: round.q.fr ? "fr" : "en" }, round.q.ask),
+                    canSpeak && round.q.say && React.createElement("button", { className: "icon-btn", "aria-label": t("hearAgain"), onClick: () => speak(round.q.say) },
+                        React.createElement(Icon, { name: "volume", size: 18 }))),
+                React.createElement("div", { className: round.q.pic ? "pic-grid race-pics" : "options race-opts", key: round.q.id }, round.options.map((o, k) => {
+                    const cls = mark === o.id ? (o.id === round.q.id ? " right" : " wrong shake") : "";
+                    return round.q.pic
+                        ? React.createElement("button", { key: o.id, className: "pic-opt" + cls, onClick: () => tap(o), "aria-label": t("pictureN", k + 1) },
+                            React.createElement("span", { className: "pic-big", "aria-hidden": "true" }, o.ans))
+                        : React.createElement("button", { key: o.id, className: "opt" + cls, onClick: () => tap(o) },
+                            React.createElement("span", null, o.ans));
+                }))))));
+    }
     const GAMES = [
+        { id: "race", pic: "🐇", title: "raceGame", sub: "raceSub", fits: (d) => raceCards(d).length >= 5, C: Race },
         { id: "listen", pic: "👂", title: "listenGame", sub: "listenSub", fits: (d) => d.cards.filter((c) => c.pic).length >= 4, C: ListenTap },
         { id: "pop", pic: "🎈", title: "popGame", sub: "popSub", fits: (d) => d.cards.filter((c) => c.pic).length >= 4, C: Balloons },
         { id: "memory", pic: "🧠", title: "memoryGame", sub: "memorySub", fits: (d) => d.cards.filter((c) => c.pic).length >= 4, C: Memory },
@@ -3157,13 +3334,17 @@ var __rest = (this && this.__rest) || function (s, e) {
             window.scrollTo(0, Math.max(0, top.current.getBoundingClientRect().top + window.scrollY - 8)); }, [mode]);
         const games = gamesFor(deck);
         const game = games.find((g) => g.id === mode);
+        /* after a game: the next one in the list that doesn't have its three stars yet */
+        const after = game ? [...games, ...games].slice(games.indexOf(game) + 1, games.indexOf(game) + games.length) : [];
+        const next = after.find((g) => (deckStars(deck.id)[g.id] || 0) < 3) || after[0];
         if (mode) {
             return (React.createElement("section", { ref: top, className: "game-screen" },
                 React.createElement("button", { className: "back-link", onClick: () => setMode(null) },
                     React.createElement(Icon, { name: "left" }),
                     deck.title),
                 React.createElement("h2", { className: "h" }, t(game ? game.title : "learnGame")),
-                game ? React.createElement(game.C, { key: deck.id, deck: deck, onStars: (n) => saveStars(deck.id, game.id, n) }) : React.createElement(Flashcards, { cards: deck.cards })));
+                game ? React.createElement(PlayCtx.Provider, { value: { id: deck.id, game: game.id, next, go: () => setMode(next.id) } },
+                    React.createElement(game.C, { key: deck.id + game.id, deck: deck, onStars: (n) => saveStars(deck.id, game.id, n) })) : React.createElement(Flashcards, { cards: deck.cards })));
         }
         const got = deckStars(deck.id);
         return (React.createElement("section", { ref: top },

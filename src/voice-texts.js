@@ -14,6 +14,8 @@ module.exports = function voiceTexts(coursesFile) {
   courses.forEach((c) => c.items.forEach((it) => { if (it.send) practiceItems(it.send.notes).forEach((x) => out.add(x)); }));
   [...src.matchAll(/trialLessonNotes: ("(?:[^"\\]|\\.)*")/g)].forEach((m) => practiceItems(JSON.parse(m[1])).forEach((x) => out.add(x)));
   tests.forEach((q) => out.add(q.say || q.q.replace("___", "blank")));
+  /* the praise at the end of a game */
+  new Function(cut("const PRAISE = [", "];") + "\nreturn PRAISE;")().concat("You win!", "So close!").forEach((x) => out.add(x));
   return [...out].map(voiceKey);
 };
 if (require.main === module) console.log(module.exports(path.join(__dirname, "..", "courses.json")).join("\n"));

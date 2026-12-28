@@ -816,3 +816,71 @@ button.class-top>svg{flex:none;color:var(--ink-soft);transition:transform .15s}
 /* ---------- a newer version is ready ---------- */
 .new-version{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));z-index:70;transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 24px);padding:8px 8px 8px 16px;border-radius:999px;background:var(--ink);color:var(--paper);font-size:14px;font-weight:700;box-shadow:var(--shadow)}
 @media print{.new-version{display:none}}
+
+/* ---------- games: points, streaks, the walking tortoise, the race ---------- */
+.play-top{display:flex;align-items:center;gap:14px;margin:4px 0 14px;min-height:44px}
+.play-track{position:relative;flex:1;height:12px;margin:0 20px 0 10px;border-radius:99px;background:var(--hl)}
+.play-track>i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--ok);transition:width .5s cubic-bezier(.3,1.4,.5,1)}
+.play-tort{position:absolute;top:50%;width:42px;height:42px;margin:-29px 0 0 -21px;z-index:1;transition:left .5s cubic-bezier(.3,1.4,.5,1)}
+.play-tort>span,.racer>span{display:block}
+.play-tort svg,.racer svg{display:block}
+.play-flag{position:absolute;right:-22px;top:50%;margin-top:-14px;font-size:20px;line-height:1.4}
+.up{animation:bm-jump .45s ease}.down{animation:bm-shake .35s}
+.play-score{position:relative;display:inline-flex;align-items:center;gap:8px;font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.play-score>b{position:absolute;right:0;top:-20px;color:var(--ok);font-size:16px;opacity:0;pointer-events:none;animation:bm-plus .9s ease-out}
+.play-run{font-weight:800;color:var(--flag);animation:tortIn .3s cubic-bezier(.2,1.8,.5,1)}
+.run-pop{position:fixed;left:50%;top:44px;z-index:55;transform:translateX(-50%);padding:10px 20px;border-radius:99px;background:var(--flag);color:var(--on-flag);font-weight:800;font-size:20px;opacity:0;pointer-events:none;animation:bm-run 1.3s ease}
+.pic-grid.six{grid-template-columns:repeat(3,minmax(0,1fr))}
+.game-screen .pic-opt{animation:bm-in .3s backwards cubic-bezier(.2,1.5,.5,1);transition:transform .15s}
+.game-screen .pic-opt:active,.game-screen .opt:active,.letter:active{transform:scale(.94)}
+.game-screen .pic-opt.right .pic-big{animation:bm-jump .5s ease}
+.game-screen .shake{animation:bm-shake .35s}
+.mem-tile.shown>span{animation:bm-flip .3s ease-out}
+.mem-tile.found{animation:bm-found .45s ease}
+.blank.full{animation:bm-in .2s cubic-bezier(.2,1.8,.5,1)}.blank.done{animation:bm-hop .45s ease backwards}
+.pop-ask{display:flex;align-items:center;justify-content:center;gap:14px;min-height:46px;margin-bottom:8px}.pop-ask .pop-word{margin:0}
+.sky{--sky:max(330px,min(400px,54vh));height:var(--sky)}
+.balloon{top:0;width:22%;max-width:88px;height:auto;padding:0;background:none;box-shadow:none;border-radius:0;animation:bm-fly var(--fly,7s) linear both}
+.balloon::after{display:none}
+.balloon.b0{left:2%;right:auto;top:0}.balloon.b1{left:26.5%;right:auto;top:0}.balloon.b2{left:51%;right:auto;top:0}.balloon.b3{left:75.5%;right:auto;top:0}
+.balloon .bal{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:auto;aspect-ratio:.84;margin:0;border-radius:50% 50% 48% 48%;background:var(--t);box-shadow:inset -8px -10px 0 rgba(0,0,0,.12)}
+.balloon .bal>span{width:74%;height:auto;aspect-ratio:1;font-size:clamp(30px,9.4vw,40px)}
+.balloon .bal::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:30px;background:var(--ink-soft)}
+.balloon.popped{animation:bm-fly var(--fly,7s) linear both paused}
+.balloon.popped .bal{animation:bm-pop .5s forwards}
+.cloud{position:absolute;left:8%;top:18%;font-size:44px;opacity:.5;animation:bm-cloud 16s ease-in-out infinite alternate}.cloud.two{left:58%;top:52%;font-size:34px;animation-duration:22s;animation-direction:alternate-reverse}
+.confetti.big{position:fixed;z-index:50}.confetti.big i{width:11px;height:17px;animation-name:bm-fall-far;animation-duration:2.6s}
+.end-tort{display:inline-block}.end-tort.dance{animation:bm-dance .5s ease-in-out 6 alternate}
+.end-stars{display:block}.end-stars .on{animation:tortIn .45s backwards cubic-bezier(.2,1.8,.5,1)}.end-stars .on:nth-child(1){animation-delay:.15s}.end-stars .on:nth-child(2){animation-delay:.4s}.end-stars .on:nth-child(3){animation-delay:.65s}
+.end-pts{font-family:var(--font-head);font-weight:700;font-size:30px;margin-top:4px}
+.end-go{display:flex;flex-wrap:wrap;gap:10px}.end-go .btn{flex:1 1 auto;justify-content:center}
+.race{position:relative;margin-bottom:12px;padding:6px 34px 6px 8px;border-radius:20px;border:1px solid var(--line);overflow:hidden;background:var(--ok-bg)}
+.lane{position:relative;height:54px}.lane+.lane{border-top:2px dashed var(--rule-strong)}
+.racer{position:absolute;bottom:3px;width:48px;height:48px;transition:left .35s ease-out}
+.racer.hare{transition:left .25s linear}
+.racer i{display:block;font-style:normal;font-size:36px;line-height:46px;transform:scaleX(-1)}
+.racer.runs i{animation:bm-hare .3s ease-in-out infinite alternate}
+.racer.nap i{transform:scaleX(-1) rotate(-14deg);opacity:.75}
+.racer em{position:absolute;right:-12px;top:-6px;font-style:normal;font-size:18px;animation:bm-float 1s infinite alternate}
+.race-end{position:absolute;right:12px;top:0;bottom:0;width:16px;background:repeating-conic-gradient(var(--ink) 0 25%,var(--surface) 0 50%) 0 0/16px 16px}
+.race-count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-weight:800;font-size:64px;color:var(--accent);animation:tortIn .35s cubic-bezier(.2,1.5,.5,1)}
+.race-how{text-align:center;font-size:17px;font-weight:700;padding:14px 10px}
+.race-ask{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;margin-bottom:8px;text-align:center}
+.race-pics .pic-opt{min-height:108px}
+.race-opts{grid-template-columns:1fr 1fr}.race-opts .opt{justify-content:center;text-align:center;min-height:62px;font-weight:700}
+@keyframes bm-fly{from{transform:translateY(calc(var(--sky) + 6px))}to{transform:translateY(-150px)}}
+@keyframes bm-plus{0%{opacity:0;transform:translateY(6px)}25%{opacity:1}100%{opacity:0;transform:translateY(-24px)}}
+@keyframes bm-run{0%{opacity:0;transform:translateX(-50%) scale(.5)}20%{opacity:1;transform:translateX(-50%) scale(1.12)}30%,75%{opacity:1;transform:translateX(-50%) scale(1)}100%{opacity:0;transform:translateX(-50%) translateY(-20px)}}
+@keyframes bm-in{from{transform:scale(.7);opacity:0}}
+@keyframes bm-flip{from{transform:rotateY(90deg)}}
+@keyframes bm-found{40%{transform:scale(1.12) rotate(2deg)}}
+@keyframes bm-hop{40%{transform:translateY(-10px)}}
+@keyframes bm-cloud{to{transform:translateX(40px)}}
+@keyframes bm-dance{from{transform:rotate(-7deg)}to{transform:rotate(7deg) translateY(-8px)}}
+@keyframes bm-hare{to{transform:scaleX(-1) translateY(-6px)}}
+@keyframes bm-fall-far{0%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translateY(100vh) rotate(700deg)}}
+@media (prefers-reduced-motion:reduce){
+.up,.down,.play-run,.game-screen .pic-opt,.game-screen .pic-opt.right .pic-big,.game-screen .shake,.mem-tile.shown>span,.mem-tile.found,.blank.full,.blank.done,.cloud,.end-tort.dance,.end-stars .on,.racer.runs i,.racer em,.race-count,.confetti.big i{animation:none}
+.balloon,.balloon.popped{animation:none}.balloon.b0{top:12%}.balloon.b1{top:44%}.balloon.b2{top:20%}.balloon.b3{top:52%}
+.run-pop{animation-timing-function:steps(1)}
+}
