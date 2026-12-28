@@ -810,3 +810,5 @@ button.class-top>svg{flex:none;color:var(--ink-soft);transition:transform .15s}
 .signups{margin-top:12px}
 .tort-rule{margin:10px 0 0;text-align:center}
 .tort-prize{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,#F2B632 26%,var(--surface));font-weight:600}
+.say-reply{margin:2px 0 14px}.say-reply .sub-h{margin-top:0}
+.fast-steps{list-style:decimal;margin:0 0 12px;padding-left:20px;display:grid;gap:8px}

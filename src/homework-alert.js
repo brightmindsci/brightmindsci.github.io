@@ -40,6 +40,8 @@ async function main() {
   const found = (await Promise.all(["answers", "voice"].map((c) => query(c, "at", "GREATER_THAN", since)))).flat().filter((d) => !flag(d, "heard") && !flag(d, "told"));
   const by = new Map();
   found.forEach((d) => { const k = str(d, "sid"); by.set(k, [...(by.get(k) || []), d]); });
+  let told = 0;
+  const refused = new Set(); // only what the sending service answered: no names, no numbers of people
   const tell = async (list, data) => {
     let sent = 0;
     for (const p of phones) {
@@ -47,8 +49,10 @@ async function main() {
       if (!token) continue;
       const r = await fetch(`${FCM}/v1/projects/${PROJECT}/messages:send`, { method: "POST", headers: { authorization: "Bearer " + pass, "content-type": "application/json" }, body: JSON.stringify({ message: { token, data, webpush: { headers: { Urgency: "high", TTL: "259200" } } } }) });
       if (r.ok) sent++;
-      else if (r.status === 404) await fetch(`${DOCS}/push/${p.name.split("/").pop()}`, { method: "DELETE", headers: { authorization: "Bearer " + pass } }); // the app was removed from that phone
+      else refused.add(r.status);
+      if (r.status === 404) await fetch(`${DOCS}/push/${p.name.split("/").pop()}`, { method: "DELETE", headers: { authorization: "Bearer " + pass } }); // the app was removed from that phone
     }
+    if (sent) told++;
     /* marked only once a phone has it, so a failed send is tried again; exists: don't bring back something deleted meanwhile */
     if (sent) await Promise.all(list.map((d) => call(`${DOCS}/${d.name.split("/documents/")[1]}?updateMask.fieldPaths=told&currentDocument.exists=true`, "PATCH", { fields: { told: { booleanValue: true } } }).catch(() => null)));
   };
@@ -63,6 +67,6 @@ async function main() {
     const titles = [...new Set(list.map((d) => str(d, "title")).filter(Boolean))];
     await tell(list, { title: `${str(list[0], "name") || "A student"} sent homework`, body: titles.join(", ").slice(0, 200), tag: "ans-" + sid + "-" + list[0].name.split("/").pop(), lang: "en", open: "answers" });
   }
-  return "checked";
+  return refused.size ? "a phone refused it: " + [...refused].join(", ") : told ? "sent" : "nothing new";
 }
 main().then((x) => console.log(x), (e) => { console.error("Failed: " + e.message); process.exitCode = 1; });

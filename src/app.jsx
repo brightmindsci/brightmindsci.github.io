@@ -247,11 +247,11 @@ const STR = {
     faq6q: "How do I pay?", faq6a: (m) => (m ? `By ${m}.` : "You get the payment details when you sign up."),
     faq7q: "Does the app cost extra?", faq7a: "No, it's included with the classes. What you see here is the free trial.",
     faq8q: "How do I follow the progress?", faq8a: "In the app: the homework, the teacher's replies and the \"What I can do\" page, updated after classes.",
-    signupH: "Sign up", signupIntro: "Fill in these few lines. The teacher contacts you to book your free trial class.", suPhone: "Phone number (WhatsApp)", suNeedPhone: "Write your full phone number, so the teacher can reach you.", suPrivate: "Only the teacher sees this.", suWhere: "Where?", plSchool: "At the school", plHome: "At home", plOnline: "Online", tFrom: "From 3:30 pm", tWeekend: "Saturday and Sunday: mornings only, before 1 pm.", tBefore1: "before 1 pm", suGo: "Send", suGoing: "Sending...", suThanksH: "Thank you!", suThanks: (p) => `Your request is with the teacher, who will contact you soon on ${p}.`, suLastH: "One last tap", suLast: "Send this message to the teacher on WhatsApp to finish.", suAgain: "Sign up someone else", askMsg: "Your message", askNeed: "Write your message first.", askName: "Your name", askNeedName: "Write your name first.", askThanks: (p) => `The teacher has your message and will reply on ${p}.`,
+    signupH: "Sign up", signupIntro: "Fill in these few lines. The teacher contacts you to book your free trial class.", suPhone: "Phone number (WhatsApp)", suNeedPhone: "Write your full phone number, so the teacher can reach you.", suPrivate: "Only the teacher sees this.", suWhere: "Where?", plSchool: "At the school", plHome: "At home", plOnline: "Online", tFrom: "From 3:30 pm", tWeekend: "Saturday and Sunday: mornings only, before 1 pm.", tBefore1: "before 1 pm", suGo: "Send", suGoing: "Sending...", sayListen: "Listen to your teacher", sayWait: "Opening...", suThanksH: "Thank you!", suThanks: (p) => `Your request is with the teacher, who will contact you soon on ${p}.`, suLastH: "One last tap", suLast: "Send this message to the teacher on WhatsApp to finish.", suAgain: "Sign up someone else", askMsg: "Your message", askName: "Your name", askThanks: (p) => `The teacher has your message and will reply on ${p}.`,
     suFor: "Who is it for?", suChild: "My child", suMe: "Me", suName: "First name", suAge: "Age", suLevel: "Level",
     lvl_starter: "Beginner", lvl_elem: "Elementary", lvl_inter: "Intermediate", lvl_unknown: "I don't know",
     suDays: "Best days", suTime: "Best time, Monday to Friday", tMorning: "Morning", tAfternoon: "Afternoon", tEvening: "Evening",
-    suMsg: "Message (optional)", suSend: "Send on WhatsApp", suNeedName: "Write the first name first.",
+    suMsg: "Why do you want to learn English? (optional)", suMissing: (l) => `Please fill in: ${l}.`, suSend: "Send on WhatsApp",
     suNoContact: "Copy this message and send it to the teacher on WhatsApp.", suPreview: "Your message",
     waHello: "Hello! I found Bright Minds and I'd like a free trial class.", waStudent: "Student", waYears: (n) => `${n} years old`,
     waLevel: "Level", waFromTest: "(app test)", waWhen: "Best times", waChild: "my child", waMe: "me",
@@ -395,11 +395,11 @@ const STR = {
     faq6q: "Comment payer ?", faq6a: (m) => (m ? `Par ${m}.` : "Les moyens de paiement vous sont donnés à l'inscription."),
     faq7q: "L'appli est-elle payante ?", faq7a: "Non, elle est incluse dans les cours. Ce que vous voyez ici est la version d'essai.",
     faq8q: "Comment suivre les progrès ?", faq8a: "Dans l'appli : les devoirs, les réponses du professeur et la page « Ce que je sais faire », mise à jour après les cours.",
-    signupH: "S'inscrire", signupIntro: "Remplissez ces quelques lignes. Le professeur vous contacte pour réserver votre cours d'essai gratuit.", suPhone: "Numéro de téléphone (WhatsApp)", suNeedPhone: "Écrivez votre numéro complet, pour que le professeur puisse vous joindre.", suPrivate: "Seul le professeur voit ces informations.", suWhere: "Où ?", plSchool: "À l'école", plHome: "À domicile", plOnline: "En ligne", tFrom: "À partir de 15 h 30", tWeekend: "Samedi et dimanche : le matin seulement, avant 13 h.", tBefore1: "avant 13 h", suGo: "Envoyer", suGoing: "Envoi...", suThanksH: "Merci !", suThanks: (p) => `Le professeur a bien reçu votre demande et vous contacte bientôt au ${p}.`, suLastH: "Un dernier geste", suLast: "Envoyez ce message au professeur sur WhatsApp pour terminer.", suAgain: "Inscrire une autre personne", askMsg: "Votre message", askNeed: "Écrivez d'abord votre message.", askName: "Votre nom", askNeedName: "Écrivez d'abord votre nom.", askThanks: (p) => `Le professeur a bien reçu votre message et vous répond au ${p}.`,
+    signupH: "S'inscrire", signupIntro: "Remplissez ces quelques lignes. Le professeur vous contacte pour réserver votre cours d'essai gratuit.", suPhone: "Numéro de téléphone (WhatsApp)", suNeedPhone: "Écrivez votre numéro complet, pour que le professeur puisse vous joindre.", suPrivate: "Seul le professeur voit ces informations.", suWhere: "Où ?", plSchool: "À l'école", plHome: "À domicile", plOnline: "En ligne", tFrom: "À partir de 15 h 30", tWeekend: "Samedi et dimanche : le matin seulement, avant 13 h.", tBefore1: "avant 13 h", suGo: "Envoyer", suGoing: "Envoi...", sayListen: "Écouter le professeur", sayWait: "Ouverture...", suThanksH: "Merci !", suThanks: (p) => `Le professeur a bien reçu votre demande et vous contacte bientôt au ${p}.`, suLastH: "Un dernier geste", suLast: "Envoyez ce message au professeur sur WhatsApp pour terminer.", suAgain: "Inscrire une autre personne", askMsg: "Votre message", askName: "Votre nom", askThanks: (p) => `Le professeur a bien reçu votre message et vous répond au ${p}.`,
     suFor: "Pour qui ?", suChild: "Mon enfant", suMe: "Moi-même", suName: "Prénom", suAge: "Âge", suLevel: "Niveau",
     lvl_starter: "Débutant", lvl_elem: "Élémentaire", lvl_inter: "Intermédiaire", lvl_unknown: "Je ne sais pas",
     suDays: "Jours qui vous arrangent", suTime: "Moment, du lundi au vendredi", tMorning: "Matin", tAfternoon: "Après-midi", tEvening: "Soir",
-    suMsg: "Message (facultatif)", suSend: "Envoyer sur WhatsApp", suNeedName: "Écrivez d'abord le prénom.",
+    suMsg: "Pourquoi voulez-vous apprendre l'anglais ? (facultatif)", suMissing: (l) => `Il manque : ${l}.`, suSend: "Envoyer sur WhatsApp",
     suNoContact: "Copiez ce message et envoyez-le au professeur sur WhatsApp.", suPreview: "Votre message",
     waHello: "Bonjour ! J'ai découvert Bright Minds et je voudrais un cours d'essai gratuit.", waStudent: "Élève", waYears: (n) => `${n} ans`,
     waLevel: "Niveau", waFromTest: "(test de l'appli)", waWhen: "Disponibilités", waChild: "mon enfant", waMe: "moi-même",
@@ -1163,6 +1163,7 @@ function useInstallPrompt() {
    own phone sends the notification through Firebase Cloud Messaging: there is no server. The sending key is a Firebase
    service account key that the teacher picks once; it lives only in the private data/users/{uid}/push. */
 const DB_RULES = "__RULES__";
+const NOTIFY_SCRIPT = "__NOTIFY__";
 const PUSH_SDK = "https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js";
 const pushOk = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 const pushState = () => { const p = ls.get("bm:push", {}) || {}; return { id: p.id || "", on: p.on || {} }; };
@@ -1355,7 +1356,56 @@ function RulesUpdate({ user, flash }) {
    (.github/workflows/homework-alert.yml) looks every few minutes. This turns it on for this phone and gives the key to GitHub. */
 const TEACHER_PHONE = { id: "teacher", code: "" };
 const REPO_SECRET = "https://github.com/brightmindsci/brightmindsci.github.io/settings/secrets/actions/new";
-function AnswerAlerts({ keyDoc, robot, onChange, flash }) {
+/* GitHub starts the job hours late at times (found on 28 Dec 2026), so the teacher can run the same check once a minute in their own
+   Google account: src/notify-script.js, copied with the key in it. The GitHub job stays as the backup; both mark what they told. */
+function FastAlerts({ password, google, onChange }) {
+  const [copied, setCopied] = useState(false);
+  const [waiting, setWaiting] = useState(false);
+  const [err, setErr] = useState("");
+  const again = useRef(onChange);
+  again.current = onChange;
+  const seen = google ? new Date(google) : null, runs = !!seen && Date.now() - seen < 40 * 60000;
+  useEffect(() => { if (!waiting || runs) return undefined; const id = setInterval(() => again.current(), 15000); return () => clearInterval(id); }, [waiting, runs]);
+  if (runs) return <p className="note">⚡ Fast alerts are on: about a minute. Last check: <strong>{seen.toTimeString().slice(0, 5)}</strong></p>;
+  const copy = async () => {
+    setErr("");
+    const ok = await copyText(NOTIFY_SCRIPT.replace(/__PROJECT__/g, CONFIG.firebase.projectId).replace("__KEY__", () => password));
+    setCopied(ok);
+    if (!ok) setErr("Your phone didn't let me copy. Close Bright Minds, open it again, and tap Copy once more.");
+  };
+  return (
+    <div className="one-step">
+      <p className="one-step-n">{seen ? "Fast alerts stopped. Turn them on again" : "Get alerts in about a minute"}</p>
+      {!copied ? (
+        <>
+          <p>One time only, about 3 minutes, easier on a computer. First, copy the code.</p>
+          <button className="btn" onClick={copy} disabled={!password}>{password ? "Copy" : "Loading..."}</button>
+        </>
+      ) : waiting ? (
+        <>
+          <p>Waiting for the first check...</p>
+          <button className="btn ghost sm" onClick={() => setWaiting(false)}>Show the steps again</button>
+        </>
+      ) : (
+        <>
+          <p className="copied-ok" role="status"><Icon name="check" size={18} />Copied</p>
+          <ol className="fast-steps">
+            <li>Open the page below. Delete everything in the big box, then paste.</li>
+            <li>Tap the <strong>Save</strong> picture 💾, then <strong>Run</strong> ▶.</li>
+            <li>Tap <strong>Review permissions</strong> and pick your Google account.</li>
+            <li>Google says it doesn't know this app, because it's your own. Tap <strong>Advanced</strong>, then <strong>Go to Untitled project</strong>, then <strong>Allow</strong>.</li>
+          </ol>
+          <a className="btn" href="https://script.google.com/home/projects/create" target="_blank" rel="noopener noreferrer">Open the page</a>
+          <button className="btn ghost sm" onClick={() => setWaiting(true)}>I did it</button>
+          <button className="btn ghost sm" onClick={copy}>Copy again</button>
+          <p className="hint">Don't paste this code anywhere else: it holds your password for notifications.</p>
+        </>
+      )}
+      {err && <p className="err" role="alert">{err}</p>}
+    </div>
+  );
+}
+function AnswerAlerts({ keyDoc, robot, google, onChange, flash }) {
   const [on, setOn] = useState(() => !!pushState().on.teacher);
   const [key, setKey] = useState("");
   const [busy, setBusy] = useState(false);
@@ -1395,7 +1445,10 @@ function AnswerAlerts({ keyDoc, robot, onChange, flash }) {
     <div className="ans-alerts">
       <p className="sub-h" style={{ marginTop: 18 }}>When a student sends homework or someone signs up</p>
       {live && seen ? (
-        <p className="note">On for this phone. You get a notification after a student sends an answer or someone signs up. It can take up to an hour or so, from 6 in the morning to 11 at night. Last check: <strong>{fmtDate(isoOf(seen))}, {seen.toTimeString().slice(0, 5)}</strong></p>
+        <>
+          <p className="note">On for this phone. You get a notification after a student sends an answer or someone signs up.{google ? "" : " It can take several hours."} Last check: <strong>{fmtDate(isoOf(seen))}, {seen.toTimeString().slice(0, 5)}</strong></p>
+          <FastAlerts password={key} google={google} onChange={onChange} />
+        </>
       ) : !live ? (
         <div className="one-step">
           <p className="one-step-n">{seen ? "One tap" : "Step 1 of 2"}</p>
@@ -1405,7 +1458,7 @@ function AnswerAlerts({ keyDoc, robot, onChange, flash }) {
       ) : sent ? (
         <div className="one-step">
           <p className="one-step-n">Almost there</p>
-          <p>Waiting for the first check. It can take an hour or so, and you can close the app.</p>
+          <p>Waiting for the first check. It can take a few hours, and you can close the app.</p>
           <button className="btn ghost sm" onClick={() => setSent(false)}>Show step 2 again</button>
         </div>
       ) : (
@@ -1495,12 +1548,12 @@ function NotifySetup({ userId, user, settings, saveSettings, flash }) {
       <p className="sub-h" style={{ marginTop: 24 }}>Homework notifications</p>
       {phones === null || hasKey === null ? <p className="hint">Checking...</p> : phones === "offline" ? <p className="hint">You're offline. Open this page again with a connection.</p> : ready ? (
         <>
-          <p className="note">On. When you add homework or reply to an answer, students who turned notifications on get one on their phone. Students with them on: <strong>{new Set(phones.map((p) => p.sid).filter((x) => x !== "teacher" && x !== "robot")).size}</strong></p>
+          <p className="note">On. When you add homework or reply to an answer, students who turned notifications on get one on their phone. Students with them on: <strong>{new Set(phones.map((p) => p.sid).filter((x) => !["teacher", "robot", "google"].includes(x))).size}</strong></p>
           <div className="pay-actions">
             <button className="btn sm" onClick={tryIt} disabled={busy}>Try it on this phone</button>
             <button className="btn ghost sm" onClick={off} disabled={busy}>Turn off</button>
           </div>
-          <AnswerAlerts keyDoc={keyDoc} robot={(phones.find((p) => p.sid === "robot") || {}).at} onChange={() => setN(n + 1)} flash={flash} />
+          <AnswerAlerts keyDoc={keyDoc} robot={(phones.find((p) => p.sid === "robot") || {}).at} google={(phones.find((p) => p.sid === "google") || {}).at} onChange={() => setN(n + 1)} flash={flash} />
         </>
       ) : (
         <>
@@ -2212,7 +2265,7 @@ const freeOwed = (s) => (s ? [[lastMonth(tortMonth()), s.before], [tortMonth(), 
 function FreeClass({ r, flash = null }) {
   const s = useTortFor(r);
   const [err, setErr] = useState(false);
-  const give = (m) => { setErr(false); FB.db.doc("progress/" + r.id).set({ free: { [m]: todayISO() } }, { merge: true }).then(() => flash && flash("Saved. Free class given."), () => setErr(true)); };
+  const give = (m) => { setErr(false); FB.db.doc("progress/" + r.id).set({ free: { [m]: todayISO() }, updated: new Date().toISOString() }, { merge: true }).then(() => flash && flash("Saved. Free class given."), () => setErr(true)); };
   return freeOwed(s).map((m) => (
     <div className="tort-prize" key={m}>
       <span>🎁 Won a free class in {monthLabel(m)}</span>
@@ -3073,8 +3126,8 @@ async function sendVoice(blob, secs, lesson, me) {
   await Promise.race([batch.commit(), new Promise((_, rej) => setTimeout(() => rej(new Error("slow")), 60000))]);
   return ref.id;
 }
-async function loadVoice(v) {
-  const parts = await Promise.all(Array.from({ length: v.parts || 0 }, (_, k) => FB.db.doc(`voice/${v.id}/parts/${k}`).get()));
+async function loadVoice(v, path = (k) => `voice/${v.id}/parts/${k}`) {
+  const parts = await Promise.all(Array.from({ length: v.parts || 0 }, (_, k) => FB.db.doc(path(k)).get()));
   const b64 = parts.map((s) => (s.exists ? (s.data() || {}).d || "" : "")).join("");
   const bin = atob(b64);
   const bytes = new Uint8Array(bin.length);
@@ -3102,14 +3155,16 @@ function useProgressDoc(sid) {
   }, [sid]);
   return doc;
 }
-function useCollectionMap(path, on) {
+/* has: only the documents that have this field */
+function useCollectionMap(path, on, has = "") {
   const [map, setMap] = useState({});
   const [ready, setReady] = useState(false);
   useEffect(() => {
     if (!on || !FB) { setMap({}); setReady(false); return undefined; }
     let un = () => {};
     try {
-      un = FB.db.collection(path).onSnapshot((qs) => {
+      const all = FB.db.collection(path);
+      un = (has ? all.where(has, ">", "") : all).onSnapshot((qs) => {
         const next = {};
         qs.docs.forEach((d) => { next[d.id] = { ...(d.data() || {}), id: d.id }; });
         setMap(next); setReady(true);
@@ -3120,6 +3175,30 @@ function useCollectionMap(path, on) {
   return { map, ready };
 }
 const saveReply = (sid, vid, reply) => FB.db.doc("progress/" + sid).set({ replies: { [vid]: reply }, updated: new Date().toISOString() }, { merge: true });
+
+/* The teacher's spoken reply (28 Dec 2026): reply.say = { id, parts, mime, secs }, the sound itself in progress/{id}-{n} { d }.
+   It sits there because students can already open a progress document whose name they know, so no new rules are needed;
+   without an "updated" field it stays out of the teacher's list (useCollectionMap). */
+async function saveSay(blob, secs) {
+  const data = await blobToBase64(blob), n = Math.ceil(data.length / VOICE_PART), id = "say-" + uid() + uid();
+  if (!n || n > 6) throw new Error("too-long");
+  for (let k = 0; k < n; k++) await within(FB.db.doc(`progress/${id}-${k}`).set({ d: data.slice(k * VOICE_PART, (k + 1) * VOICE_PART) }), 60000);
+  return { id, parts: n, mime: (blob.type || "audio/webm").slice(0, 40), secs: Math.round(secs) };
+}
+const loadSay = (say) => loadVoice({ parts: say.parts, mime: say.mime }, (k) => `progress/${say.id}-${k}`);
+const dropSay = (say) => { if (say && say.id) for (let k = 0; k < (say.parts || 0); k++) FB.db.doc(`progress/${say.id}-${k}`).delete().catch(() => {}); };
+function SayPlayer({ say, label, wait, fail }) {
+  const [url, setUrl] = useState("");
+  const [state, setState] = useState("");
+  useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
+  if (url) return <audio controls autoPlay src={url} className="voice-audio" />;
+  return (
+    <>
+      <button className="btn ghost sm" disabled={state === "busy"} onClick={() => { setState("busy"); loadSay(say).then(setUrl, () => setState("bad")); }}><Icon name="volume" size={16} />{state === "busy" ? wait : `${label} · ${mmss(say.secs || 0)}`}</button>
+      {state === "bad" && <p className="say-result error" role="alert">{fail}</p>}
+    </>
+  );
+}
 
 /* answers/{id}: a student's written homework, { sid, code, name, group, title, lessonId, text, at } (+ heard, replied by the teacher) */
 const ANSWER_MAX = 2000;
@@ -3183,6 +3262,7 @@ function HomeworkReply({ reply }) {
       <p className="voice-stars" aria-label={t("starsN", reply.stars || 0)}>{Array.from({ length: reply.stars || 0 }, (_, k) => <Icon key={k} name="star" size={20} />)}</p>
       {reply.stars === 3 && reply.off > 0 && <p className="coin-line"><span className="coin on">🪙</span>{t("rewLine", fcfa(reply.off))}</p>}
       {reply.note && <p className="voice-note">“{reply.note}”</p>}
+      {reply.say && <SayPlayer say={reply.say} label={t("sayListen")} wait={t("sayWait")} fail={t("offline")} />}
       <p className="muted small">{t("teacherReplied")}</p>
     </div>
   );
@@ -5180,6 +5260,8 @@ function HandInNote({ v, reply, student = null, replies = {}, flash }) {
   const [failed, setFailed] = useState(false);
   const [stars, setStars] = useState(reply ? reply.stars || 0 : 0);
   const [note, setNote] = useState(reply ? reply.note || "" : "");
+  const rec = useRecorder(120);
+  const [say, setSay] = useState((reply && reply.say) || null); // the spoken reply already sent, null once taken away
   const [busy, setBusy] = useState(false);
   const [off, setOff] = useState(reply && reply.stars === 3 ? Number(reply.off) || 0 : REWARDS[0]);
   /* this homework was already rewarded through their other answer to it */
@@ -5192,16 +5274,26 @@ function HandInNote({ v, reply, student = null, replies = {}, flash }) {
     if (!v.heard) FB.db.doc(handInPath(v)).set({ heard: true }, { merge: true }).catch(() => {});
     return () => { live = false; if (made) URL.revokeObjectURL(made); };
   }, [v.id]);
-  const send = () => {
+  const send = async () => {
     setBusy(true);
-    const r = { stars, note: note.trim(), title: v.title || "", lessonId: v.lessonId || "", at: todayISO() };
+    let spoken = say;
+    if (rec.blob) {
+      try { spoken = await saveSay(rec.blob, rec.secs); } catch (e) {
+        flash(e && e.message === "too-long" ? "That recording is too long. Try a shorter one." : "The recording didn't save. Check your connection and try again.");
+        setBusy(false); return;
+      }
+    }
+    const r = { stars, say: spoken, note: note.trim(), title: v.title || "", lessonId: v.lessonId || "", at: todayISO() };
     if (canReward || (reply && reply.off)) { r.off = canReward && stars === 3 ? off : 0; r.offAt = (reply && Number(reply.off) > 0 && reply.offAt) || todayISO(); }
     Promise.all([saveReply(v.sid, v.id, r), FB.db.doc(handInPath(v)).set({ heard: true, replied: true }, { merge: true })])
       .then(() => {
+        const was = reply && reply.say;
+        if (was && (!spoken || spoken.id !== was.id)) dropSay(was);
+        setSay(spoken); rec.reset();
         const done = r.off > 0 ? `Reply sent, and ${fcfa(r.off)} off for ${v.name}.` : "Reply sent.";
         flash(done);
         /* tapping again without changing anything doesn't ring their phone twice */
-        const same = reply && (reply.stars || 0) === r.stars && (reply.note || "") === r.note && (Number(reply.off) || 0) === (r.off || 0);
+        const same = reply && (reply.stars || 0) === r.stars && (reply.note || "") === r.note && ((reply.say || {}).id || "") === ((spoken || {}).id || "") && (Number(reply.off) || 0) === (r.off || 0);
         const uid = FB.auth.currentUser && FB.auth.currentUser.uid;
         if (same || !uid) return;
         notifyReply(uid, v, r).then(
@@ -5237,8 +5329,18 @@ function HandInNote({ v, reply, student = null, replies = {}, flash }) {
       <Field label="A short note (optional)">
         <textarea className="inp" rows={2} value={note} placeholder={isText ? "Well done! Remember: she goes, he goes, with an s." : "Great pronunciation! Next time, say 'three' with your tongue between your teeth."} onChange={(e) => setNote(e.target.value)} />
       </Field>
+      {canRecord && (
+        <div className="say-reply">
+          <p className="sub-h">Voice message (optional)</p>
+          {rec.state === "recording" ? <button className="btn rec" onClick={rec.stop}><Icon name="stop" size={16} />Stop · {mmss(rec.secs)}</button>
+            : rec.state === "done" ? <><audio controls src={rec.url} className="voice-audio" /><button className="btn ghost sm" onClick={rec.reset} disabled={busy}>Remove</button></>
+            : say ? <div className="pay-actions"><SayPlayer say={say} label="Your voice message" wait="Opening..." fail="It didn't open. Try again." /><button className="btn ghost sm" onClick={() => setSay(null)}>Remove</button></div>
+            : <button className="btn ghost" onClick={rec.start}><Icon name="mic" size={16} />Record a voice message</button>}
+          {rec.error && <p className="say-result error" role="alert">{rec.error}</p>}
+        </div>
+      )}
       <div className="pay-actions">
-        <button className="btn" onClick={send} disabled={busy || (!stars && !note.trim())}>{reply ? "Update reply" : "Send reply"}</button>
+        <button className="btn" onClick={send} disabled={busy || rec.state === "recording" || (!stars && !note.trim() && !rec.blob && !say)}>{busy ? "Sending..." : reply ? "Update reply" : "Send reply"}</button>
         <ConfirmButton label={isText ? "Delete answer" : "Delete recording"} onConfirm={remove} />
       </div>
     </div>
@@ -6494,8 +6596,8 @@ function TrialSignup({ join, pay, schedule, counts, start = null, onTestDone = n
   });
   const [err, setErr] = useState("");
   const ask = start === "ask"; // only a message to the teacher: name, phone number and message
-  const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
-  const flip = (k, v) => setForm((f) => ({ ...f, [k]: f[k].includes(v) ? f[k].filter((x) => x !== v) : [...f[k], v] }));
+  const set = (k, v) => { setForm((f) => ({ ...f, [k]: v })); setErr(""); };
+  const flip = (k, v) => { setErr(""); setForm((f) => ({ ...f, [k]: f[k].includes(v) ? f[k].filter((x) => x !== v) : [...f[k], v] })); };
   const dayName = (k) => cap(DAYS[lang][k]);
   const T = STR[lang];
   const [state, setState] = useState("form"); // form, busy, sent, or wa when it couldn't be saved
@@ -6514,10 +6616,12 @@ function TrialSignup({ join, pay, schedule, counts, start = null, onTestDone = n
   const text = (ask ? [t("trialWaMsg"), form.name.trim(), form.phone.trim(), form.msg.trim()] : lines).join("\n");
   /* saved for the teacher (Today, Sign-ups and messages; a message's id starts with MSG_ID). If that fails, the same details go by WhatsApp, so no one is lost. */
   const send = () => {
-    if (!form.name.trim()) { setErr(t(ask ? "askNeedName" : "suNeedName")); return; }
+    /* everything but the reason is needed before it goes to the teacher (asked on 28 Dec 2026) */
+    const missing = [[!form.name.trim(), ask ? "askName" : "suName"], [!ask && !form.age, "suAge"], [!form.phone.trim(), "suPhone"], [!ask && !form.days.length, "suDays"],
+      [!ask && !onlyWeekend && !slotsFor(form.where).some((k) => form.time.includes(k)), "suTime"], [ask && !form.msg.trim(), "askMsg"]].filter(([no]) => no).map(([, k]) => t(k).replace(" (WhatsApp)", "").split(",")[0].toLowerCase());
+    if (missing.length) { setErr(t("suMissing", missing.join(", "))); return; }
     const digits = form.phone.replace(/\D/g, "");
     if (digits.length < 8 || digits.length > 15) { setErr(t("suNeedPhone")); return; }
-    if (ask && !form.msg.trim()) { setErr(t("askNeed")); return; }
     setErr(""); setState("busy");
     const time = onlyWeekend ? [] : slotsFor(form.where).filter((k) => form.time.includes(k));
     const rec = { who: form.who, name: form.name.trim().slice(0, 80), age: form.age, phone: form.phone.trim().slice(0, 30), level: form.level, tested: !!(lvl && form.level && lvl.level === form.level),
@@ -7133,7 +7237,7 @@ function SignupsTeacher({ list, flash, onBack }) {
               <p className="su-phone sel">{x.phone}</p>
               {!isMsg(x) && <p className="row-sub">{[x.who === "adult" ? "Adult" : "Child", x.level ? T["lvl_" + x.level] + (x.tested ? " (test)" : "") : "Level not known", placeOf(x.where, T)].join(" · ")}</p>}
               {when && <p className="row-sub">{when}</p>}
-              {x.msg && <p className="su-msg">“{x.msg}”</p>}
+              {x.msg && <p className="su-msg">{!isMsg(x) && <span className="muted small">Why English? </span>}“{x.msg}”</p>}
               {at && <p className="muted small">{isMsg(x) ? "Sent" : "Signed up"} {fmtDate(isoOf(at))}, {at.toTimeString().slice(0, 5)}{x.lang === "fr" ? ", in French" : ""}</p>}
               <div className="pay-actions">
                 <a className="btn sm" href={waLink(x.phone, hello(x))} target="_blank" rel="noopener noreferrer"><Icon name="chat" size={16} />WhatsApp</a>
@@ -7484,7 +7588,7 @@ function App() {
   const hwChecks = useHomeworkChecks(isTeacher ? db : null, userId);
   const moneyNow = useMoney(isTeacher ? db : null, userId, thisMonth);
   const bizH = useBiz(isTeacher ? db : null, userId);
-  const progressAll = useCollectionMap("progress", isTeacher);
+  const progressAll = useCollectionMap("progress", isTeacher, "updated");
   const rewardsBy = useMemo(() => Object.fromEntries(Object.entries(progressAll.map).map(([sid, d]) => [sid, rewardsOf(d)])), [progressAll.map]);
   const tortAll = useCollectionMap("tort", isTeacher);
   const signupAll = useCollectionMap("signups", isTeacher);
