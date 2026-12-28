@@ -1,4 +1,4 @@
-// Run by .github/workflows/homework-alert.yml: finds homework answers the teacher hasn't been told about and notifies their phone.
+// Run by .github/workflows/homework-alert.yml: finds homework answers and sign-ups the teacher hasn't been told about and notifies their phone.
 // The log is public, so it must never print a name, a title or anything from the database.
 const crypto = require("crypto");
 const PROJECT = process.env.FB_PROJECT || "brightminds-3a9d6";
@@ -40,9 +40,7 @@ async function main() {
   const found = (await Promise.all(["answers", "voice"].map((c) => query(c, "at", "GREATER_THAN", since)))).flat().filter((d) => !flag(d, "heard") && !flag(d, "told"));
   const by = new Map();
   found.forEach((d) => { const k = str(d, "sid"); by.set(k, [...(by.get(k) || []), d]); });
-  for (const [sid, list] of by) {
-    const titles = [...new Set(list.map((d) => str(d, "title")).filter(Boolean))];
-    const data = { title: `${str(list[0], "name") || "A student"} sent homework`, body: titles.join(", ").slice(0, 200), tag: "ans-" + sid + "-" + list[0].name.split("/").pop(), lang: "en", open: "answers" };
+  const tell = async (list, data) => {
     let sent = 0;
     for (const p of phones) {
       const token = str(p, "token");
@@ -51,8 +49,18 @@ async function main() {
       if (r.ok) sent++;
       else if (r.status === 404) await fetch(`${DOCS}/push/${p.name.split("/").pop()}`, { method: "DELETE", headers: { authorization: "Bearer " + pass } }); // the app was removed from that phone
     }
-    /* marked only once a phone has it, so a failed send is tried again; exists: don't bring back an answer deleted meanwhile */
+    /* marked only once a phone has it, so a failed send is tried again; exists: don't bring back something deleted meanwhile */
     if (sent) await Promise.all(list.map((d) => call(`${DOCS}/${d.name.split("/documents/")[1]}?updateMask.fieldPaths=told&currentDocument.exists=true`, "PATCH", { fields: { told: { booleanValue: true } } }).catch(() => null)));
+  };
+  /* sign-ups first: someone is waiting to be called. The phone number stays in the app, off the lock screen. */
+  const signups = (await query("signups", "at", "GREATER_THAN", since)).filter((d) => !flag(d, "done") && !flag(d, "told"));
+  for (const d of signups) {
+    const age = str(d, "age");
+    await tell([d], { title: "New sign-up: " + str(d, "name") + (age ? ", " + age : ""), body: "Tap to see the phone number and best times.", tag: "su-" + d.name.split("/").pop(), lang: "en", open: "signups" });
+  }
+  for (const [sid, list] of by) {
+    const titles = [...new Set(list.map((d) => str(d, "title")).filter(Boolean))];
+    await tell(list, { title: `${str(list[0], "name") || "A student"} sent homework`, body: titles.join(", ").slice(0, 200), tag: "ans-" + sid + "-" + list[0].name.split("/").pop(), lang: "en", open: "answers" });
   }
   return "checked";
 }

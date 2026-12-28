@@ -310,10 +310,10 @@ var __rest = (this && this.__rest) || function (s, e) {
             faq6q: "How do I pay?", faq6a: (m) => (m ? `By ${m}.` : "You get the payment details when you sign up."),
             faq7q: "Does the app cost extra?", faq7a: "No, it's included with the classes. What you see here is the free trial.",
             faq8q: "How do I follow the progress?", faq8a: "In the app: the homework, the teacher's replies and the \"What I can do\" page, updated after classes.",
-            signupH: "Sign up", signupIntro: "Fill this in and send it on WhatsApp. The teacher replies with the times and books your free trial class.",
+            signupH: "Sign up", signupIntro: "Fill in these few lines. The teacher contacts you to book your free trial class.", suPhone: "Phone number (WhatsApp)", suNeedPhone: "Write your full phone number, so the teacher can reach you.", suPrivate: "Only the teacher sees this.", suWhere: "Where?", plSchool: "At the school", plHome: "At home", plOnline: "Online", tFrom: "From 3:30 pm", tWeekend: "Saturday and Sunday: mornings only, before 1 pm.", tBefore1: "before 1 pm", suGo: "Send", suGoing: "Sending...", suThanksH: "Thank you!", suThanks: (p) => `Your request is with the teacher, who will contact you soon on ${p}.`, suLastH: "One last tap", suLast: "Send this message to the teacher on WhatsApp to finish.", suAgain: "Sign up someone else",
             suFor: "Who is it for?", suChild: "My child", suMe: "Me", suName: "First name", suAge: "Age", suLevel: "Level",
             lvl_starter: "Beginner", lvl_elem: "Elementary", lvl_inter: "Intermediate", lvl_unknown: "I don't know",
-            suDays: "Best days", suTime: "Best time", tMorning: "Morning", tAfternoon: "Afternoon", tEvening: "Evening",
+            suDays: "Best days", suTime: "Best time, Monday to Friday", tMorning: "Morning", tAfternoon: "Afternoon", tEvening: "Evening",
             suMsg: "Message (optional)", suSend: "Send on WhatsApp", suNeedName: "Write the first name first.",
             suNoContact: "Copy this message and send it to the teacher on WhatsApp.", suPreview: "Your message",
             waHello: "Hello! I found Bright Minds and I'd like a free trial class.", waStudent: "Student", waYears: (n) => `${n} years old`,
@@ -458,10 +458,10 @@ var __rest = (this && this.__rest) || function (s, e) {
             faq6q: "Comment payer ?", faq6a: (m) => (m ? `Par ${m}.` : "Les moyens de paiement vous sont donnés à l'inscription."),
             faq7q: "L'appli est-elle payante ?", faq7a: "Non, elle est incluse dans les cours. Ce que vous voyez ici est la version d'essai.",
             faq8q: "Comment suivre les progrès ?", faq8a: "Dans l'appli : les devoirs, les réponses du professeur et la page « Ce que je sais faire », mise à jour après les cours.",
-            signupH: "S'inscrire", signupIntro: "Remplissez ces quelques lignes et envoyez-les sur WhatsApp. Le professeur répond avec les horaires et réserve votre cours d'essai gratuit.",
+            signupH: "S'inscrire", signupIntro: "Remplissez ces quelques lignes. Le professeur vous contacte pour réserver votre cours d'essai gratuit.", suPhone: "Numéro de téléphone (WhatsApp)", suNeedPhone: "Écrivez votre numéro complet, pour que le professeur puisse vous joindre.", suPrivate: "Seul le professeur voit ces informations.", suWhere: "Où ?", plSchool: "À l'école", plHome: "À domicile", plOnline: "En ligne", tFrom: "À partir de 15 h 30", tWeekend: "Samedi et dimanche : le matin seulement, avant 13 h.", tBefore1: "avant 13 h", suGo: "Envoyer", suGoing: "Envoi...", suThanksH: "Merci !", suThanks: (p) => `Le professeur a bien reçu votre demande et vous contacte bientôt au ${p}.`, suLastH: "Un dernier geste", suLast: "Envoyez ce message au professeur sur WhatsApp pour terminer.", suAgain: "Inscrire une autre personne",
             suFor: "Pour qui ?", suChild: "Mon enfant", suMe: "Moi-même", suName: "Prénom", suAge: "Âge", suLevel: "Niveau",
             lvl_starter: "Débutant", lvl_elem: "Élémentaire", lvl_inter: "Intermédiaire", lvl_unknown: "Je ne sais pas",
-            suDays: "Jours qui vous arrangent", suTime: "Moment de la journée", tMorning: "Matin", tAfternoon: "Après-midi", tEvening: "Soir",
+            suDays: "Jours qui vous arrangent", suTime: "Moment, du lundi au vendredi", tMorning: "Matin", tAfternoon: "Après-midi", tEvening: "Soir",
             suMsg: "Message (facultatif)", suSend: "Envoyer sur WhatsApp", suNeedName: "Écrivez d'abord le prénom.",
             suNoContact: "Copiez ce message et envoyez-le au professeur sur WhatsApp.", suPreview: "Votre message",
             waHello: "Bonjour ! J'ai découvert Bright Minds et je voudrais un cours d'essai gratuit.", waStudent: "Élève", waYears: (n) => `${n} ans`,
@@ -1405,7 +1405,7 @@ var __rest = (this && this.__rest) || function (s, e) {
        A student's phone turns them on and leaves its address in push/{id}. When the teacher saves new homework, the teacher's
        own phone sends the notification through Firebase Cloud Messaging: there is no server. The sending key is a Firebase
        service account key that the teacher picks once; it lives only in the private data/users/{uid}/push. */
-    const DB_RULES = "rules_version = '2';\n// Reference copy. The live rules are in the Firebase console (Firestore, Rules), with the teacher's real\n// Google address in place of TEACHER_GOOGLE_ADDRESS. Never commit the real address: this repository is public.\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    function isTeacher() {\n      return request.auth != null\n        && request.auth.token.email_verified == true\n        && request.auth.token.email.lower() in ['TEACHER_GOOGLE_ADDRESS'];\n    }\n    // A student's voice note: only for a real student code, and only these fields.\n    function validVoice(d) {\n      return d.keys().hasOnly(['sid', 'code', 'name', 'group', 'title', 'lessonId', 'mime', 'secs', 'parts', 'at'])\n        && d.code is string && d.code.size() <= 10\n        && exists(/databases/$(database)/documents/students/$(d.code))\n        && get(/databases/$(database)/documents/students/$(d.code)).data.id == d.sid\n        && d.parts is int && d.parts >= 1 && d.parts <= 6\n        && d.secs is number && d.secs <= 180\n        && d.title is string && d.title.size() <= 200\n        && d.name is string && d.name.size() <= 120\n        && d.mime is string && d.mime.size() <= 40\n        && d.at is string && d.at.size() <= 40;\n    }\n    // A student's written homework answer: only for a real student code, and only these fields.\n    function validAnswer(d) {\n      return d.keys().hasOnly(['sid', 'code', 'name', 'group', 'title', 'lessonId', 'text', 'at'])\n        && d.code is string && d.code.size() <= 10\n        && exists(/databases/$(database)/documents/students/$(d.code))\n        && get(/databases/$(database)/documents/students/$(d.code)).data.id == d.sid\n        && d.text is string && d.text.size() > 0 && d.text.size() <= 2000\n        && d.title is string && d.title.size() <= 200\n        && d.lessonId is string && d.lessonId.size() <= 60\n        && d.name is string && d.name.size() <= 120\n        && d.group is string && d.group.size() <= 120\n        && d.at is string && d.at.size() <= 40;\n    }\n    function validPush(d) {\n      return d.keys().hasOnly(['sid', 'code', 'token', 'lang', 'at'])\n        && d.code is string && d.code.size() <= 10\n        && exists(/databases/$(database)/documents/students/$(d.code))\n        && get(/databases/$(database)/documents/students/$(d.code)).data.id == d.sid\n        && d.token is string && d.token.size() > 20 && d.token.size() <= 1000\n        && d.lang in ['en', 'fr']\n        && d.at is string && d.at.size() <= 40;\n    }\n    function validTort(code, d) {\n      return code.size() <= 10\n        && exists(/databases/$(database)/documents/students/$(code))\n        && get(/databases/$(database)/documents/students/$(code)).data.id == d.sid\n        && d.keys().hasOnly(['sid', 'days', 'sent', 'vocab', 'seen', 'at'])\n        && d.get('days', []) is list && d.get('days', []).size() <= 2000\n        && d.get('sent', []) is list && d.get('sent', []).size() <= 1000\n        && d.get('vocab', []) is list && d.get('vocab', []).size() <= 500\n        && d.get('seen', 0) is int && d.get('seen', 0) >= 0 && d.get('seen', 0) <= 10\n        && d.at is string && d.at.size() <= 40;\n    }\n    match /site/content {\n      allow read: if true;\n      allow write: if isTeacher();\n    }\n    match /students/{code} {\n      allow get: if true;\n      allow list, write: if isTeacher();\n    }\n    match /progress/{sid} {\n      allow get: if true;\n      allow list, write: if isTeacher();\n    }\n    match /voice/{vid} {\n      allow create: if isTeacher() || validVoice(request.resource.data);\n      allow read, update, delete: if isTeacher();\n      match /parts/{n} {\n        allow create: if n in ['0', '1', '2', '3', '4', '5']\n          && existsAfter(/databases/$(database)/documents/voice/$(vid))\n          && request.resource.data.keys().hasOnly(['d'])\n          && request.resource.data.d is string\n          && request.resource.data.d.size() <= 700000;\n        allow read, delete: if isTeacher();\n      }\n    }\n    match /answers/{aid} {\n      allow create: if isTeacher() || validAnswer(request.resource.data);\n      allow read, update, delete: if isTeacher();\n    }\n    // An anonymous count of the free trial's level tests: who it was for and the level, nothing else.\n    match /tests/{tid} {\n      allow create: if request.resource.data.keys().hasAll(['who', 'level', 'at'])\n        && request.resource.data.keys().hasOnly(['who', 'level', 'at'])\n        && request.resource.data.who in ['child', 'adult']\n        && request.resource.data.level in ['starter', 'elem', 'inter']\n        && request.resource.data.at is string && request.resource.data.at.size() <= 40;\n      allow read, delete: if isTeacher();\n    }\n    // A phone that asked for homework notifications: only for a real student code, and only these fields.\n    // Nobody but the teacher can read them; the random id is known only to that phone, so it can turn them off.\n    match /push/{pid} {\n      allow create, update: if isTeacher() || validPush(request.resource.data);\n      allow delete: if pid.size() >= 20;\n      allow read: if isTeacher();\n    }\n    // A student's tortoise (leaves and days of practice), kept under their code so it follows them to a new phone.\n    match /tort/{code} {\n      allow get: if true;\n      allow create, update: if isTeacher() || validTort(code, request.resource.data);\n      allow list, delete: if isTeacher();\n    }\n    match /data/users/{uid}/{rest=**} {\n      allow read, write: if isTeacher() && request.auth.uid == uid;\n    }\n  }\n}\n";
+    const DB_RULES = "rules_version = '2';\n// Reference copy. The live rules are in the Firebase console (Firestore, Rules), with the teacher's real\n// Google address in place of TEACHER_GOOGLE_ADDRESS. Never commit the real address: this repository is public.\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    function isTeacher() {\n      return request.auth != null\n        && request.auth.token.email_verified == true\n        && request.auth.token.email.lower() in ['TEACHER_GOOGLE_ADDRESS'];\n    }\n    // A student's voice note: only for a real student code, and only these fields.\n    function validVoice(d) {\n      return d.keys().hasOnly(['sid', 'code', 'name', 'group', 'title', 'lessonId', 'mime', 'secs', 'parts', 'at'])\n        && d.code is string && d.code.size() <= 10\n        && exists(/databases/$(database)/documents/students/$(d.code))\n        && get(/databases/$(database)/documents/students/$(d.code)).data.id == d.sid\n        && d.parts is int && d.parts >= 1 && d.parts <= 6\n        && d.secs is number && d.secs <= 180\n        && d.title is string && d.title.size() <= 200\n        && d.name is string && d.name.size() <= 120\n        && d.mime is string && d.mime.size() <= 40\n        && d.at is string && d.at.size() <= 40;\n    }\n    // A student's written homework answer: only for a real student code, and only these fields.\n    function validAnswer(d) {\n      return d.keys().hasOnly(['sid', 'code', 'name', 'group', 'title', 'lessonId', 'text', 'at'])\n        && d.code is string && d.code.size() <= 10\n        && exists(/databases/$(database)/documents/students/$(d.code))\n        && get(/databases/$(database)/documents/students/$(d.code)).data.id == d.sid\n        && d.text is string && d.text.size() > 0 && d.text.size() <= 2000\n        && d.title is string && d.title.size() <= 200\n        && d.lessonId is string && d.lessonId.size() <= 60\n        && d.name is string && d.name.size() <= 120\n        && d.group is string && d.group.size() <= 120\n        && d.at is string && d.at.size() <= 40;\n    }\n    function validPush(d) {\n      return d.keys().hasOnly(['sid', 'code', 'token', 'lang', 'at'])\n        && d.code is string && d.code.size() <= 10\n        && exists(/databases/$(database)/documents/students/$(d.code))\n        && get(/databases/$(database)/documents/students/$(d.code)).data.id == d.sid\n        && d.token is string && d.token.size() > 20 && d.token.size() <= 1000\n        && d.lang in ['en', 'fr']\n        && d.at is string && d.at.size() <= 40;\n    }\n    function validSignup(d) {\n      return d.keys().hasOnly(['who', 'name', 'age', 'phone', 'level', 'tested', 'where', 'days', 'time', 'msg', 'lang', 'at'])\n        && d.who in ['child', 'adult']\n        && d.name is string && d.name.size() > 0 && d.name.size() <= 80\n        && d.age is string && d.age.size() <= 3\n        && d.phone is string && d.phone.size() >= 8 && d.phone.size() <= 30\n        && d.level in ['', 'starter', 'elem', 'inter']\n        && d.tested is bool\n        && d.where in ['school', 'home', 'online']\n        && d.days is list && d.days.size() <= 7 && d.days.hasOnly([0, 1, 2, 3, 4, 5, 6])\n        && d.time is list && d.time.size() <= 3 && d.time.hasOnly(['m', 'a', 'e'])\n        && d.msg is string && d.msg.size() <= 600\n        && d.lang in ['en', 'fr']\n        && d.at is string && d.at.size() <= 40;\n    }\n    function validTort(code, d) {\n      return code.size() <= 10\n        && exists(/databases/$(database)/documents/students/$(code))\n        && get(/databases/$(database)/documents/students/$(code)).data.id == d.sid\n        && d.keys().hasOnly(['sid', 'days', 'sent', 'vocab', 'seen', 'at'])\n        && d.get('days', []) is list && d.get('days', []).size() <= 2000\n        && d.get('sent', []) is list && d.get('sent', []).size() <= 1000\n        && d.get('vocab', []) is list && d.get('vocab', []).size() <= 500\n        && d.get('seen', 0) is int && d.get('seen', 0) >= 0 && d.get('seen', 0) <= 10\n        && d.at is string && d.at.size() <= 40;\n    }\n    match /site/content {\n      allow read: if true;\n      allow write: if isTeacher();\n    }\n    match /students/{code} {\n      allow get: if true;\n      allow list, write: if isTeacher();\n    }\n    match /progress/{sid} {\n      allow get: if true;\n      allow list, write: if isTeacher();\n    }\n    match /voice/{vid} {\n      allow create: if isTeacher() || validVoice(request.resource.data);\n      allow read, update, delete: if isTeacher();\n      match /parts/{n} {\n        allow create: if n in ['0', '1', '2', '3', '4', '5']\n          && existsAfter(/databases/$(database)/documents/voice/$(vid))\n          && request.resource.data.keys().hasOnly(['d'])\n          && request.resource.data.d is string\n          && request.resource.data.d.size() <= 700000;\n        allow read, delete: if isTeacher();\n      }\n    }\n    match /answers/{aid} {\n      allow create: if isTeacher() || validAnswer(request.resource.data);\n      allow read, update, delete: if isTeacher();\n    }\n    // Someone signing up from the free trial. Anyone can send one, only the teacher can read them.\n    match /signups/{id} {\n      allow create: if validSignup(request.resource.data);\n      allow read, update, delete: if isTeacher();\n    }\n    // An anonymous count of the free trial's level tests: who it was for and the level, nothing else.\n    match /tests/{tid} {\n      allow create: if request.resource.data.keys().hasAll(['who', 'level', 'at'])\n        && request.resource.data.keys().hasOnly(['who', 'level', 'at'])\n        && request.resource.data.who in ['child', 'adult']\n        && request.resource.data.level in ['starter', 'elem', 'inter']\n        && request.resource.data.at is string && request.resource.data.at.size() <= 40;\n      allow read, delete: if isTeacher();\n    }\n    // A phone that asked for homework notifications: only for a real student code, and only these fields.\n    // Nobody but the teacher can read them; the random id is known only to that phone, so it can turn them off.\n    match /push/{pid} {\n      allow create, update: if isTeacher() || validPush(request.resource.data);\n      allow delete: if pid.size() >= 20;\n      allow read: if isTeacher();\n    }\n    // A student's tortoise (leaves and days of practice), kept under their code so it follows them to a new phone.\n    match /tort/{code} {\n      allow get: if true;\n      allow create, update: if isTeacher() || validTort(code, request.resource.data);\n      allow list, delete: if isTeacher();\n    }\n    match /data/users/{uid}/{rest=**} {\n      allow read, write: if isTeacher() && request.auth.uid == uid;\n    }\n  }\n}\n";
     const PUSH_SDK = "https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js";
     const pushOk = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
     const pushState = () => { const p = ls.get("bm:push", {}) || {}; return { id: p.id || "", on: p.on || {} }; };
@@ -1610,7 +1610,7 @@ var __rest = (this && this.__rest) || function (s, e) {
         const [need, setNeed] = useState(false);
         const [copied, setCopied] = useState(false);
         const [err, setErr] = useState("");
-        const look = () => FB.db.collection("tort").limit(1).get({ source: "server" }).then(() => false, (e) => e.code === "permission-denied");
+        const look = () => FB.db.collection("signups").limit(1).get({ source: "server" }).then(() => false, (e) => e.code === "permission-denied");
         useEffect(() => { let on = true; look().then((x) => on && setNeed(x)); return () => { on = false; }; }, []);
         if (!need)
             return null;
@@ -1623,10 +1623,10 @@ var __rest = (this && this.__rest) || function (s, e) {
                 return;
             }
             setNeed(false);
-            flash("Done. Your students' tortoises are saved.");
+            flash("Done. Sign-ups now come to your app.");
         };
         return (React.createElement("div", { className: "one-step" },
-            React.createElement("p", { className: "one-step-n" }, "Save your students' tortoises"),
+            React.createElement("p", { className: "one-step-n" }, "Get sign-ups in your app"),
             !copied ? (React.createElement(React.Fragment, null,
                 React.createElement("p", null, "One time only, about a minute. First, copy the new rules."),
                 React.createElement("button", { className: "btn", onClick: copy }, "Copy"))) : (React.createElement(React.Fragment, null,
@@ -1712,15 +1712,15 @@ var __rest = (this && this.__rest) || function (s, e) {
                 setErr("Your phone didn't let me copy. Close Bright Minds, open it again, and tap Copy once more.");
         };
         return (React.createElement("div", { className: "ans-alerts" },
-            React.createElement("p", { className: "sub-h", style: { marginTop: 18 } }, "When a student sends homework"),
+            React.createElement("p", { className: "sub-h", style: { marginTop: 18 } }, "When a student sends homework or someone signs up"),
             live && seen ? (React.createElement("p", { className: "note" },
-                "On for this phone. You get a notification after a student sends an answer. It can take up to an hour or so, from 6 in the morning to 11 at night. Last check: ",
+                "On for this phone. You get a notification after a student sends an answer or someone signs up. It can take up to an hour or so, from 6 in the morning to 11 at night. Last check: ",
                 React.createElement("strong", null,
                     fmtDate(isoOf(seen)),
                     ", ",
                     seen.toTimeString().slice(0, 5)))) : !live ? (React.createElement("div", { className: "one-step" },
                 React.createElement("p", { className: "one-step-n" }, seen ? "One tap" : "Step 1 of 2"),
-                React.createElement("p", null, "Get a notification on this phone when a student sends homework."),
+                React.createElement("p", null, "Get a notification on this phone when a student sends homework or someone signs up."),
                 React.createElement("button", { className: "btn", onClick: start, disabled: busy }, busy ? "Turning on..." : "Turn on"))) : sent ? (React.createElement("div", { className: "one-step" },
                 React.createElement("p", { className: "one-step-n" }, "Almost there"),
                 React.createElement("p", null, "Waiting for the first check. It can take an hour or so, and you can close the app."),
@@ -6751,7 +6751,7 @@ Homework: (the task)`;
                 n("level", "elem"),
                 " \u00B7 Intermediate ",
                 n("level", "inter"))),
-            React.createElement("p", { className: "hint" }, "Counted without names, at most once a day per phone. To know who, they send you the sign-up form on WhatsApp.")));
+            React.createElement("p", { className: "hint" }, "Counted without names, at most once a day per phone. People who sign up show on Today, under New sign-ups.")));
     }
     /* Classes and prices, and groups with open spots: shared by the free trial and the #join page. */
     /* onPick: the trial's Discover page shows the prices as cards that open the sign-up */
@@ -6926,6 +6926,19 @@ Homework: (the task)`;
                 t("testListen")),
             React.createElement("div", { className: "lt-opts" + (q.pics ? " pics" : "") }, q.opts.map((o, k) => (React.createElement("button", { key: k, type: "button", lang: "en", className: "lt-opt" + (picked !== null && k === q.ans ? " is-right" : "") + (picked === k && k !== q.ans ? " is-wrong" : ""), onClick: () => choose(k) }, o))))));
     }
+    /* When the teacher is free (their words, 28 Dec 2026): Monday to Friday from 3:30 pm, or earlier only at the student's home;
+       Saturday and Sunday only in the morning, before 1 pm. m, a, e are morning, afternoon and evening, Monday to Friday. */
+    const slotsFor = (where) => (where === "home" ? ["m", "a", "e"] : ["a", "e"]);
+    const slotName = (k, where, T) => (k === "m" ? T.tMorning : k === "e" ? T.tEvening : where === "home" ? T.tAfternoon : T.tFrom);
+    function whenText(x, lang) {
+        const T = STR[lang], low = (v) => (lang === "fr" ? v.toLowerCase() : v);
+        const names = (list) => list.map((k) => low(cap(DAYS[lang][k]))).join(", ");
+        const days = arr(x.days).slice().sort((a, b) => a - b), week = days.filter((k) => k < 5), end = days.filter((k) => k > 4);
+        const times = slotsFor(x.where).filter((k) => arr(x.time).includes(k)).map((k) => slotName(k, x.where, T).replace(/^./, (c) => c.toLowerCase())).join(", ");
+        const colon = lang === "fr" ? " : " : ": ";
+        return [week.length ? names(week) + (times ? colon + times : "") : end.length ? "" : times, end.length ? names(end) + colon + T.tBefore1 : ""].filter(Boolean).join(" · ");
+    }
+    const placeOf = (where, T) => (where === "home" ? T.plHome : where === "online" ? T.plOnline : T.plSchool);
     function TrialSignup({ join, pay, schedule, counts, startTest = false, onTestDone = null }) {
         const { t, lang } = useT();
         const contact = join.contact || pay.whatsapp;
@@ -6933,13 +6946,15 @@ Homework: (the task)`;
         const [lvl, setLvl] = useState(savedLevel);
         const [form, setForm] = useState(() => {
             const r = savedLevel();
-            return { who: r && r.who === "adult" ? "adult" : "child", name: "", age: "", level: r ? r.level : "", days: [], time: [], msg: "" };
+            return { who: r && r.who === "adult" ? "adult" : "child", name: "", age: "", level: r ? r.level : "", phone: "", where: "school", days: [], time: [], msg: "" };
         });
         const [err, setErr] = useState("");
         const set = (k, v) => setForm((f) => (Object.assign(Object.assign({}, f), { [k]: v })));
         const flip = (k, v) => setForm((f) => (Object.assign(Object.assign({}, f), { [k]: f[k].includes(v) ? f[k].filter((x) => x !== v) : [...f[k], v] })));
         const dayName = (k) => cap(DAYS[lang][k]);
-        const times = [["m", t("tMorning")], ["a", t("tAfternoon")], ["e", t("tEvening")]];
+        const T = STR[lang];
+        const [state, setState] = useState("form"); // form, busy, sent, or wa when it couldn't be saved
+        const onlyWeekend = form.days.length > 0 && form.days.every((k) => k > 4);
         const lines = [t("waHello")];
         if (form.name.trim()) {
             const bits = [form.name.trim()];
@@ -6949,20 +6964,57 @@ Homework: (the task)`;
         }
         if (form.level)
             lines.push(`${t("waLevel")}${lang === "fr" ? " : " : ": "}${t("lvl_" + form.level)}${lvl && lvl.level === form.level ? " " + t("waFromTest") : ""}`);
-        const when = [form.days.slice().sort((x, y) => x - y).map((k) => (lang === "fr" ? DAYS.fr[k].toLowerCase() : dayName(k))).join(", "), times.filter(([k]) => form.time.includes(k)).map(([, l]) => l.toLowerCase()).join(", ")].filter(Boolean).join(" · ");
+        const when = whenText(form, lang);
+        lines.push(`${T.suPhone.replace(" (WhatsApp)", "")}${lang === "fr" ? " : " : ": "}${form.phone.trim()}`, placeOf(form.where, T));
         if (when)
             lines.push(`${t("waWhen")}${lang === "fr" ? " : " : ": "}${when}`);
         if (form.msg.trim())
             lines.push(form.msg.trim());
         const text = lines.join("\n");
-        const send = (e) => { if (!form.name.trim()) {
-            e.preventDefault();
-            setErr(t("suNeedName"));
-        } };
+        /* saved for the teacher (Today, New sign-ups). If that fails, the same details go by WhatsApp, so no one is lost. */
+        const send = () => {
+            if (!form.name.trim()) {
+                setErr(t("suNeedName"));
+                return;
+            }
+            const digits = form.phone.replace(/\D/g, "");
+            if (digits.length < 8 || digits.length > 15) {
+                setErr(t("suNeedPhone"));
+                return;
+            }
+            setErr("");
+            setState("busy");
+            const time = onlyWeekend ? [] : slotsFor(form.where).filter((k) => form.time.includes(k));
+            const rec = { who: form.who, name: form.name.trim().slice(0, 80), age: form.age, phone: form.phone.trim().slice(0, 30), level: form.level, tested: !!(lvl && form.level && lvl.level === form.level),
+                where: form.where, days: form.days.slice().sort((x, y) => x - y), time, msg: form.msg.trim().slice(0, 600), lang, at: new Date().toISOString() };
+            let done;
+            try {
+                done = within(FB.db.collection("signups").doc().set(rec), 15000);
+            }
+            catch (e) {
+                done = Promise.reject(e);
+            }
+            done.then(() => setState("sent"), () => setState("wa")).then(() => window.scrollTo(0, 0));
+        };
         if (testing) {
             return (React.createElement("section", null,
                 React.createElement("h2", { className: "h" }, t("discTest")),
                 React.createElement(LevelTest, { onFinish: onTestDone, onCancel: () => setTesting(false), onUse: (r) => { setLvl(r); setForm((f) => (Object.assign(Object.assign({}, f), { who: r.who, level: r.level }))); setTesting(false); window.scrollTo(0, 0); } })));
+        }
+        if (state === "sent" || state === "wa") {
+            const again = () => { setForm((f) => (Object.assign(Object.assign({}, f), { name: "", age: "", msg: "" }))); setState("form"); };
+            return (React.createElement("section", null,
+                React.createElement("div", { className: "panel result su-done", role: "status" },
+                    React.createElement("p", { className: "game-big", "aria-hidden": "true" }, state === "sent" ? "🎉" : "💬"),
+                    React.createElement("h2", { className: "h" }, t(state === "sent" ? "suThanksH" : "suLastH")),
+                    React.createElement("p", null, state === "sent" ? t("suThanks", form.phone.trim().replace(/\s+/g, "\u00a0")) : contact ? t("suLast") : t("suNoContact"))),
+                state === "wa" && React.createElement("p", { className: "su-preview" }, text),
+                state === "wa" && (contact
+                    ? React.createElement("a", { className: "btn su-send", href: waLink(contact, text), target: "_blank", rel: "noopener noreferrer" },
+                        React.createElement(Icon, { name: "chat", size: 18 }),
+                        t("suSend"))
+                    : React.createElement(CopyButton, { text: text, label: t("suSend"), caption: t("copy") })),
+                state === "sent" && React.createElement("button", { className: "btn ghost", onClick: again }, t("suAgain"))));
         }
         return (React.createElement("section", null,
             React.createElement("h2", { className: "h" }, t("signupH")),
@@ -6983,27 +7035,26 @@ Homework: (the task)`;
                         React.createElement("input", { id: "su-name", className: "inp", value: form.name, autoComplete: "given-name", onChange: (e) => { set("name", e.target.value); setErr(""); } })),
                     React.createElement(Field, { label: t("suAge") },
                         React.createElement("input", { id: "su-age", className: "inp", type: "number", inputMode: "numeric", min: "2", max: "99", value: form.age, onChange: (e) => set("age", e.target.value.replace(/\D/g, "").slice(0, 2)) }))),
+                React.createElement(Field, { label: t("suPhone") },
+                    React.createElement("input", { id: "su-phone", className: "inp", type: "tel", inputMode: "tel", autoComplete: "tel", maxLength: 30, value: form.phone, placeholder: "07 00 00 00 00", onChange: (e) => { set("phone", e.target.value); setErr(""); } })),
                 React.createElement("div", { className: "field" },
                     React.createElement("span", { id: "su-level" }, t("suLevel")),
                     React.createElement("div", { className: "chip-pick", role: "group", "aria-labelledby": "su-level" }, ["starter", "elem", "inter", ""].map((l) => React.createElement("button", { key: l || "x", type: "button", "aria-pressed": form.level === l, onClick: () => set("level", l) }, t(l ? "lvl_" + l : "lvl_unknown"))))),
                 React.createElement("div", { className: "field" },
-                    React.createElement("span", { id: "su-days" }, t("suDays")),
-                    React.createElement("div", { className: "chip-pick", role: "group", "aria-labelledby": "su-days" }, [0, 1, 2, 3, 4, 5, 6].map((k) => React.createElement("button", { key: k, type: "button", "aria-pressed": form.days.includes(k), onClick: () => flip("days", k) }, dayName(k))))),
+                    React.createElement("span", { id: "su-where" }, t("suWhere")),
+                    React.createElement("div", { className: "chip-pick", role: "group", "aria-labelledby": "su-where" }, ["school", "home", "online"].map((k) => React.createElement("button", { key: k, type: "button", "aria-pressed": form.where === k, onClick: () => set("where", k) }, placeOf(k, T))))),
                 React.createElement("div", { className: "field" },
+                    React.createElement("span", { id: "su-days" }, t("suDays")),
+                    React.createElement("div", { className: "chip-pick", role: "group", "aria-labelledby": "su-days" }, [0, 1, 2, 3, 4, 5, 6].map((k) => React.createElement("button", { key: k, type: "button", "aria-pressed": form.days.includes(k), onClick: () => flip("days", k) }, dayName(k)))),
+                    form.days.some((k) => k > 4) && React.createElement("p", { className: "hint", role: "status" }, t("tWeekend"))),
+                !onlyWeekend && React.createElement("div", { className: "field" },
                     React.createElement("span", { id: "su-time" }, t("suTime")),
-                    React.createElement("div", { className: "chip-pick", role: "group", "aria-labelledby": "su-time" }, times.map(([k, l]) => React.createElement("button", { key: k, type: "button", "aria-pressed": form.time.includes(k), onClick: () => flip("time", k) }, l)))),
+                    React.createElement("div", { className: "chip-pick", role: "group", "aria-labelledby": "su-time" }, slotsFor(form.where).map((k) => React.createElement("button", { key: k, type: "button", "aria-pressed": form.time.includes(k), onClick: () => flip("time", k) }, slotName(k, form.where, T))))),
                 React.createElement(Field, { label: t("suMsg") },
-                    React.createElement("textarea", { id: "su-msg", className: "inp", value: form.msg, onChange: (e) => set("msg", e.target.value) })),
-                React.createElement("p", { className: "muted small su-preview-h" }, t("suPreview")),
-                React.createElement("p", { className: "su-preview" }, text),
+                    React.createElement("textarea", { id: "su-msg", className: "inp", maxLength: 600, value: form.msg, onChange: (e) => set("msg", e.target.value) })),
                 err && React.createElement("p", { className: "err", role: "alert" }, err),
-                contact
-                    ? React.createElement("a", { className: "btn su-send", href: waLink(contact, text), target: "_blank", rel: "noopener noreferrer", onClick: send },
-                        React.createElement(Icon, { name: "chat", size: 18 }),
-                        t("suSend"))
-                    : React.createElement(React.Fragment, null,
-                        React.createElement("p", { className: "hint" }, t("suNoContact")),
-                        React.createElement(CopyButton, { text: text, label: t("suSend"), caption: t("copy") }))),
+                React.createElement("button", { className: "btn su-send", onClick: send, disabled: state === "busy" }, t(state === "busy" ? "suGoing" : "suGo")),
+                React.createElement("p", { className: "hint su-private" }, t("suPrivate"))),
             (join.offers.length > 0 || join.groups.length > 0) && (React.createElement(React.Fragment, null,
                 React.createElement("h2", { className: "h" }, t("classesPrices")),
                 React.createElement(JoinOffers, { join: join, schedule: schedule, counts: counts })))));
@@ -7479,9 +7530,56 @@ Homework: (the task)`;
                     "Payments, code and report"))));
     }
     /* ---------- Today: the teacher's home screen ---------- */
-    function TodayTeacher({ people, groups, view, records, plansH, hw, voiceList, money, pay, db, userId, flash, onFile, onGo }) {
+    /* People who filled in the free trial's sign-up form (signups/{id}): only the teacher can read them. */
+    function SignupsTeacher({ list, flash, onBack }) {
+        const T = STR.en;
+        const save = (x, done) => FB.db.doc("signups/" + x.id).update({ done }).catch(() => flash("That didn't save. Check your connection and try again."));
+        const hello = (x) => (x.lang === "fr"
+            ? `Bonjour ! C'est le professeur de Bright Minds. Merci pour ${x.who === "adult" ? "votre inscription" : `l'inscription de ${x.name}`} ! Quand voulez-vous faire le cours d'essai gratuit ?`
+            : `Hello! This is the teacher from Bright Minds. Thank you for signing up${x.who === "adult" ? "" : ` ${x.name}`}! When would you like the free trial class?`);
+        const sorted = [...list].sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0) || String(b.at || "").localeCompare(String(a.at || "")));
+        return (React.createElement("section", null,
+            React.createElement("button", { className: "back-link", onClick: onBack },
+                React.createElement(Icon, { name: "left" }),
+                "Today"),
+            React.createElement("h2", { className: "h today-title" }, "Sign-ups"),
+            sorted.length === 0 && React.createElement("p", { className: "hint" }, "Nobody has signed up yet. When someone does, they show here."),
+            React.createElement("ul", { className: "signups" }, sorted.map((x) => {
+                const at = x.at ? new Date(x.at) : null;
+                const when = whenText(x, "en");
+                return (React.createElement("li", { key: x.id, className: "file-card" + (x.done ? " is-done" : "") },
+                    React.createElement("div", { className: "h-row" },
+                        React.createElement("h3", { className: "row-title" },
+                            x.name,
+                            x.age ? `, ${x.age}` : ""),
+                        !x.done && React.createElement("span", { className: "new-chip" }, "New")),
+                    React.createElement("p", { className: "su-phone sel" }, x.phone),
+                    React.createElement("p", { className: "row-sub" }, [x.who === "adult" ? "Adult" : "Child", x.level ? T["lvl_" + x.level] + (x.tested ? " (test)" : "") : "Level not known", placeOf(x.where, T)].join(" · ")),
+                    when && React.createElement("p", { className: "row-sub" }, when),
+                    x.msg && React.createElement("p", { className: "su-msg" },
+                        "\u201C",
+                        x.msg,
+                        "\u201D"),
+                    at && React.createElement("p", { className: "muted small" },
+                        "Signed up ",
+                        fmtDate(isoOf(at)),
+                        ", ",
+                        at.toTimeString().slice(0, 5),
+                        x.lang === "fr" ? ", in French" : ""),
+                    React.createElement("div", { className: "pay-actions" },
+                        React.createElement("a", { className: "btn sm", href: waLink(x.phone, hello(x)), target: "_blank", rel: "noopener noreferrer" },
+                            React.createElement(Icon, { name: "chat", size: 16 }),
+                            "WhatsApp"),
+                        React.createElement("a", { className: "btn ghost sm", href: "tel:" + String(x.phone).replace(/[^\d+]/g, "") }, "Call"),
+                        React.createElement("button", { className: "btn ghost sm", "aria-pressed": !!x.done, onClick: () => save(x, !x.done) },
+                            React.createElement(Icon, { name: "check", size: 16 }),
+                            x.done ? "Contacted" : "Mark contacted"),
+                        React.createElement(ConfirmButton, { onConfirm: () => FB.db.doc("signups/" + x.id).delete().then(() => flash("Sign-up deleted."), () => flash("That didn't delete. Try again.")) }))));
+            }))));
+    }
+    function TodayTeacher({ signups = [], start = null, people, groups, view, records, plansH, hw, voiceList, money, pay, db, userId, flash, onFile, onGo }) {
         const [logFor, setLogFor] = useState(null);
-        const [mode, setMode] = useState("home");
+        const [mode, setMode] = useState(start || "home");
         const [open, setOpen] = useState(null);
         const [hwOpen, setHwOpen] = useState(null);
         const [skipped, setSkipped] = useState(() => ls.get("bm:skipLog", []) || []);
@@ -7508,6 +7606,8 @@ Homework: (the task)`;
         const rows = money.ready && records.ready ? people.map((r) => (Object.assign(Object.assign({}, r), studentPack(r, money.fees, records.payments, records.taken, [], (money.rewards || {})[r.id])))) : [];
         const toPay = rows.filter((r) => r.fee > 0 && r.owed > 0).sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
         const go = (m) => { setMode(m); setLogFor(null); window.scrollTo(0, 0); };
+        if (mode === "signups")
+            return React.createElement(SignupsTeacher, { list: signups, flash: flash, onBack: () => go("home") });
         if (mode === "messages")
             return React.createElement(FamilyMessages, { people: people, groups: groups, schedule: schedule, changes: changes, lessons: lessons, hw: hw, voiceList: voiceList, onBack: () => go("home") });
         const classCard = (o) => {
@@ -7622,14 +7722,16 @@ Homework: (the task)`;
                             React.createElement("span", { className: "row-title" }, r.name),
                             React.createElement("span", { className: "row-sub" }, owedText(r))),
                         r.phone ? React.createElement(WaButton, { phone: r.phone, text: reminderText(r, pay), ghost: true }, "Remind") : React.createElement(CopyButton, { text: reminderText(r, pay), label: `Copy a reminder for ${r.name}`, caption: "Copy" }))))))) : React.createElement("p", { className: "hint" }, "Everyone has paid.")));
+        const newSignups = signups.filter((x) => !x.done).length;
         const jobs = [
+            newSignups > 0 && { id: "signups", pic: "🙋", label: "New sign-ups", n: newSignups },
             unlogged.length > 0 && { id: "log", pic: "📝", label: "Classes to log", n: unlogged.length },
             newVoice > 0 && { id: "answers", pic: "🎧", label: "New answers", n: newVoice },
             hwWaiting.length > 0 && { id: "homework", pic: "📚", label: "Homework to check", n: hwWaiting.length },
             toPay.length > 0 && { id: "pay", pic: "💰", label: "Still to pay", n: toPay.length },
             { id: "messages", pic: "💬", label: "Message families" },
         ].filter(Boolean);
-        const JOB_TINT = { log: 5, answers: 4, homework: 0, pay: 3, messages: 2 };
+        const JOB_TINT = { signups: 1, log: 5, answers: 4, homework: 0, pay: 3, messages: 2 };
         return (React.createElement("section", null,
             React.createElement("h2", { className: "h today-title" }, "Today"),
             React.createElement("p", { className: "muted today-date" }, longDate(today)),
@@ -7751,6 +7853,7 @@ Homework: (the task)`;
                 React.createElement("h1", { className: "welcome-title" }, "Bright Minds"),
                 React.createElement("p", { className: "welcome-sub" }, text))));
     }
+    const NOTIFY_OPENS = ["homework", "answers", "signups"];
     /* ---------- app ---------- */
     function App() {
         const [role, setRole] = useState(() => ls.get("bm:role"));
@@ -7787,6 +7890,8 @@ Homework: (the task)`;
         const progressAll = useCollectionMap("progress", isTeacher);
         const rewardsBy = useMemo(() => Object.fromEntries(Object.entries(progressAll.map).map(([sid, d]) => [sid, rewardsOf(d)])), [progressAll.map]);
         const tortAll = useCollectionMap("tort", isTeacher);
+        const signupAll = useCollectionMap("signups", isTeacher);
+        const signups = useMemo(() => Object.values(signupAll.map), [signupAll.map]);
         const tortFor = useMemo(() => (isTeacher ? (r) => { const d = tortAll.map[r.code] || {}; return tortScore({ days: arr(d.days), sent: arr(d.sent), vocab: arr(d.vocab) }, progressAll.map[r.id]); } : null), [isTeacher, tortAll.map, progressAll.map]);
         const voiceAll = useCollectionMap("voice", isTeacher);
         const answersAll = useCollectionMap("answers", isTeacher);
@@ -7810,11 +7915,19 @@ Homework: (the task)`;
         }, []);
         /* brightmindsci.github.io/#essai (or #try) opens the free trial straight away, for links in ads.
            A student who already has a code, or the teacher, keeps their own view. */
-        /* a tap on a notification opens Homework */
+        /* a tap on a notification opens Homework, Answers or Sign-ups */
         useEffect(() => {
             const go = (what) => {
-                if ((ls.get("bm:role") === "teacher") !== (what === "answers"))
+                if ((ls.get("bm:role") === "teacher") !== (what !== "homework"))
                     return;
+                if (what === "signups") {
+                    setFileOf(null);
+                    setBizOpen(false);
+                    setJump({ today: "signups", at: Date.now() });
+                    setTab("today");
+                    window.scrollTo(0, 0);
+                    return;
+                }
                 if (what === "answers") {
                     setFileOf(null);
                     setBizOpen(false);
@@ -7826,14 +7939,14 @@ Homework: (the task)`;
                 window.scrollTo(0, 0);
             };
             const hash = window.location.hash.slice(1);
-            if (hash === "homework" || hash === "answers") {
+            if (NOTIFY_OPENS.includes(hash)) {
                 try {
                     history.replaceState(null, "", window.location.pathname + window.location.search);
                 }
                 catch (e) { /* ignore */ }
                 go(hash);
             }
-            const onMsg = (e) => { if (e.data && (e.data.open === "homework" || e.data.open === "answers"))
+            const onMsg = (e) => { if (e.data && NOTIFY_OPENS.includes(e.data.open))
                 go(e.data.open); };
             if (!navigator.serviceWorker)
                 return undefined;
@@ -8103,7 +8216,7 @@ Homework: (the task)`;
             if (current === "today")
                 screen = (React.createElement(React.Fragment, null,
                     React.createElement(RulesUpdate, { user: user, flash: flash }),
-                    React.createElement(TodayTeacher, { people: people, groups: groups, view: view, records: records, plansH: plansH, hw: hwChecks, voiceList: handIns, money: Object.assign(Object.assign({}, moneyNow), { rewards: rewardsBy }), pay: view.pay, db: db, userId: userId, flash: flash, onFile: openFile, onGo: goTab })));
+                    React.createElement(TodayTeacher, { key: jump && jump.today ? "today-" + (jump.at || "") : "today", start: jump && jump.today, signups: signups, people: people, groups: groups, view: view, records: records, plansH: plansH, hw: hwChecks, voiceList: handIns, money: Object.assign(Object.assign({}, moneyNow), { rewards: rewardsBy }), pay: view.pay, db: db, userId: userId, flash: flash, onFile: openFile, onGo: goTab })));
             else if (current === "classes")
                 screen = (React.createElement(React.Fragment, null,
                     React.createElement(NoticesTeacher, { notices: view.notices, groups: groups, saveNotices: saveContent("notices"), flash: flash }),
@@ -8111,7 +8224,12 @@ Homework: (the task)`;
             else if (current === "lessons")
                 screen = React.createElement(LessonsTeacher, { key: jump ? JSON.stringify(jump) : "lessons", start: jump && jump.lessons, lessons: view.lessons, groups: groups, saveLessons: saveContent("lessons"), flash: flash, db: db, userId: userId, roster: roster, people: people, voiceNotes: handInMap, progressMap: progressAll.map, plansH: plansH, hw: hwChecks, openDeck: openDeck, setOpenDeck: setOpenDeck, saveRoster: saveRoster, settings: content.settings, saveSettings: saveContent("settings") });
             else
-                screen = (React.createElement(StudentsTeacher, { roster: roster, saveRoster: saveRoster, pay: view.pay, savePay: saveContent("pay"), settings: view.settings, saveSettings: saveContent("settings"), lessons: view.lessons, decks: view.decks, schedule: view.schedule, changes: view.changes, places: bizH.biz.places, downloads: downloads, teacherName: bizH.biz.teacher.name || view.pay.accountName, money: Object.assign(Object.assign({}, moneyNow), { rewards: rewardsBy }), records: records, flash: flash, startOpen: jump && jump.openId, onFile: openFile, key: jump && jump.openId ? "open-" + jump.openId : "students" }));
+                screen = (React.createElement(React.Fragment, null,
+                    signups.length > 0 && React.createElement("button", { className: "btn ghost sm signups-link", onClick: () => goTab("today", { today: "signups", at: Date.now() }) },
+                        "\uD83D\uDE4B Sign-ups (",
+                        signups.length,
+                        ")"),
+                    React.createElement(StudentsTeacher, { roster: roster, saveRoster: saveRoster, pay: view.pay, savePay: saveContent("pay"), settings: view.settings, saveSettings: saveContent("settings"), lessons: view.lessons, decks: view.decks, schedule: view.schedule, changes: view.changes, places: bizH.biz.places, downloads: downloads, teacherName: bizH.biz.teacher.name || view.pay.accountName, money: Object.assign(Object.assign({}, moneyNow), { rewards: rewardsBy }), records: records, flash: flash, startOpen: jump && jump.openId, onFile: openFile, key: jump && jump.openId ? "open-" + jump.openId : "students" })));
         }
         else {
             const st = view.settings.showStatus ? meR.st : null;
