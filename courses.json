@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24",
+ "updated": "2026-12-28",
  "courses": [
   {
    "id": "kids-20",
@@ -3378,6 +3378,282 @@
     }
    ],
    "titleFr": "Verbes réguliers 23–44"
+  },
+  {
+   "id": "wl-prepositions-place",
+   "title": "Prepositions of place",
+   "titleFr": "Les prépositions de lieu",
+   "kind": "prepositions",
+   "about": "Where things are",
+   "cards": [
+    {
+     "en": "in",
+     "fr": "dans",
+     "ex": "The cat is in the box."
+    },
+    {
+     "en": "on",
+     "fr": "sur",
+     "ex": "The book is on the table."
+    },
+    {
+     "en": "under",
+     "fr": "sous",
+     "ex": "The ball is under the chair."
+    },
+    {
+     "en": "next to",
+     "fr": "à côté de",
+     "ex": "The school is next to the market."
+    },
+    {
+     "en": "between",
+     "fr": "entre",
+     "ex": "The bank is between the school and the market."
+    },
+    {
+     "en": "behind",
+     "fr": "derrière",
+     "ex": "The dog is behind the door."
+    },
+    {
+     "en": "in front of",
+     "fr": "devant",
+     "ex": "The car is in front of the house."
+    },
+    {
+     "en": "near",
+     "fr": "près de",
+     "ex": "We live near the beach."
+    },
+    {
+     "en": "above",
+     "fr": "au-dessus de",
+     "ex": "The lamp is above the table."
+    },
+    {
+     "en": "across from",
+     "fr": "en face de",
+     "ex": "The shop is across from the school."
+    },
+    {
+     "en": "inside",
+     "fr": "à l'intérieur de",
+     "ex": "The children are inside the house."
+    },
+    {
+     "en": "outside",
+     "fr": "à l'extérieur de",
+     "ex": "We wait outside the classroom."
+    }
+   ]
+  },
+  {
+   "id": "wl-prepositions-more",
+   "title": "More prepositions",
+   "titleFr": "Autres prépositions",
+   "kind": "prepositions",
+   "about": "Time, movement and everyday words",
+   "cards": [
+    {
+     "en": "at",
+     "fr": "à (une heure)",
+     "ex": "The class starts at five."
+    },
+    {
+     "en": "before",
+     "fr": "avant",
+     "ex": "Wash your hands before dinner."
+    },
+    {
+     "en": "after",
+     "fr": "après",
+     "ex": "We play after school."
+    },
+    {
+     "en": "during",
+     "fr": "pendant",
+     "ex": "Don't talk during the test."
+    },
+    {
+     "en": "until",
+     "fr": "jusqu'à",
+     "ex": "The shop is open until eight."
+    },
+    {
+     "en": "from",
+     "fr": "de",
+     "ex": "I come from Ivory Coast."
+    },
+    {
+     "en": "to",
+     "fr": "à, vers",
+     "ex": "I walk to school."
+    },
+    {
+     "en": "into",
+     "fr": "dans (en entrant)",
+     "ex": "She runs into the house."
+    },
+    {
+     "en": "out of",
+     "fr": "hors de",
+     "ex": "The cat jumps out of the box."
+    },
+    {
+     "en": "through",
+     "fr": "à travers",
+     "ex": "We walk through the park."
+    },
+    {
+     "en": "over",
+     "fr": "par-dessus",
+     "ex": "The horse jumps over the wall."
+    },
+    {
+     "en": "along",
+     "fr": "le long de",
+     "ex": "We walk along the beach."
+    },
+    {
+     "en": "with",
+     "fr": "avec",
+     "ex": "Come with me."
+    },
+    {
+     "en": "without",
+     "fr": "sans",
+     "ex": "I drink tea without sugar."
+    },
+    {
+     "en": "for",
+     "fr": "pour",
+     "ex": "This gift is for you."
+    },
+    {
+     "en": "about",
+     "fr": "au sujet de",
+     "ex": "The story is about a lion."
+    }
+   ]
+  },
+  {
+   "id": "wl-conjunctions-first",
+   "title": "First conjunctions",
+   "titleFr": "Premières conjonctions",
+   "kind": "conjunctions",
+   "about": "Small words that join two ideas",
+   "cards": [
+    {
+     "en": "and",
+     "fr": "et",
+     "ex": "I like rice and fish."
+    },
+    {
+     "en": "but",
+     "fr": "mais",
+     "ex": "I'm tired but happy."
+    },
+    {
+     "en": "or",
+     "fr": "ou",
+     "ex": "Do you want tea or juice?"
+    },
+    {
+     "en": "so",
+     "fr": "donc",
+     "ex": "It's raining, so I take an umbrella."
+    },
+    {
+     "en": "because",
+     "fr": "parce que",
+     "ex": "I eat because I'm hungry."
+    },
+    {
+     "en": "if",
+     "fr": "si",
+     "ex": "Call me if you're late."
+    },
+    {
+     "en": "when",
+     "fr": "quand",
+     "ex": "I sing when I'm happy."
+    },
+    {
+     "en": "while",
+     "fr": "pendant que",
+     "ex": "I read while she cooks."
+    }
+   ]
+  },
+  {
+   "id": "wl-conjunctions-more",
+   "title": "More conjunctions",
+   "titleFr": "Autres conjonctions",
+   "kind": "conjunctions",
+   "about": "For longer sentences",
+   "cards": [
+    {
+     "en": "although",
+     "fr": "bien que",
+     "ex": "We went out although it was late."
+    },
+    {
+     "en": "even if",
+     "fr": "même si",
+     "ex": "I'll go even if it rains."
+    },
+    {
+     "en": "unless",
+     "fr": "à moins que",
+     "ex": "We'll play unless it rains."
+    },
+    {
+     "en": "until",
+     "fr": "jusqu'à ce que",
+     "ex": "Wait here until I come back."
+    },
+    {
+     "en": "since",
+     "fr": "depuis que",
+     "ex": "We've been friends since we were children."
+    },
+    {
+     "en": "as soon as",
+     "fr": "dès que",
+     "ex": "Call me as soon as you arrive."
+    },
+    {
+     "en": "before",
+     "fr": "avant que",
+     "ex": "Finish your homework before you play."
+    },
+    {
+     "en": "after",
+     "fr": "après que",
+     "ex": "We can talk after you eat."
+    },
+    {
+     "en": "whereas",
+     "fr": "tandis que",
+     "ex": "I like tea, whereas she likes coffee."
+    },
+    {
+     "en": "so that",
+     "fr": "pour que",
+     "ex": "Speak slowly so that I can understand."
+    },
+    {
+     "en": "in case",
+     "fr": "au cas où",
+     "ex": "Take a jacket in case it's cold."
+    },
+    {
+     "en": "as long as",
+     "fr": "tant que",
+     "ex": "You can stay as long as you're quiet."
+    }
+   ]
   }
  ]
 }
