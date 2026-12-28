@@ -9,7 +9,8 @@ const root = __dirname + "/..";
 const out = root;
 
 // The app shows the teacher the database rules to paste in the Firebase console (Business, Settings).
-const src = fs.readFileSync(__dirname + "/app.jsx", "utf8").replace('"__RULES__"', () => JSON.stringify(fs.readFileSync(root + "/firestore.rules", "utf8")));
+const src = fs.readFileSync(__dirname + "/app.jsx", "utf8").replace('"__RULES__"', () => JSON.stringify(fs.readFileSync(root + "/firestore.rules", "utf8")))
+  .replace('"__NOTIFY__"', () => JSON.stringify(fs.readFileSync(__dirname + "/notify-script.js", "utf8")));
 const sf = ts.createSourceFile("app.jsx", src, ts.ScriptTarget.Latest, true, ts.ScriptKind.JSX);
 if (sf.parseDiagnostics.length) { console.error(sf.parseDiagnostics.map((d) => d.messageText + " @" + d.start).join("\n")); process.exit(1); }
 const js = ts.transpileModule(src, { compilerOptions: { jsx: ts.JsxEmit.React, target: ts.ScriptTarget.ES2017, module: ts.ModuleKind.None } }).outputText;

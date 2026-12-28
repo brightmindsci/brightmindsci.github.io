@@ -1163,6 +1163,7 @@ function useInstallPrompt() {
    own phone sends the notification through Firebase Cloud Messaging: there is no server. The sending key is a Firebase
    service account key that the teacher picks once; it lives only in the private data/users/{uid}/push. */
 const DB_RULES = "__RULES__";
+const NOTIFY_SCRIPT = "__NOTIFY__";
 const PUSH_SDK = "https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js";
 const pushOk = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 const pushState = () => { const p = ls.get("bm:push", {}) || {}; return { id: p.id || "", on: p.on || {} }; };
@@ -1355,7 +1356,56 @@ function RulesUpdate({ user, flash }) {
    (.github/workflows/homework-alert.yml) looks every few minutes. This turns it on for this phone and gives the key to GitHub. */
 const TEACHER_PHONE = { id: "teacher", code: "" };
 const REPO_SECRET = "https://github.com/brightmindsci/brightmindsci.github.io/settings/secrets/actions/new";
-function AnswerAlerts({ keyDoc, robot, onChange, flash }) {
+/* GitHub starts the job hours late at times (found on 28 Dec 2026), so the teacher can run the same check once a minute in their own
+   Google account: src/notify-script.js, copied with the key in it. The GitHub job stays as the backup; both mark what they told. */
+function FastAlerts({ password, google, onChange }) {
+  const [copied, setCopied] = useState(false);
+  const [waiting, setWaiting] = useState(false);
+  const [err, setErr] = useState("");
+  const again = useRef(onChange);
+  again.current = onChange;
+  const seen = google ? new Date(google) : null, runs = !!seen && Date.now() - seen < 40 * 60000;
+  useEffect(() => { if (!waiting || runs) return undefined; const id = setInterval(() => again.current(), 15000); return () => clearInterval(id); }, [waiting, runs]);
+  if (runs) return <p className="note">⚡ Fast alerts are on: about a minute. Last check: <strong>{seen.toTimeString().slice(0, 5)}</strong></p>;
+  const copy = async () => {
+    setErr("");
+    const ok = await copyText(NOTIFY_SCRIPT.replace(/__PROJECT__/g, CONFIG.firebase.projectId).replace("__KEY__", () => password));
+    setCopied(ok);
+    if (!ok) setErr("Your phone didn't let me copy. Close Bright Minds, open it again, and tap Copy once more.");
+  };
+  return (
+    <div className="one-step">
+      <p className="one-step-n">{seen ? "Fast alerts stopped. Turn them on again" : "Get alerts in about a minute"}</p>
+      {!copied ? (
+        <>
+          <p>One time only, about 3 minutes, easier on a computer. First, copy the code.</p>
+          <button className="btn" onClick={copy} disabled={!password}>{password ? "Copy" : "Loading..."}</button>
+        </>
+      ) : waiting ? (
+        <>
+          <p>Waiting for the first check...</p>
+          <button className="btn ghost sm" onClick={() => setWaiting(false)}>Show the steps again</button>
+        </>
+      ) : (
+        <>
+          <p className="copied-ok" role="status"><Icon name="check" size={18} />Copied</p>
+          <ol className="fast-steps">
+            <li>Open the page below. Delete everything in the big box, then paste.</li>
+            <li>Tap the <strong>Save</strong> picture 💾, then <strong>Run</strong> ▶.</li>
+            <li>Tap <strong>Review permissions</strong> and pick your Google account.</li>
+            <li>Google says it doesn't know this app, because it's your own. Tap <strong>Advanced</strong>, then <strong>Go to Untitled project</strong>, then <strong>Allow</strong>.</li>
+          </ol>
+          <a className="btn" href="https://script.google.com/home/projects/create" target="_blank" rel="noopener noreferrer">Open the page</a>
+          <button className="btn ghost sm" onClick={() => setWaiting(true)}>I did it</button>
+          <button className="btn ghost sm" onClick={copy}>Copy again</button>
+          <p className="hint">Don't paste this code anywhere else: it holds your password for notifications.</p>
+        </>
+      )}
+      {err && <p className="err" role="alert">{err}</p>}
+    </div>
+  );
+}
+function AnswerAlerts({ keyDoc, robot, google, onChange, flash }) {
   const [on, setOn] = useState(() => !!pushState().on.teacher);
   const [key, setKey] = useState("");
   const [busy, setBusy] = useState(false);
@@ -1395,7 +1445,10 @@ function AnswerAlerts({ keyDoc, robot, onChange, flash }) {
     <div className="ans-alerts">
       <p className="sub-h" style={{ marginTop: 18 }}>When a student sends homework or someone signs up</p>
       {live && seen ? (
-        <p className="note">On for this phone. You get a notification after a student sends an answer or someone signs up. It can take up to an hour or so, from 6 in the morning to 11 at night. Last check: <strong>{fmtDate(isoOf(seen))}, {seen.toTimeString().slice(0, 5)}</strong></p>
+        <>
+          <p className="note">On for this phone. You get a notification after a student sends an answer or someone signs up.{google ? "" : " It can take several hours."} Last check: <strong>{fmtDate(isoOf(seen))}, {seen.toTimeString().slice(0, 5)}</strong></p>
+          <FastAlerts password={key} google={google} onChange={onChange} />
+        </>
       ) : !live ? (
         <div className="one-step">
           <p className="one-step-n">{seen ? "One tap" : "Step 1 of 2"}</p>
@@ -1405,7 +1458,7 @@ function AnswerAlerts({ keyDoc, robot, onChange, flash }) {
       ) : sent ? (
         <div className="one-step">
           <p className="one-step-n">Almost there</p>
-          <p>Waiting for the first check. It can take an hour or so, and you can close the app.</p>
+          <p>Waiting for the first check. It can take a few hours, and you can close the app.</p>
           <button className="btn ghost sm" onClick={() => setSent(false)}>Show step 2 again</button>
         </div>
       ) : (
@@ -1495,12 +1548,12 @@ function NotifySetup({ userId, user, settings, saveSettings, flash }) {
       <p className="sub-h" style={{ marginTop: 24 }}>Homework notifications</p>
       {phones === null || hasKey === null ? <p className="hint">Checking...</p> : phones === "offline" ? <p className="hint">You're offline. Open this page again with a connection.</p> : ready ? (
         <>
-          <p className="note">On. When you add homework or reply to an answer, students who turned notifications on get one on their phone. Students with them on: <strong>{new Set(phones.map((p) => p.sid).filter((x) => x !== "teacher" && x !== "robot")).size}</strong></p>
+          <p className="note">On. When you add homework or reply to an answer, students who turned notifications on get one on their phone. Students with them on: <strong>{new Set(phones.map((p) => p.sid).filter((x) => !["teacher", "robot", "google"].includes(x))).size}</strong></p>
           <div className="pay-actions">
             <button className="btn sm" onClick={tryIt} disabled={busy}>Try it on this phone</button>
             <button className="btn ghost sm" onClick={off} disabled={busy}>Turn off</button>
           </div>
-          <AnswerAlerts keyDoc={keyDoc} robot={(phones.find((p) => p.sid === "robot") || {}).at} onChange={() => setN(n + 1)} flash={flash} />
+          <AnswerAlerts keyDoc={keyDoc} robot={(phones.find((p) => p.sid === "robot") || {}).at} google={(phones.find((p) => p.sid === "google") || {}).at} onChange={() => setN(n + 1)} flash={flash} />
         </>
       ) : (
         <>

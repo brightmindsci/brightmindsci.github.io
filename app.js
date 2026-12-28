@@ -1406,6 +1406,7 @@ var __rest = (this && this.__rest) || function (s, e) {
        own phone sends the notification through Firebase Cloud Messaging: there is no server. The sending key is a Firebase
        service account key that the teacher picks once; it lives only in the private data/users/{uid}/push. */
     const DB_RULES = "rules_version = '2';\n// Reference copy. The live rules are in the Firebase console (Firestore, Rules), with the teacher's real\n// Google address in place of TEACHER_GOOGLE_ADDRESS. Never commit the real address: this repository is public.\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    function isTeacher() {\n      return request.auth != null\n        && request.auth.token.email_verified == true\n        && request.auth.token.email.lower() in ['TEACHER_GOOGLE_ADDRESS'];\n    }\n    // A student's voice note: only for a real student code, and only these fields.\n    function validVoice(d) {\n      return d.keys().hasOnly(['sid', 'code', 'name', 'group', 'title', 'lessonId', 'mime', 'secs', 'parts', 'at'])\n        && d.code is string && d.code.size() <= 10\n        && exists(/databases/$(database)/documents/students/$(d.code))\n        && get(/databases/$(database)/documents/students/$(d.code)).data.id == d.sid\n        && d.parts is int && d.parts >= 1 && d.parts <= 6\n        && d.secs is number && d.secs <= 180\n        && d.title is string && d.title.size() <= 200\n        && d.name is string && d.name.size() <= 120\n        && d.mime is string && d.mime.size() <= 40\n        && d.at is string && d.at.size() <= 40;\n    }\n    // A student's written homework answer: only for a real student code, and only these fields.\n    function validAnswer(d) {\n      return d.keys().hasOnly(['sid', 'code', 'name', 'group', 'title', 'lessonId', 'text', 'at'])\n        && d.code is string && d.code.size() <= 10\n        && exists(/databases/$(database)/documents/students/$(d.code))\n        && get(/databases/$(database)/documents/students/$(d.code)).data.id == d.sid\n        && d.text is string && d.text.size() > 0 && d.text.size() <= 2000\n        && d.title is string && d.title.size() <= 200\n        && d.lessonId is string && d.lessonId.size() <= 60\n        && d.name is string && d.name.size() <= 120\n        && d.group is string && d.group.size() <= 120\n        && d.at is string && d.at.size() <= 40;\n    }\n    function validPush(d) {\n      return d.keys().hasOnly(['sid', 'code', 'token', 'lang', 'at'])\n        && d.code is string && d.code.size() <= 10\n        && exists(/databases/$(database)/documents/students/$(d.code))\n        && get(/databases/$(database)/documents/students/$(d.code)).data.id == d.sid\n        && d.token is string && d.token.size() > 20 && d.token.size() <= 1000\n        && d.lang in ['en', 'fr']\n        && d.at is string && d.at.size() <= 40;\n    }\n    function validSignup(d) {\n      return d.keys().hasOnly(['who', 'name', 'age', 'phone', 'level', 'tested', 'where', 'days', 'time', 'msg', 'lang', 'at'])\n        && d.who in ['child', 'adult']\n        && d.name is string && d.name.size() > 0 && d.name.size() <= 80\n        && d.age is string && d.age.size() <= 3\n        && d.phone is string && d.phone.size() >= 8 && d.phone.size() <= 30\n        && d.level in ['', 'starter', 'elem', 'inter']\n        && d.tested is bool\n        && d.where in ['school', 'home', 'online']\n        && d.days is list && d.days.size() <= 7 && d.days.hasOnly([0, 1, 2, 3, 4, 5, 6])\n        && d.time is list && d.time.size() <= 3 && d.time.hasOnly(['m', 'a', 'e'])\n        && d.msg is string && d.msg.size() <= 600\n        && d.lang in ['en', 'fr']\n        && d.at is string && d.at.size() <= 40;\n    }\n    function validTort(code, d) {\n      return code.size() <= 10\n        && exists(/databases/$(database)/documents/students/$(code))\n        && get(/databases/$(database)/documents/students/$(code)).data.id == d.sid\n        && d.keys().hasOnly(['sid', 'days', 'sent', 'vocab', 'seen', 'at'])\n        && d.get('days', []) is list && d.get('days', []).size() <= 2000\n        && d.get('sent', []) is list && d.get('sent', []).size() <= 1000\n        && d.get('vocab', []) is list && d.get('vocab', []).size() <= 500\n        && d.get('seen', 0) is int && d.get('seen', 0) >= 0 && d.get('seen', 0) <= 10\n        && d.at is string && d.at.size() <= 40;\n    }\n    match /site/content {\n      allow read: if true;\n      allow write: if isTeacher();\n    }\n    match /students/{code} {\n      allow get: if true;\n      allow list, write: if isTeacher();\n    }\n    match /progress/{sid} {\n      allow get: if true;\n      allow list, write: if isTeacher();\n    }\n    match /voice/{vid} {\n      allow create: if isTeacher() || validVoice(request.resource.data);\n      allow read, update, delete: if isTeacher();\n      match /parts/{n} {\n        allow create: if n in ['0', '1', '2', '3', '4', '5']\n          && existsAfter(/databases/$(database)/documents/voice/$(vid))\n          && request.resource.data.keys().hasOnly(['d'])\n          && request.resource.data.d is string\n          && request.resource.data.d.size() <= 700000;\n        allow read, delete: if isTeacher();\n      }\n    }\n    match /answers/{aid} {\n      allow create: if isTeacher() || validAnswer(request.resource.data);\n      allow read, update, delete: if isTeacher();\n    }\n    // Someone signing up from the free trial. Anyone can send one, only the teacher can read them.\n    match /signups/{id} {\n      allow create: if validSignup(request.resource.data);\n      allow read, update, delete: if isTeacher();\n    }\n    // An anonymous count of the free trial's level tests: who it was for and the level, nothing else.\n    match /tests/{tid} {\n      allow create: if request.resource.data.keys().hasAll(['who', 'level', 'at'])\n        && request.resource.data.keys().hasOnly(['who', 'level', 'at'])\n        && request.resource.data.who in ['child', 'adult']\n        && request.resource.data.level in ['starter', 'elem', 'inter']\n        && request.resource.data.at is string && request.resource.data.at.size() <= 40;\n      allow read, delete: if isTeacher();\n    }\n    // A phone that asked for homework notifications: only for a real student code, and only these fields.\n    // Nobody but the teacher can read them; the random id is known only to that phone, so it can turn them off.\n    match /push/{pid} {\n      allow create, update: if isTeacher() || validPush(request.resource.data);\n      allow delete: if pid.size() >= 20;\n      allow read: if isTeacher();\n    }\n    // A student's tortoise (leaves and days of practice), kept under their code so it follows them to a new phone.\n    match /tort/{code} {\n      allow get: if true;\n      allow create, update: if isTeacher() || validTort(code, request.resource.data);\n      allow list, delete: if isTeacher();\n    }\n    match /data/users/{uid}/{rest=**} {\n      allow read, write: if isTeacher() && request.auth.uid == uid;\n    }\n  }\n}\n";
+    const NOTIFY_SCRIPT = "// Bright Minds: tells your phone when a student sends homework, or someone signs up or writes to you.\n// Runs in your own Google account, once a minute. Keep it private: it holds the password that sends notifications.\nfunction start() {\n  ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); });\n  ScriptApp.newTrigger(\"check\").timeBased().everyMinutes(1).create();\n  check();\n  Logger.log(\"Done. You can close this page.\");\n}\nvar KEY = __KEY__;\nvar BASE = \"https://firestore.googleapis.com/v1/projects/__PROJECT__/databases/(default)/documents\";\n\nfunction check() {\n  var lock = LockService.getScriptLock();\n  if (!lock.tryLock(1000)) return;\n  var props = PropertiesService.getScriptProperties(), now = Date.now();\n  /* two hours back each time: a phone's clock can be off. After a failure it looks further back, up to three days. */\n  var last = Number(props.getProperty(\"last\")) || now;\n  var since = new Date(Math.max(last - 2 * 3600e3, now - 3 * 864e5)).toISOString();\n  var rows = UrlFetchApp.fetchAll([\"answers\", \"voice\", \"signups\"].map(function (c) { return ask(c, \"at\", \"GREATER_THAN\", since); })).map(read);\n  var fresh = function (d) { return !flag(d, \"heard\") && !flag(d, \"done\") && !flag(d, \"told\"); };\n  var work = rows[0].concat(rows[1]).filter(fresh), people = rows[2].filter(fresh), ok = true, phones = null;\n  if (work.length || people.length) phones = read(UrlFetchApp.fetchAll([ask(\"push\", \"sid\", \"EQUAL\", \"teacher\")])[0]).filter(function (p) { return str(p, \"token\"); });\n  if (phones && phones.length) {\n    people.forEach(function (d) {\n      var id = idOf(d), msg = id.indexOf(\"msg-\") === 0, age = str(d, \"age\");\n      ok = tell(phones, [d], { title: (msg ? \"New message: \" : \"New sign-up: \") + str(d, \"name\") + (age ? \", \" + age : \"\"), body: msg ? \"Tap to read it and see the phone number.\" : \"Tap to see the phone number and best times.\", tag: \"su-\" + id, lang: \"en\", open: \"signups\" }) && ok;\n    });\n    var by = {};\n    work.forEach(function (d) { (by[str(d, \"sid\")] = by[str(d, \"sid\")] || []).push(d); });\n    Object.keys(by).forEach(function (sid) {\n      var list = by[sid], titles = list.map(function (d) { return str(d, \"title\"); }).filter(function (t, k, all) { return t && all.indexOf(t) === k; });\n      ok = tell(phones, list, { title: (str(list[0], \"name\") || \"A student\") + \" sent homework\", body: titles.join(\", \").slice(0, 200), tag: \"ans-\" + sid + \"-\" + idOf(list[0]), lang: \"en\", open: \"answers\" }) && ok;\n    });\n  }\n  if (ok) props.setProperty(\"last\", String(now));\n  /* lets the app show that this is running */\n  if (now - (Number(props.getProperty(\"shown\")) || 0) > 9 * 60e3) {\n    send(BASE + \"/push/google\", \"patch\", { fields: { sid: { stringValue: \"google\" }, at: { stringValue: new Date(now).toISOString() } } });\n    props.setProperty(\"shown\", String(now));\n  }\n  lock.releaseLock();\n}\n\nfunction tell(phones, list, data) {\n  var sent = 0;\n  phones.forEach(function (p) {\n    var r = send(\"https://fcm.googleapis.com/v1/projects/__PROJECT__/messages:send\", \"post\", { message: { token: str(p, \"token\"), data: data, webpush: { headers: { Urgency: \"high\", TTL: \"259200\" } } } });\n    if (r === 200) sent++;\n    if (r === 404) send(BASE + \"/push/\" + idOf(p), \"delete\"); // the app was removed from that phone\n  });\n  if (sent) list.forEach(function (d) { send(BASE + \"/\" + d.name.split(\"/documents/\")[1] + \"?updateMask.fieldPaths=told&currentDocument.exists=true\", \"patch\", { fields: { told: { booleanValue: true } } }); });\n  return sent > 0;\n}\nfunction str(d, k) { return ((d.fields || {})[k] || {}).stringValue || \"\"; }\nfunction flag(d, k) { return !!((d.fields || {})[k] || {}).booleanValue; }\nfunction idOf(d) { return d.name.split(\"/\").pop(); }\nfunction read(r) {\n  if (r.getResponseCode() !== 200) throw new Error(\"The database answered \" + r.getResponseCode());\n  return JSON.parse(r.getContentText()).map(function (x) { return x.document; }).filter(Boolean);\n}\nfunction ask(from, field, op, value) {\n  return { url: BASE + \":runQuery\", method: \"post\", contentType: \"application/json\", headers: { Authorization: \"Bearer \" + pass() }, muteHttpExceptions: true,\n    payload: JSON.stringify({ structuredQuery: { from: [{ collectionId: from }], where: { fieldFilter: { field: { fieldPath: field }, op: op, value: { stringValue: value } } } } }) };\n}\nfunction send(url, method, body) {\n  var o = { method: method, contentType: \"application/json\", headers: { Authorization: \"Bearer \" + pass() }, muteHttpExceptions: true };\n  if (body) o.payload = JSON.stringify(body);\n  return UrlFetchApp.fetch(url, o).getResponseCode();\n}\nfunction pass() {\n  var cache = CacheService.getScriptCache(), had = cache.get(\"pass\");\n  if (had) return had;\n  var enc = function (x) { return Utilities.base64EncodeWebSafe(x).replace(/=+$/, \"\"); };\n  var now = Math.floor(Date.now() / 1000), url = \"https://oauth2.googleapis.com/token\";\n  var head = enc(JSON.stringify({ alg: \"RS256\", typ: \"JWT\" })) + \".\" + enc(JSON.stringify({ iss: KEY.email, scope: \"https://www.googleapis.com/auth/datastore https://www.googleapis.com/auth/firebase.messaging\", aud: url, iat: now - 30, exp: now + 3000 }));\n  var r = UrlFetchApp.fetch(url, { method: \"post\", payload: { grant_type: \"urn:ietf:params:oauth:grant-type:jwt-bearer\", assertion: head + \".\" + enc(Utilities.computeRsaSha256Signature(head, KEY.key)) } });\n  var got = JSON.parse(r.getContentText()).access_token;\n  cache.put(\"pass\", got, 2400);\n  return got;\n}\n";
     const PUSH_SDK = "https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js";
     const pushOk = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
     const pushState = () => { const p = ls.get("bm:push", {}) || {}; return { id: p.id || "", on: p.on || {} }; };
@@ -1646,7 +1647,65 @@ var __rest = (this && this.__rest) || function (s, e) {
        (.github/workflows/homework-alert.yml) looks every few minutes. This turns it on for this phone and gives the key to GitHub. */
     const TEACHER_PHONE = { id: "teacher", code: "" };
     const REPO_SECRET = "https://github.com/brightmindsci/brightmindsci.github.io/settings/secrets/actions/new";
-    function AnswerAlerts({ keyDoc, robot, onChange, flash }) {
+    /* GitHub starts the job hours late at times (found on 28 Dec 2026), so the teacher can run the same check once a minute in their own
+       Google account: src/notify-script.js, copied with the key in it. The GitHub job stays as the backup; both mark what they told. */
+    function FastAlerts({ password, google, onChange }) {
+        const [copied, setCopied] = useState(false);
+        const [waiting, setWaiting] = useState(false);
+        const [err, setErr] = useState("");
+        const again = useRef(onChange);
+        again.current = onChange;
+        const seen = google ? new Date(google) : null, runs = !!seen && Date.now() - seen < 40 * 60000;
+        useEffect(() => { if (!waiting || runs)
+            return undefined; const id = setInterval(() => again.current(), 15000); return () => clearInterval(id); }, [waiting, runs]);
+        if (runs)
+            return React.createElement("p", { className: "note" },
+                "\u26A1 Fast alerts are on: about a minute. Last check: ",
+                React.createElement("strong", null, seen.toTimeString().slice(0, 5)));
+        const copy = async () => {
+            setErr("");
+            const ok = await copyText(NOTIFY_SCRIPT.replace(/__PROJECT__/g, CONFIG.firebase.projectId).replace("__KEY__", () => password));
+            setCopied(ok);
+            if (!ok)
+                setErr("Your phone didn't let me copy. Close Bright Minds, open it again, and tap Copy once more.");
+        };
+        return (React.createElement("div", { className: "one-step" },
+            React.createElement("p", { className: "one-step-n" }, seen ? "Fast alerts stopped. Turn them on again" : "Get alerts in about a minute"),
+            !copied ? (React.createElement(React.Fragment, null,
+                React.createElement("p", null, "One time only, about 3 minutes, easier on a computer. First, copy the code."),
+                React.createElement("button", { className: "btn", onClick: copy, disabled: !password }, password ? "Copy" : "Loading..."))) : waiting ? (React.createElement(React.Fragment, null,
+                React.createElement("p", null, "Waiting for the first check..."),
+                React.createElement("button", { className: "btn ghost sm", onClick: () => setWaiting(false) }, "Show the steps again"))) : (React.createElement(React.Fragment, null,
+                React.createElement("p", { className: "copied-ok", role: "status" },
+                    React.createElement(Icon, { name: "check", size: 18 }),
+                    "Copied"),
+                React.createElement("ol", { className: "fast-steps" },
+                    React.createElement("li", null, "Open the page below. Delete everything in the big box, then paste."),
+                    React.createElement("li", null,
+                        "Tap the ",
+                        React.createElement("strong", null, "Save"),
+                        " picture \uD83D\uDCBE, then ",
+                        React.createElement("strong", null, "Run"),
+                        " \u25B6."),
+                    React.createElement("li", null,
+                        "Tap ",
+                        React.createElement("strong", null, "Review permissions"),
+                        " and pick your Google account."),
+                    React.createElement("li", null,
+                        "Google says it doesn't know this app, because it's your own. Tap ",
+                        React.createElement("strong", null, "Advanced"),
+                        ", then ",
+                        React.createElement("strong", null, "Go to Untitled project"),
+                        ", then ",
+                        React.createElement("strong", null, "Allow"),
+                        ".")),
+                React.createElement("a", { className: "btn", href: "https://script.google.com/home/projects/create", target: "_blank", rel: "noopener noreferrer" }, "Open the page"),
+                React.createElement("button", { className: "btn ghost sm", onClick: () => setWaiting(true) }, "I did it"),
+                React.createElement("button", { className: "btn ghost sm", onClick: copy }, "Copy again"),
+                React.createElement("p", { className: "hint" }, "Don't paste this code anywhere else: it holds your password for notifications."))),
+            err && React.createElement("p", { className: "err", role: "alert" }, err)));
+    }
+    function AnswerAlerts({ keyDoc, robot, google, onChange, flash }) {
         const [on, setOn] = useState(() => !!pushState().on.teacher);
         const [key, setKey] = useState("");
         const [busy, setBusy] = useState(false);
@@ -1713,17 +1772,21 @@ var __rest = (this && this.__rest) || function (s, e) {
         };
         return (React.createElement("div", { className: "ans-alerts" },
             React.createElement("p", { className: "sub-h", style: { marginTop: 18 } }, "When a student sends homework or someone signs up"),
-            live && seen ? (React.createElement("p", { className: "note" },
-                "On for this phone. You get a notification after a student sends an answer or someone signs up. It can take up to an hour or so, from 6 in the morning to 11 at night. Last check: ",
-                React.createElement("strong", null,
-                    fmtDate(isoOf(seen)),
-                    ", ",
-                    seen.toTimeString().slice(0, 5)))) : !live ? (React.createElement("div", { className: "one-step" },
+            live && seen ? (React.createElement(React.Fragment, null,
+                React.createElement("p", { className: "note" },
+                    "On for this phone. You get a notification after a student sends an answer or someone signs up.",
+                    google ? "" : " It can take several hours.",
+                    " Last check: ",
+                    React.createElement("strong", null,
+                        fmtDate(isoOf(seen)),
+                        ", ",
+                        seen.toTimeString().slice(0, 5))),
+                React.createElement(FastAlerts, { password: key, google: google, onChange: onChange }))) : !live ? (React.createElement("div", { className: "one-step" },
                 React.createElement("p", { className: "one-step-n" }, seen ? "One tap" : "Step 1 of 2"),
                 React.createElement("p", null, "Get a notification on this phone when a student sends homework or someone signs up."),
                 React.createElement("button", { className: "btn", onClick: start, disabled: busy }, busy ? "Turning on..." : "Turn on"))) : sent ? (React.createElement("div", { className: "one-step" },
                 React.createElement("p", { className: "one-step-n" }, "Almost there"),
-                React.createElement("p", null, "Waiting for the first check. It can take an hour or so, and you can close the app."),
+                React.createElement("p", null, "Waiting for the first check. It can take a few hours, and you can close the app."),
                 React.createElement("button", { className: "btn ghost sm", onClick: () => setSent(false) }, "Show step 2 again"))) : (React.createElement("div", { className: "one-step" },
                 React.createElement("p", { className: "one-step-n" }, "Step 2 of 2"),
                 !copied ? (React.createElement(React.Fragment, null,
@@ -1840,11 +1903,11 @@ var __rest = (this && this.__rest) || function (s, e) {
             phones === null || hasKey === null ? React.createElement("p", { className: "hint" }, "Checking...") : phones === "offline" ? React.createElement("p", { className: "hint" }, "You're offline. Open this page again with a connection.") : ready ? (React.createElement(React.Fragment, null,
                 React.createElement("p", { className: "note" },
                     "On. When you add homework or reply to an answer, students who turned notifications on get one on their phone. Students with them on: ",
-                    React.createElement("strong", null, new Set(phones.map((p) => p.sid).filter((x) => x !== "teacher" && x !== "robot")).size)),
+                    React.createElement("strong", null, new Set(phones.map((p) => p.sid).filter((x) => !["teacher", "robot", "google"].includes(x))).size)),
                 React.createElement("div", { className: "pay-actions" },
                     React.createElement("button", { className: "btn sm", onClick: tryIt, disabled: busy }, "Try it on this phone"),
                     React.createElement("button", { className: "btn ghost sm", onClick: off, disabled: busy }, "Turn off")),
-                React.createElement(AnswerAlerts, { keyDoc: keyDoc, robot: (phones.find((p) => p.sid === "robot") || {}).at, onChange: () => setN(n + 1), flash: flash }))) : (React.createElement(React.Fragment, null,
+                React.createElement(AnswerAlerts, { keyDoc: keyDoc, robot: (phones.find((p) => p.sid === "robot") || {}).at, google: (phones.find((p) => p.sid === "google") || {}).at, onChange: () => setN(n + 1), flash: flash }))) : (React.createElement(React.Fragment, null,
                 React.createElement("p", { className: "hint", style: { marginTop: 0 } }, "Set up once, about 5 minutes. Then students get a notification when you add homework or reply."),
                 React.createElement("ol", { className: "install-steps" },
                     React.createElement("li", null,
