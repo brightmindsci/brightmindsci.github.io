@@ -56,7 +56,8 @@ async function main() {
   const signups = (await query("signups", "at", "GREATER_THAN", since)).filter((d) => !flag(d, "done") && !flag(d, "told"));
   for (const d of signups) {
     const age = str(d, "age");
-    await tell([d], { title: "New sign-up: " + str(d, "name") + (age ? ", " + age : ""), body: "Tap to see the phone number and best times.", tag: "su-" + d.name.split("/").pop(), lang: "en", open: "signups" });
+    const id = d.name.split("/").pop(), msg = id.startsWith("msg-"); // a question from the trial page, see MSG_ID in app.jsx
+    await tell([d], { title: (msg ? "New message: " : "New sign-up: ") + str(d, "name") + (age ? ", " + age : ""), body: msg ? "Tap to read it and see the phone number." : "Tap to see the phone number and best times.", tag: "su-" + id, lang: "en", open: "signups" });
   }
   for (const [sid, list] of by) {
     const titles = [...new Set(list.map((d) => str(d, "title")).filter(Boolean))];
