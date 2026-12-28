@@ -222,7 +222,7 @@ var __rest = (this && this.__rest) || function (s, e) {
             codeShort: "Your code has 6 letters and numbers.", codeWrong: "That code doesn't match. If your teacher sent you a new one, use the newest.", noCode: "Try the app for free",
             switchUser: "Switch", otherLang: "Français", otherLangName: "Lire en français",
             tabWords: "Vocab", tabHomework: "Homework", tabClasses: "Classes", tabPay: "Pay",
-            words: "Vocabulary", noLists: "Your teacher hasn't added any word lists yet.", nWords: (n) => `${n} ${n === 1 ? "word" : "words"}`,
+            darkMode: "Dark mode", lightMode: "Light mode", words: "Vocabulary", noLists: "Your teacher hasn't added any word lists yet.", nWords: (n) => `${n} ${n === 1 ? "word" : "words"}`,
             games: "Games", learnGame: "Learn", learnSub: "See it, hear it, say it", listenSub: "Tap the right picture", memorySub: "Find the pairs", spellGame: "Spell", spellSub: "Put the letters in order", popGame: "Balloons", popSub: "Pop the right one", matchGame: "Match", matchSub: "Go with went", quizSub: "What does it mean?",
             popHow: "Hear a word, then pop the balloon with its picture.", popHowRead: "Read the word, then pop the balloon with its picture.", spellHow: "Tap the letters to write the word.", spellPast: (v) => `${v}: write the past`, matchHow: "Tap a verb, then its past.", hintLetter: "Help me",
             starsHere: (n, m) => `${n} of ${m} stars`, winMsgs: ["Good try!", "Well done!", "Amazing!"], balloonN: (n) => `Balloon ${n}`,
@@ -284,7 +284,7 @@ var __rest = (this && this.__rest) || function (s, e) {
             tortHow: { sent: "Send your homework", stars: "Get 3 stars from the teacher", vocab: "Get 3 stars in a new game", day: "Practice every day" },
             notifTitle: "Get a notification for new homework", notifText: "Your phone tells you when the teacher adds homework or replies to you.", notifGo: "Turn on", notifWait: "Turning on...", notifOn: "Homework notifications are on.", notifStop: "Turn off",
             notifNo: "Your phone is blocking notifications for Bright Minds. Allow them in your phone's settings, then come back.", notifFail: "That didn't work. Check your connection and try again.",
-            notifNew: (n) => `New homework for ${n}`, notifReply: (n) => `Your teacher replied to ${n}`, notifDue: (d) => `for ${d}`, schoolHome: "at school / at home", discTest: "Test the level", discWa: "WhatsApp",
+            notifNew: (n) => `New homework for ${n}`, notifReply: (n) => `Your teacher replied to ${n}`, notifDue: (d) => `for ${d}`, schoolHome: "at school / at home", discTest: "Test your level", discWa: "WhatsApp",
             hl1: "American teacher, fluent in French", hl2: "Children from age 3, and adults", hl3: "Small groups or one to one", hl4: "The app is included",
             discTeacherH: "Your teacher",
             discTeacher: "Your teacher is American and speaks fluent French. Classes are in English, with explanations in French when needed, so everyone feels at ease from day one. Children from age 3, and adults of every level.",
@@ -370,7 +370,7 @@ var __rest = (this && this.__rest) || function (s, e) {
             codeShort: "Le code a 6 lettres et chiffres.", codeWrong: "Ce code ne correspond pas. Si votre professeur vous en a envoyé un nouveau, prenez le plus récent.", noCode: "Essayer l'application gratuitement",
             switchUser: "Changer", otherLang: "English", otherLangName: "Read in English",
             tabWords: "Vocab", tabHomework: "Devoirs", tabClasses: "Cours", tabPay: "Payer",
-            words: "Vocabulaire", noLists: "Votre professeur n'a pas encore ajouté de liste de mots.", nWords: (n) => `${n} mot${n > 1 ? "s" : ""}`,
+            darkMode: "Mode sombre", lightMode: "Mode clair", words: "Vocabulaire", noLists: "Votre professeur n'a pas encore ajouté de liste de mots.", nWords: (n) => `${n} mot${n > 1 ? "s" : ""}`,
             games: "Jeux", learnGame: "Apprendre", learnSub: "Regarde, écoute, répète", listenSub: "Touche la bonne image", memorySub: "Trouve les paires", spellGame: "Épeler", spellSub: "Mets les lettres en ordre", popGame: "Ballons", popSub: "Éclate le bon ballon", matchGame: "Relier", matchSub: "Go avec went", quizSub: "Ça veut dire quoi ?",
             popHow: "Écoute le mot, puis éclate le ballon avec la bonne image.", popHowRead: "Lis le mot, puis éclate le ballon avec la bonne image.", spellHow: "Touche les lettres pour écrire le mot.", spellPast: (v) => `${v} : écris le passé`, matchHow: "Touche un verbe, puis son passé.", hintLetter: "Aide-moi",
             starsHere: (n, m) => `${n} étoile${n > 1 ? "s" : ""} sur ${m}`, winMsgs: ["Bien essayé !", "Bravo !", "Incroyable !"], balloonN: (n) => `Ballon ${n}`,
@@ -432,7 +432,7 @@ var __rest = (this && this.__rest) || function (s, e) {
             tortHow: { sent: "Envoyer un devoir", stars: "Recevoir 3 étoiles du professeur", vocab: "Avoir 3 étoiles à un nouveau jeu", day: "S'entraîner chaque jour" },
             notifTitle: "Recevoir une notification pour les devoirs", notifText: "Votre téléphone vous prévient quand le professeur ajoute un devoir ou vous répond.", notifGo: "Activer", notifWait: "Activation...", notifOn: "Notifications des devoirs activées.", notifStop: "Désactiver",
             notifNo: "Votre téléphone bloque les notifications de Bright Minds. Autorisez-les dans les réglages du téléphone, puis revenez.", notifFail: "Ça n'a pas marché. Vérifiez votre connexion et réessayez.",
-            notifNew: (n) => `Nouveau devoir pour ${n}`, notifReply: (n) => `Votre professeur a répondu à ${n}`, notifDue: (d) => `pour le ${d}`, schoolHome: "à l'école / à domicile", discTest: "Tester le niveau", discWa: "WhatsApp",
+            notifNew: (n) => `Nouveau devoir pour ${n}`, notifReply: (n) => `Votre professeur a répondu à ${n}`, notifDue: (d) => `pour le ${d}`, schoolHome: "à l'école / à domicile", discTest: "Tester votre niveau", discWa: "WhatsApp",
             hl1: "Professeur américain, bilingue français", hl2: "Enfants dès 3 ans, et adultes", hl3: "Petits groupes ou cours particuliers", hl4: "L'appli est incluse",
             discTeacherH: "Votre professeur",
             discTeacher: "Votre professeur est américain et parle couramment français. Les cours se font en anglais, avec des explications en français quand il le faut : chacun est à l'aise dès le premier jour. Enfants dès 3 ans, et adultes de tous niveaux.",
@@ -1309,6 +1309,7 @@ var __rest = (this && this.__rest) || function (s, e) {
             React.createElement("circle", { cx: "5", cy: "12", r: "1" }),
             React.createElement("circle", { cx: "12", cy: "12", r: "1" }),
             React.createElement("circle", { cx: "19", cy: "12", r: "1" })),
+        moon: React.createElement("path", { d: "M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z" }),
         sun: React.createElement(React.Fragment, null,
             React.createElement("circle", { cx: "12", cy: "12", r: "4" }),
             React.createElement("path", { d: "M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" })),
@@ -1931,7 +1932,7 @@ var __rest = (this && this.__rest) || function (s, e) {
                     onHide && React.createElement("button", { className: "btn ghost sm", onClick: onHide }, t("installNotNow"))))));
     }
     function Welcome({ canTeach, signedIn, notTeacher, onStudent, onTeacher, onSignIn, onSignOut, onLang, onJoin }) {
-        const { t } = useT();
+        const { t, lang } = useT();
         const [code, setCode] = useState("");
         const [err, setErr] = useState("");
         const [busy, setBusy] = useState(false);
@@ -1956,7 +1957,8 @@ var __rest = (this && this.__rest) || function (s, e) {
         };
         return (React.createElement("div", { className: "welcome" },
             React.createElement("div", { className: "welcome-lang" },
-                React.createElement("button", { className: "link", onClick: onLang, "aria-label": t("otherLangName") }, t("otherLang"))),
+                React.createElement("button", { className: "link", onClick: onLang, "aria-label": t("otherLangName") }, t("otherLang")),
+                React.createElement(ThemeButton, { lang: lang })),
             React.createElement("div", { className: "panel rings welcome-page" },
                 React.createElement("h1", { className: "welcome-title" }, "Bright Minds"),
                 React.createElement("p", { className: "welcome-sub" }, t("tagline"))),
@@ -6561,6 +6563,27 @@ Homework: (the task)`;
                                 : React.createElement(BizSettings, { biz: bizH.biz, saveBiz: bizH.save, schedule: schedule, pay: pay, flash: flash, notify: notify })));
     }
     /* The teacher's header: Business opens as its own section; Student view and Sign out sit in a small menu. */
+    /* Light and dark (asked on 28 Dec 2026): the phone's own setting until someone taps the button, then their choice, kept on that
+       phone in bm:theme. index.html sets it before the page is drawn, so it doesn't flash. */
+    const darkQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+    const isDark = () => { const x = document.documentElement.dataset.theme; return x ? x === "dark" : !!(darkQuery && darkQuery.matches); };
+    function setTheme(name) {
+        document.documentElement.dataset.theme = name;
+        ls.set("bm:theme", name);
+        document.querySelectorAll('meta[name="theme-color"]').forEach((m) => { m.content = name === "dark" ? "#0E1527" : "#F6F8FC"; });
+    }
+    function ThemeButton({ lang }) {
+        const [dark, setDark] = useState(isDark);
+        useEffect(() => {
+            if (!darkQuery || !darkQuery.addEventListener)
+                return undefined;
+            const on = () => setDark(isDark());
+            darkQuery.addEventListener("change", on);
+            return () => darkQuery.removeEventListener("change", on);
+        }, []);
+        return React.createElement("button", { className: "theme-btn", "aria-label": STR[lang][dark ? "lightMode" : "darkMode"], onClick: () => { setTheme(dark ? "light" : "dark"); setDark(!dark); } },
+            React.createElement(Icon, { name: dark ? "sun" : "moon", size: 20 }));
+    }
     function TeacherHeaderActions({ bizOpen, onBusiness, onStudentView, onSignOut }) {
         const [open, setOpen] = useState(false);
         const ref = useRef(null);
@@ -6576,6 +6599,7 @@ Homework: (the task)`;
             return () => { document.removeEventListener("pointerdown", close); document.removeEventListener("keydown", esc); };
         }, [open]);
         return (React.createElement("div", { className: "head-actions", ref: ref },
+            React.createElement(ThemeButton, { lang: "en" }),
             React.createElement("button", { className: "btn ghost sm biz-btn", "aria-pressed": bizOpen, onClick: () => { setOpen(false); onBusiness(); } },
                 React.createElement(Icon, { name: "briefcase", size: 16 }),
                 "Business"),
@@ -8125,9 +8149,10 @@ Homework: (the task)`;
                             React.createElement("span", { className: "brand" }, "Bright Minds"),
                             React.createElement("div", { className: "who" }, isTeacher ? (React.createElement(TeacherHeaderActions, { bizOpen: bizOn, onBusiness: openBusiness, onStudentView: () => { setBizOpen(false); setFileOf(null); toStudentView(); }, onSignOut: () => { setBizOpen(false); setFileOf(null); signOut(); } })) : (React.createElement(React.Fragment, null,
                                 meR.id === "guest" ? React.createElement("span", { className: "trial-chip" }, STR[lang].trialBadge) : React.createElement("span", null, meR.name),
-                                React.createElement("button", { className: "link", onClick: toggleLang, "aria-label": STR[lang].otherLangName }, STR[lang].otherLang),
+                                React.createElement("button", { className: "link", onClick: toggleLang, "aria-label": STR[lang].otherLangName }, meR.id === "guest" ? (lang === "fr" ? "EN" : "FR") : STR[lang].otherLang),
                                 React.createElement("button", { className: "link", onClick: switchStudent }, STR[lang].switchUser),
-                                canTeach && React.createElement("button", { className: "link", onClick: toTeacher }, "Teacher view"))))),
+                                canTeach && React.createElement("button", { className: "link", onClick: toTeacher }, "Teacher view"),
+                                React.createElement(ThemeButton, { lang: lang }))))),
                         React.createElement("main", null,
                             fresh && React.createElement("p", { className: "note" }, "Welcome to your own Bright Minds. To bring in everything from the Claude version, tap Business at the top, then Settings, and use Move in."),
                             trialOn && !["discover", "signup"].includes(current) && React.createElement(TrialBanner, { contact: view.join.contact || view.pay.whatsapp, onJoin: () => { setSignupStart(null); setTab("signup"); window.scrollTo(0, 0); } }),
