@@ -43,6 +43,21 @@ service cloud.firestore {
         && d.lang in ['en', 'fr']
         && d.at is string && d.at.size() <= 40;
     }
+    function validSignup(d) {
+      return d.keys().hasOnly(['who', 'name', 'age', 'phone', 'level', 'tested', 'where', 'days', 'time', 'msg', 'lang', 'at'])
+        && d.who in ['child', 'adult']
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 80
+        && d.age is string && d.age.size() <= 3
+        && d.phone is string && d.phone.size() >= 8 && d.phone.size() <= 30
+        && d.level in ['', 'starter', 'elem', 'inter']
+        && d.tested is bool
+        && d.where in ['school', 'home', 'online']
+        && d.days is list && d.days.size() <= 7 && d.days.hasOnly([0, 1, 2, 3, 4, 5, 6])
+        && d.time is list && d.time.size() <= 3 && d.time.hasOnly(['m', 'a', 'e'])
+        && d.msg is string && d.msg.size() <= 600
+        && d.lang in ['en', 'fr']
+        && d.at is string && d.at.size() <= 40;
+    }
     function validTort(code, d) {
       return code.size() <= 10
         && exists(/databases/$(database)/documents/students/$(code))
@@ -80,6 +95,11 @@ service cloud.firestore {
     }
     match /answers/{aid} {
       allow create: if isTeacher() || validAnswer(request.resource.data);
+      allow read, update, delete: if isTeacher();
+    }
+    // Someone signing up from the free trial. Anyone can send one, only the teacher can read them.
+    match /signups/{id} {
+      allow create: if validSignup(request.resource.data);
       allow read, update, delete: if isTeacher();
     }
     // An anonymous count of the free trial's level tests: who it was for and the level, nothing else.

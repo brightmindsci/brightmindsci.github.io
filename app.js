@@ -222,7 +222,7 @@ var __rest = (this && this.__rest) || function (s, e) {
             codeShort: "Your code has 6 letters and numbers.", codeWrong: "That code doesn't match. If your teacher sent you a new one, use the newest.", noCode: "Try the app for free",
             switchUser: "Switch", otherLang: "Français", otherLangName: "Lire en français",
             tabWords: "Vocab", tabHomework: "Homework", tabClasses: "Classes", tabPay: "Pay",
-            words: "Vocabulary", noLists: "Your teacher hasn't added any word lists yet.", nWords: (n) => `${n} ${n === 1 ? "word" : "words"}`,
+            darkMode: "Dark mode", lightMode: "Light mode", words: "Vocabulary", noLists: "Your teacher hasn't added any word lists yet.", nWords: (n) => `${n} ${n === 1 ? "word" : "words"}`,
             games: "Games", learnGame: "Learn", learnSub: "See it, hear it, say it", listenSub: "Tap the right picture", memorySub: "Find the pairs", spellGame: "Spell", spellSub: "Put the letters in order", popGame: "Balloons", popSub: "Pop the right one", matchGame: "Match", matchSub: "Go with went", quizSub: "What does it mean?",
             popHow: "Hear a word, then pop the balloon with its picture.", popHowRead: "Read the word, then pop the balloon with its picture.", spellHow: "Tap the letters to write the word.", spellPast: (v) => `${v}: write the past`, matchHow: "Tap a verb, then its past.", hintLetter: "Help me",
             starsHere: (n, m) => `${n} of ${m} stars`, winMsgs: ["Good try!", "Well done!", "Amazing!"], balloonN: (n) => `Balloon ${n}`,
@@ -274,17 +274,17 @@ var __rest = (this && this.__rest) || function (s, e) {
             perMonth: "a month", perClass: "a class", perHour: "an hour", openGroups: "Groups open now",
             spotsLeft: (n) => `${n} ${n === 1 ? "spot" : "spots"} left`, full: "Full",
             bookTrial: "Book a free trial class", trialMsg: "Hello! I would like to book a free trial class with Bright Minds.",
-            trialHint: "This opens WhatsApp with a message ready to send.",
+            trialHint: "The teacher contacts you to choose the time.",
             yourLevel: (l) => `Your level: ${l}`, changesTitle: "Changes to classes", makeupLabel: "Make-up class",
             cancelledOn: (d, t) => `${d} at ${t}: cancelled`, makeupOn: (d, t) => `Make-up class on ${d} at ${t}`,
             trialBadge: "Free trial", trialBanner: "You're trying Bright Minds for free. Students get their own lessons, homework and progress.",
             tabDiscover: "Discover", tabSignup: "Sign up", trialTagline: "English classes that keep going at home.",
             discKicker: "English classes in Grand-Bassam", tortNames: ["Egg", "Baby", "Curious", "Scholar", "Queen"], tortNext: (n) => `${n} more ${n === 1 ? "leaf" : "leaves"} to grow`, tortTop: "Fully grown. Amazing!", tortToday: "Play a game to feed your tortoise", tortKeep: "Play today to keep your flame",
-            tortStreak: (n) => `${n} days in a row`, tortLeaves: (n) => `${n} leaves`, tortGrew: "Your tortoise grew!", tortNow: (n) => `It is now: ${n}. Well done!`, tortGo: "Continue",
+            tortPrize: "🎁 Become Queen this month and win 1 free class!", tortPrizeSoon: "🎁 From January, Queen wins 1 free class!", tortWon: (m) => `🎁 You won a free class in ${m}! Your teacher will plan it with you.`, tortMonthly: "A new tortoise starts on the 1st of each month. 2 new games count each day.", tortStreak: (n) => `${n} days in a row`, tortLeaves: (n) => `${n} leaves`, tortGrew: "Your tortoise grew!", tortNow: (n) => `It is now: ${n}. Well done!`, tortGo: "Continue",
             tortHow: { sent: "Send your homework", stars: "Get 3 stars from the teacher", vocab: "Get 3 stars in a new game", day: "Practice every day" },
             notifTitle: "Get a notification for new homework", notifText: "Your phone tells you when the teacher adds homework or replies to you.", notifGo: "Turn on", notifWait: "Turning on...", notifOn: "Homework notifications are on.", notifStop: "Turn off",
             notifNo: "Your phone is blocking notifications for Bright Minds. Allow them in your phone's settings, then come back.", notifFail: "That didn't work. Check your connection and try again.",
-            notifNew: (n) => `New homework for ${n}`, notifReply: (n) => `Your teacher replied to ${n}`, notifDue: (d) => `for ${d}`, schoolHome: "at school / at home", discTest: "Test the level", discWa: "WhatsApp",
+            notifNew: (n) => `New homework for ${n}`, notifReply: (n) => `Your teacher replied to ${n}`, notifDue: (d) => `for ${d}`, schoolHome: "at school / at home", discTest: "Test your level", discWa: "Message the teacher",
             hl1: "American teacher, fluent in French", hl2: "Children from age 3, and adults", hl3: "Small groups or one to one", hl4: "The app is included",
             discTeacherH: "Your teacher",
             discTeacher: "Your teacher is American and speaks fluent French. Classes are in English, with explanations in French when needed, so everyone feels at ease from day one. Children from age 3, and adults of every level.",
@@ -292,7 +292,7 @@ var __rest = (this && this.__rest) || function (s, e) {
             audLittle: "Little ones (3 to 5)", audLittleTxt: "Songs, colors, animals and games.",
             audKids: "Children", audKidsTxt: "Speaking, new words and reading.",
             audAdults: "Adults", audAdultsTxt: "English for daily life, work and travel.",
-            priceAsk: "Prices on WhatsApp",
+            priceAsk: "Ask for the price",
             discHowH: "How it works",
             discHow1: "A free trial class, to meet and see the level.",
             discHow2: "Classes in small groups or one to one: conversation, games and songs.",
@@ -310,10 +310,10 @@ var __rest = (this && this.__rest) || function (s, e) {
             faq6q: "How do I pay?", faq6a: (m) => (m ? `By ${m}.` : "You get the payment details when you sign up."),
             faq7q: "Does the app cost extra?", faq7a: "No, it's included with the classes. What you see here is the free trial.",
             faq8q: "How do I follow the progress?", faq8a: "In the app: the homework, the teacher's replies and the \"What I can do\" page, updated after classes.",
-            signupH: "Sign up", signupIntro: "Fill this in and send it on WhatsApp. The teacher replies with the times and books your free trial class.",
+            signupH: "Sign up", signupIntro: "Fill in these few lines. The teacher contacts you to book your free trial class.", suPhone: "Phone number (WhatsApp)", suNeedPhone: "Write your full phone number, so the teacher can reach you.", suPrivate: "Only the teacher sees this.", suWhere: "Where?", plSchool: "At the school", plHome: "At home", plOnline: "Online", tFrom: "From 3:30 pm", tWeekend: "Saturday and Sunday: mornings only, before 1 pm.", tBefore1: "before 1 pm", suGo: "Send", suGoing: "Sending...", suThanksH: "Thank you!", suThanks: (p) => `Your request is with the teacher, who will contact you soon on ${p}.`, suLastH: "One last tap", suLast: "Send this message to the teacher on WhatsApp to finish.", suAgain: "Sign up someone else", askMsg: "Your message", askNeed: "Write your message first.", askName: "Your name", askNeedName: "Write your name first.", askThanks: (p) => `The teacher has your message and will reply on ${p}.`,
             suFor: "Who is it for?", suChild: "My child", suMe: "Me", suName: "First name", suAge: "Age", suLevel: "Level",
             lvl_starter: "Beginner", lvl_elem: "Elementary", lvl_inter: "Intermediate", lvl_unknown: "I don't know",
-            suDays: "Best days", suTime: "Best time", tMorning: "Morning", tAfternoon: "Afternoon", tEvening: "Evening",
+            suDays: "Best days", suTime: "Best time, Monday to Friday", tMorning: "Morning", tAfternoon: "Afternoon", tEvening: "Evening",
             suMsg: "Message (optional)", suSend: "Send on WhatsApp", suNeedName: "Write the first name first.",
             suNoContact: "Copy this message and send it to the teacher on WhatsApp.", suPreview: "Your message",
             waHello: "Hello! I found Bright Minds and I'd like a free trial class.", waStudent: "Student", waYears: (n) => `${n} years old`,
@@ -370,7 +370,7 @@ var __rest = (this && this.__rest) || function (s, e) {
             codeShort: "Le code a 6 lettres et chiffres.", codeWrong: "Ce code ne correspond pas. Si votre professeur vous en a envoyé un nouveau, prenez le plus récent.", noCode: "Essayer l'application gratuitement",
             switchUser: "Changer", otherLang: "English", otherLangName: "Read in English",
             tabWords: "Vocab", tabHomework: "Devoirs", tabClasses: "Cours", tabPay: "Payer",
-            words: "Vocabulaire", noLists: "Votre professeur n'a pas encore ajouté de liste de mots.", nWords: (n) => `${n} mot${n > 1 ? "s" : ""}`,
+            darkMode: "Mode sombre", lightMode: "Mode clair", words: "Vocabulaire", noLists: "Votre professeur n'a pas encore ajouté de liste de mots.", nWords: (n) => `${n} mot${n > 1 ? "s" : ""}`,
             games: "Jeux", learnGame: "Apprendre", learnSub: "Regarde, écoute, répète", listenSub: "Touche la bonne image", memorySub: "Trouve les paires", spellGame: "Épeler", spellSub: "Mets les lettres en ordre", popGame: "Ballons", popSub: "Éclate le bon ballon", matchGame: "Relier", matchSub: "Go avec went", quizSub: "Ça veut dire quoi ?",
             popHow: "Écoute le mot, puis éclate le ballon avec la bonne image.", popHowRead: "Lis le mot, puis éclate le ballon avec la bonne image.", spellHow: "Touche les lettres pour écrire le mot.", spellPast: (v) => `${v} : écris le passé`, matchHow: "Touche un verbe, puis son passé.", hintLetter: "Aide-moi",
             starsHere: (n, m) => `${n} étoile${n > 1 ? "s" : ""} sur ${m}`, winMsgs: ["Bien essayé !", "Bravo !", "Incroyable !"], balloonN: (n) => `Ballon ${n}`,
@@ -422,17 +422,17 @@ var __rest = (this && this.__rest) || function (s, e) {
             perMonth: "par mois", perClass: "par cours", perHour: "de l'heure", openGroups: "Groupes ouverts",
             spotsLeft: (n) => `${n} place${n > 1 ? "s" : ""} libre${n > 1 ? "s" : ""}`, full: "Complet",
             bookTrial: "Réserver un cours d'essai gratuit", trialMsg: "Bonjour ! Je voudrais réserver un cours d'essai gratuit avec Bright Minds.",
-            trialHint: "WhatsApp s'ouvre avec un message prêt à envoyer.",
+            trialHint: "Le professeur vous contacte pour choisir l'heure.",
             yourLevel: (l) => `Votre niveau : ${l}`, changesTitle: "Changements", makeupLabel: "Rattrapage",
             cancelledOn: (d, t) => `${cap(d)} à ${t} : annulé`, makeupOn: (d, t) => `Cours de rattrapage le ${d} à ${t}`,
             trialBadge: "Essai gratuit", trialBanner: "Vous essayez Bright Minds gratuitement. Les élèves ont leurs propres leçons, devoirs et progrès.",
             tabDiscover: "Découvrir", tabSignup: "S'inscrire", trialTagline: "Des cours d'anglais qui continuent à la maison.",
             discKicker: "Cours d'anglais à Grand-Bassam", tortNames: ["Œuf", "Bébé", "Curieuse", "Savante", "Reine"], tortNext: (n) => `Encore ${n} ${n === 1 ? "feuille" : "feuilles"} pour grandir`, tortTop: "Elle a fini de grandir. Bravo !", tortToday: "Jouez pour nourrir votre tortue", tortKeep: "Jouez aujourd'hui pour garder la flamme",
-            tortStreak: (n) => `${n} jours de suite`, tortLeaves: (n) => `${n} feuilles`, tortGrew: "Votre tortue a grandi !", tortNow: (n) => `Nouvelle étape : ${n}. Bravo !`, tortGo: "Continuer",
+            tortPrize: "🎁 Devenez Reine ce mois-ci et gagnez 1 cours gratuit !", tortPrizeSoon: "🎁 Dès janvier, la Reine gagne 1 cours gratuit !", tortWon: (m) => `🎁 Vous avez gagné un cours gratuit en ${m} ! Votre professeur le planifie avec vous.`, tortMonthly: "Une nouvelle tortue commence le 1er de chaque mois. 2 nouveaux jeux comptent chaque jour.", tortStreak: (n) => `${n} jours de suite`, tortLeaves: (n) => `${n} feuilles`, tortGrew: "Votre tortue a grandi !", tortNow: (n) => `Nouvelle étape : ${n}. Bravo !`, tortGo: "Continuer",
             tortHow: { sent: "Envoyer un devoir", stars: "Recevoir 3 étoiles du professeur", vocab: "Avoir 3 étoiles à un nouveau jeu", day: "S'entraîner chaque jour" },
             notifTitle: "Recevoir une notification pour les devoirs", notifText: "Votre téléphone vous prévient quand le professeur ajoute un devoir ou vous répond.", notifGo: "Activer", notifWait: "Activation...", notifOn: "Notifications des devoirs activées.", notifStop: "Désactiver",
             notifNo: "Votre téléphone bloque les notifications de Bright Minds. Autorisez-les dans les réglages du téléphone, puis revenez.", notifFail: "Ça n'a pas marché. Vérifiez votre connexion et réessayez.",
-            notifNew: (n) => `Nouveau devoir pour ${n}`, notifReply: (n) => `Votre professeur a répondu à ${n}`, notifDue: (d) => `pour le ${d}`, schoolHome: "à l'école / à domicile", discTest: "Tester le niveau", discWa: "WhatsApp",
+            notifNew: (n) => `Nouveau devoir pour ${n}`, notifReply: (n) => `Votre professeur a répondu à ${n}`, notifDue: (d) => `pour le ${d}`, schoolHome: "à l'école / à domicile", discTest: "Tester votre niveau", discWa: "Écrire au professeur",
             hl1: "Professeur américain, bilingue français", hl2: "Enfants dès 3 ans, et adultes", hl3: "Petits groupes ou cours particuliers", hl4: "L'appli est incluse",
             discTeacherH: "Votre professeur",
             discTeacher: "Votre professeur est américain et parle couramment français. Les cours se font en anglais, avec des explications en français quand il le faut : chacun est à l'aise dès le premier jour. Enfants dès 3 ans, et adultes de tous niveaux.",
@@ -440,7 +440,7 @@ var __rest = (this && this.__rest) || function (s, e) {
             audLittle: "Les petits (3 à 5 ans)", audLittleTxt: "Chansons, couleurs, animaux et jeux.",
             audKids: "Les enfants", audKidsTxt: "Parler, apprendre des mots et lire.",
             audAdults: "Les adultes", audAdultsTxt: "L'anglais du quotidien, du travail et des voyages.",
-            priceAsk: "Prix sur WhatsApp",
+            priceAsk: "Prix sur demande",
             discHowH: "Comment ça marche",
             discHow1: "Un cours d'essai gratuit, pour se rencontrer et voir le niveau.",
             discHow2: "Des cours en petits groupes ou en particulier : conversation, jeux et chansons.",
@@ -458,10 +458,10 @@ var __rest = (this && this.__rest) || function (s, e) {
             faq6q: "Comment payer ?", faq6a: (m) => (m ? `Par ${m}.` : "Les moyens de paiement vous sont donnés à l'inscription."),
             faq7q: "L'appli est-elle payante ?", faq7a: "Non, elle est incluse dans les cours. Ce que vous voyez ici est la version d'essai.",
             faq8q: "Comment suivre les progrès ?", faq8a: "Dans l'appli : les devoirs, les réponses du professeur et la page « Ce que je sais faire », mise à jour après les cours.",
-            signupH: "S'inscrire", signupIntro: "Remplissez ces quelques lignes et envoyez-les sur WhatsApp. Le professeur répond avec les horaires et réserve votre cours d'essai gratuit.",
+            signupH: "S'inscrire", signupIntro: "Remplissez ces quelques lignes. Le professeur vous contacte pour réserver votre cours d'essai gratuit.", suPhone: "Numéro de téléphone (WhatsApp)", suNeedPhone: "Écrivez votre numéro complet, pour que le professeur puisse vous joindre.", suPrivate: "Seul le professeur voit ces informations.", suWhere: "Où ?", plSchool: "À l'école", plHome: "À domicile", plOnline: "En ligne", tFrom: "À partir de 15 h 30", tWeekend: "Samedi et dimanche : le matin seulement, avant 13 h.", tBefore1: "avant 13 h", suGo: "Envoyer", suGoing: "Envoi...", suThanksH: "Merci !", suThanks: (p) => `Le professeur a bien reçu votre demande et vous contacte bientôt au ${p}.`, suLastH: "Un dernier geste", suLast: "Envoyez ce message au professeur sur WhatsApp pour terminer.", suAgain: "Inscrire une autre personne", askMsg: "Votre message", askNeed: "Écrivez d'abord votre message.", askName: "Votre nom", askNeedName: "Écrivez d'abord votre nom.", askThanks: (p) => `Le professeur a bien reçu votre message et vous répond au ${p}.`,
             suFor: "Pour qui ?", suChild: "Mon enfant", suMe: "Moi-même", suName: "Prénom", suAge: "Âge", suLevel: "Niveau",
             lvl_starter: "Débutant", lvl_elem: "Élémentaire", lvl_inter: "Intermédiaire", lvl_unknown: "Je ne sais pas",
-            suDays: "Jours qui vous arrangent", suTime: "Moment de la journée", tMorning: "Matin", tAfternoon: "Après-midi", tEvening: "Soir",
+            suDays: "Jours qui vous arrangent", suTime: "Moment, du lundi au vendredi", tMorning: "Matin", tAfternoon: "Après-midi", tEvening: "Soir",
             suMsg: "Message (facultatif)", suSend: "Envoyer sur WhatsApp", suNeedName: "Écrivez d'abord le prénom.",
             suNoContact: "Copiez ce message et envoyez-le au professeur sur WhatsApp.", suPreview: "Votre message",
             waHello: "Bonjour ! J'ai découvert Bright Minds et je voudrais un cours d'essai gratuit.", waStudent: "Élève", waYears: (n) => `${n} ans`,
@@ -1309,6 +1309,7 @@ var __rest = (this && this.__rest) || function (s, e) {
             React.createElement("circle", { cx: "5", cy: "12", r: "1" }),
             React.createElement("circle", { cx: "12", cy: "12", r: "1" }),
             React.createElement("circle", { cx: "19", cy: "12", r: "1" })),
+        moon: React.createElement("path", { d: "M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z" }),
         sun: React.createElement(React.Fragment, null,
             React.createElement("circle", { cx: "12", cy: "12", r: "4" }),
             React.createElement("path", { d: "M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" })),
@@ -1404,7 +1405,7 @@ var __rest = (this && this.__rest) || function (s, e) {
        A student's phone turns them on and leaves its address in push/{id}. When the teacher saves new homework, the teacher's
        own phone sends the notification through Firebase Cloud Messaging: there is no server. The sending key is a Firebase
        service account key that the teacher picks once; it lives only in the private data/users/{uid}/push. */
-    const DB_RULES = "rules_version = '2';\n// Reference copy. The live rules are in the Firebase console (Firestore, Rules), with the teacher's real\n// Google address in place of TEACHER_GOOGLE_ADDRESS. Never commit the real address: this repository is public.\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    function isTeacher() {\n      return request.auth != null\n        && request.auth.token.email_verified == true\n        && request.auth.token.email.lower() in ['TEACHER_GOOGLE_ADDRESS'];\n    }\n    // A student's voice note: only for a real student code, and only these fields.\n    function validVoice(d) {\n      return d.keys().hasOnly(['sid', 'code', 'name', 'group', 'title', 'lessonId', 'mime', 'secs', 'parts', 'at'])\n        && d.code is string && d.code.size() <= 10\n        && exists(/databases/$(database)/documents/students/$(d.code))\n        && get(/databases/$(database)/documents/students/$(d.code)).data.id == d.sid\n        && d.parts is int && d.parts >= 1 && d.parts <= 6\n        && d.secs is number && d.secs <= 180\n        && d.title is string && d.title.size() <= 200\n        && d.name is string && d.name.size() <= 120\n        && d.mime is string && d.mime.size() <= 40\n        && d.at is string && d.at.size() <= 40;\n    }\n    // A student's written homework answer: only for a real student code, and only these fields.\n    function validAnswer(d) {\n      return d.keys().hasOnly(['sid', 'code', 'name', 'group', 'title', 'lessonId', 'text', 'at'])\n        && d.code is string && d.code.size() <= 10\n        && exists(/databases/$(database)/documents/students/$(d.code))\n        && get(/databases/$(database)/documents/students/$(d.code)).data.id == d.sid\n        && d.text is string && d.text.size() > 0 && d.text.size() <= 2000\n        && d.title is string && d.title.size() <= 200\n        && d.lessonId is string && d.lessonId.size() <= 60\n        && d.name is string && d.name.size() <= 120\n        && d.group is string && d.group.size() <= 120\n        && d.at is string && d.at.size() <= 40;\n    }\n    function validPush(d) {\n      return d.keys().hasOnly(['sid', 'code', 'token', 'lang', 'at'])\n        && d.code is string && d.code.size() <= 10\n        && exists(/databases/$(database)/documents/students/$(d.code))\n        && get(/databases/$(database)/documents/students/$(d.code)).data.id == d.sid\n        && d.token is string && d.token.size() > 20 && d.token.size() <= 1000\n        && d.lang in ['en', 'fr']\n        && d.at is string && d.at.size() <= 40;\n    }\n    function validTort(code, d) {\n      return code.size() <= 10\n        && exists(/databases/$(database)/documents/students/$(code))\n        && get(/databases/$(database)/documents/students/$(code)).data.id == d.sid\n        && d.keys().hasOnly(['sid', 'days', 'sent', 'vocab', 'seen', 'at'])\n        && d.get('days', []) is list && d.get('days', []).size() <= 2000\n        && d.get('sent', []) is list && d.get('sent', []).size() <= 1000\n        && d.get('vocab', []) is list && d.get('vocab', []).size() <= 500\n        && d.get('seen', 0) is int && d.get('seen', 0) >= 0 && d.get('seen', 0) <= 10\n        && d.at is string && d.at.size() <= 40;\n    }\n    match /site/content {\n      allow read: if true;\n      allow write: if isTeacher();\n    }\n    match /students/{code} {\n      allow get: if true;\n      allow list, write: if isTeacher();\n    }\n    match /progress/{sid} {\n      allow get: if true;\n      allow list, write: if isTeacher();\n    }\n    match /voice/{vid} {\n      allow create: if isTeacher() || validVoice(request.resource.data);\n      allow read, update, delete: if isTeacher();\n      match /parts/{n} {\n        allow create: if n in ['0', '1', '2', '3', '4', '5']\n          && existsAfter(/databases/$(database)/documents/voice/$(vid))\n          && request.resource.data.keys().hasOnly(['d'])\n          && request.resource.data.d is string\n          && request.resource.data.d.size() <= 700000;\n        allow read, delete: if isTeacher();\n      }\n    }\n    match /answers/{aid} {\n      allow create: if isTeacher() || validAnswer(request.resource.data);\n      allow read, update, delete: if isTeacher();\n    }\n    // An anonymous count of the free trial's level tests: who it was for and the level, nothing else.\n    match /tests/{tid} {\n      allow create: if request.resource.data.keys().hasAll(['who', 'level', 'at'])\n        && request.resource.data.keys().hasOnly(['who', 'level', 'at'])\n        && request.resource.data.who in ['child', 'adult']\n        && request.resource.data.level in ['starter', 'elem', 'inter']\n        && request.resource.data.at is string && request.resource.data.at.size() <= 40;\n      allow read, delete: if isTeacher();\n    }\n    // A phone that asked for homework notifications: only for a real student code, and only these fields.\n    // Nobody but the teacher can read them; the random id is known only to that phone, so it can turn them off.\n    match /push/{pid} {\n      allow create, update: if isTeacher() || validPush(request.resource.data);\n      allow delete: if pid.size() >= 20;\n      allow read: if isTeacher();\n    }\n    // A student's tortoise (leaves and days of practice), kept under their code so it follows them to a new phone.\n    match /tort/{code} {\n      allow get: if true;\n      allow create, update: if isTeacher() || validTort(code, request.resource.data);\n      allow list, delete: if isTeacher();\n    }\n    match /data/users/{uid}/{rest=**} {\n      allow read, write: if isTeacher() && request.auth.uid == uid;\n    }\n  }\n}\n";
+    const DB_RULES = "rules_version = '2';\n// Reference copy. The live rules are in the Firebase console (Firestore, Rules), with the teacher's real\n// Google address in place of TEACHER_GOOGLE_ADDRESS. Never commit the real address: this repository is public.\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    function isTeacher() {\n      return request.auth != null\n        && request.auth.token.email_verified == true\n        && request.auth.token.email.lower() in ['TEACHER_GOOGLE_ADDRESS'];\n    }\n    // A student's voice note: only for a real student code, and only these fields.\n    function validVoice(d) {\n      return d.keys().hasOnly(['sid', 'code', 'name', 'group', 'title', 'lessonId', 'mime', 'secs', 'parts', 'at'])\n        && d.code is string && d.code.size() <= 10\n        && exists(/databases/$(database)/documents/students/$(d.code))\n        && get(/databases/$(database)/documents/students/$(d.code)).data.id == d.sid\n        && d.parts is int && d.parts >= 1 && d.parts <= 6\n        && d.secs is number && d.secs <= 180\n        && d.title is string && d.title.size() <= 200\n        && d.name is string && d.name.size() <= 120\n        && d.mime is string && d.mime.size() <= 40\n        && d.at is string && d.at.size() <= 40;\n    }\n    // A student's written homework answer: only for a real student code, and only these fields.\n    function validAnswer(d) {\n      return d.keys().hasOnly(['sid', 'code', 'name', 'group', 'title', 'lessonId', 'text', 'at'])\n        && d.code is string && d.code.size() <= 10\n        && exists(/databases/$(database)/documents/students/$(d.code))\n        && get(/databases/$(database)/documents/students/$(d.code)).data.id == d.sid\n        && d.text is string && d.text.size() > 0 && d.text.size() <= 2000\n        && d.title is string && d.title.size() <= 200\n        && d.lessonId is string && d.lessonId.size() <= 60\n        && d.name is string && d.name.size() <= 120\n        && d.group is string && d.group.size() <= 120\n        && d.at is string && d.at.size() <= 40;\n    }\n    function validPush(d) {\n      return d.keys().hasOnly(['sid', 'code', 'token', 'lang', 'at'])\n        && d.code is string && d.code.size() <= 10\n        && exists(/databases/$(database)/documents/students/$(d.code))\n        && get(/databases/$(database)/documents/students/$(d.code)).data.id == d.sid\n        && d.token is string && d.token.size() > 20 && d.token.size() <= 1000\n        && d.lang in ['en', 'fr']\n        && d.at is string && d.at.size() <= 40;\n    }\n    function validSignup(d) {\n      return d.keys().hasOnly(['who', 'name', 'age', 'phone', 'level', 'tested', 'where', 'days', 'time', 'msg', 'lang', 'at'])\n        && d.who in ['child', 'adult']\n        && d.name is string && d.name.size() > 0 && d.name.size() <= 80\n        && d.age is string && d.age.size() <= 3\n        && d.phone is string && d.phone.size() >= 8 && d.phone.size() <= 30\n        && d.level in ['', 'starter', 'elem', 'inter']\n        && d.tested is bool\n        && d.where in ['school', 'home', 'online']\n        && d.days is list && d.days.size() <= 7 && d.days.hasOnly([0, 1, 2, 3, 4, 5, 6])\n        && d.time is list && d.time.size() <= 3 && d.time.hasOnly(['m', 'a', 'e'])\n        && d.msg is string && d.msg.size() <= 600\n        && d.lang in ['en', 'fr']\n        && d.at is string && d.at.size() <= 40;\n    }\n    function validTort(code, d) {\n      return code.size() <= 10\n        && exists(/databases/$(database)/documents/students/$(code))\n        && get(/databases/$(database)/documents/students/$(code)).data.id == d.sid\n        && d.keys().hasOnly(['sid', 'days', 'sent', 'vocab', 'seen', 'at'])\n        && d.get('days', []) is list && d.get('days', []).size() <= 2000\n        && d.get('sent', []) is list && d.get('sent', []).size() <= 1000\n        && d.get('vocab', []) is list && d.get('vocab', []).size() <= 500\n        && d.get('seen', 0) is int && d.get('seen', 0) >= 0 && d.get('seen', 0) <= 10\n        && d.at is string && d.at.size() <= 40;\n    }\n    match /site/content {\n      allow read: if true;\n      allow write: if isTeacher();\n    }\n    match /students/{code} {\n      allow get: if true;\n      allow list, write: if isTeacher();\n    }\n    match /progress/{sid} {\n      allow get: if true;\n      allow list, write: if isTeacher();\n    }\n    match /voice/{vid} {\n      allow create: if isTeacher() || validVoice(request.resource.data);\n      allow read, update, delete: if isTeacher();\n      match /parts/{n} {\n        allow create: if n in ['0', '1', '2', '3', '4', '5']\n          && existsAfter(/databases/$(database)/documents/voice/$(vid))\n          && request.resource.data.keys().hasOnly(['d'])\n          && request.resource.data.d is string\n          && request.resource.data.d.size() <= 700000;\n        allow read, delete: if isTeacher();\n      }\n    }\n    match /answers/{aid} {\n      allow create: if isTeacher() || validAnswer(request.resource.data);\n      allow read, update, delete: if isTeacher();\n    }\n    // Someone signing up from the free trial. Anyone can send one, only the teacher can read them.\n    match /signups/{id} {\n      allow create: if validSignup(request.resource.data);\n      allow read, update, delete: if isTeacher();\n    }\n    // An anonymous count of the free trial's level tests: who it was for and the level, nothing else.\n    match /tests/{tid} {\n      allow create: if request.resource.data.keys().hasAll(['who', 'level', 'at'])\n        && request.resource.data.keys().hasOnly(['who', 'level', 'at'])\n        && request.resource.data.who in ['child', 'adult']\n        && request.resource.data.level in ['starter', 'elem', 'inter']\n        && request.resource.data.at is string && request.resource.data.at.size() <= 40;\n      allow read, delete: if isTeacher();\n    }\n    // A phone that asked for homework notifications: only for a real student code, and only these fields.\n    // Nobody but the teacher can read them; the random id is known only to that phone, so it can turn them off.\n    match /push/{pid} {\n      allow create, update: if isTeacher() || validPush(request.resource.data);\n      allow delete: if pid.size() >= 20;\n      allow read: if isTeacher();\n    }\n    // A student's tortoise (leaves and days of practice), kept under their code so it follows them to a new phone.\n    match /tort/{code} {\n      allow get: if true;\n      allow create, update: if isTeacher() || validTort(code, request.resource.data);\n      allow list, delete: if isTeacher();\n    }\n    match /data/users/{uid}/{rest=**} {\n      allow read, write: if isTeacher() && request.auth.uid == uid;\n    }\n  }\n}\n";
     const PUSH_SDK = "https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js";
     const pushOk = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
     const pushState = () => { const p = ls.get("bm:push", {}) || {}; return { id: p.id || "", on: p.on || {} }; };
@@ -1609,7 +1610,7 @@ var __rest = (this && this.__rest) || function (s, e) {
         const [need, setNeed] = useState(false);
         const [copied, setCopied] = useState(false);
         const [err, setErr] = useState("");
-        const look = () => FB.db.collection("tort").limit(1).get({ source: "server" }).then(() => false, (e) => e.code === "permission-denied");
+        const look = () => FB.db.collection("signups").limit(1).get({ source: "server" }).then(() => false, (e) => e.code === "permission-denied");
         useEffect(() => { let on = true; look().then((x) => on && setNeed(x)); return () => { on = false; }; }, []);
         if (!need)
             return null;
@@ -1622,10 +1623,10 @@ var __rest = (this && this.__rest) || function (s, e) {
                 return;
             }
             setNeed(false);
-            flash("Done. Your students' tortoises are saved.");
+            flash("Done. Sign-ups and messages now come to your app.");
         };
         return (React.createElement("div", { className: "one-step" },
-            React.createElement("p", { className: "one-step-n" }, "Save your students' tortoises"),
+            React.createElement("p", { className: "one-step-n" }, "Get sign-ups and messages in your app"),
             !copied ? (React.createElement(React.Fragment, null,
                 React.createElement("p", null, "One time only, about a minute. First, copy the new rules."),
                 React.createElement("button", { className: "btn", onClick: copy }, "Copy"))) : (React.createElement(React.Fragment, null,
@@ -1711,15 +1712,15 @@ var __rest = (this && this.__rest) || function (s, e) {
                 setErr("Your phone didn't let me copy. Close Bright Minds, open it again, and tap Copy once more.");
         };
         return (React.createElement("div", { className: "ans-alerts" },
-            React.createElement("p", { className: "sub-h", style: { marginTop: 18 } }, "When a student sends homework"),
+            React.createElement("p", { className: "sub-h", style: { marginTop: 18 } }, "When a student sends homework or someone signs up"),
             live && seen ? (React.createElement("p", { className: "note" },
-                "On for this phone. You get a notification after a student sends an answer. It can take up to an hour or so, from 6 in the morning to 11 at night. Last check: ",
+                "On for this phone. You get a notification after a student sends an answer or someone signs up. It can take up to an hour or so, from 6 in the morning to 11 at night. Last check: ",
                 React.createElement("strong", null,
                     fmtDate(isoOf(seen)),
                     ", ",
                     seen.toTimeString().slice(0, 5)))) : !live ? (React.createElement("div", { className: "one-step" },
                 React.createElement("p", { className: "one-step-n" }, seen ? "One tap" : "Step 1 of 2"),
-                React.createElement("p", null, "Get a notification on this phone when a student sends homework."),
+                React.createElement("p", null, "Get a notification on this phone when a student sends homework or someone signs up."),
                 React.createElement("button", { className: "btn", onClick: start, disabled: busy }, busy ? "Turning on..." : "Turn on"))) : sent ? (React.createElement("div", { className: "one-step" },
                 React.createElement("p", { className: "one-step-n" }, "Almost there"),
                 React.createElement("p", null, "Waiting for the first check. It can take an hour or so, and you can close the app."),
@@ -1931,7 +1932,7 @@ var __rest = (this && this.__rest) || function (s, e) {
                     onHide && React.createElement("button", { className: "btn ghost sm", onClick: onHide }, t("installNotNow"))))));
     }
     function Welcome({ canTeach, signedIn, notTeacher, onStudent, onTeacher, onSignIn, onSignOut, onLang, onJoin }) {
-        const { t } = useT();
+        const { t, lang } = useT();
         const [code, setCode] = useState("");
         const [err, setErr] = useState("");
         const [busy, setBusy] = useState(false);
@@ -1956,7 +1957,8 @@ var __rest = (this && this.__rest) || function (s, e) {
         };
         return (React.createElement("div", { className: "welcome" },
             React.createElement("div", { className: "welcome-lang" },
-                React.createElement("button", { className: "link", onClick: onLang, "aria-label": t("otherLangName") }, t("otherLang"))),
+                React.createElement("button", { className: "link", onClick: onLang, "aria-label": t("otherLangName") }, t("otherLang")),
+                React.createElement(ThemeButton, { lang: lang })),
             React.createElement("div", { className: "panel rings welcome-page" },
                 React.createElement("h1", { className: "welcome-title" }, "Bright Minds"),
                 React.createElement("p", { className: "welcome-sub" }, t("tagline"))),
@@ -2518,33 +2520,46 @@ var __rest = (this && this.__rest) || function (s, e) {
         tortDid("vocab", n === 3 ? id + "/" + game : "");
     }
     /* ---------- the student's tortoise: a light game around homework and Vocab ----------
-       The teacher asked for something "kind of like Duolingo", "just a bit" (24 Dec 2026). Leaves make it grow and never go down;
-       the flame counts days in a row. Kept on the phone, per student, in bm:tort:<id> = { days, sent, vocab, seen }, and online in
+       The teacher asked for something "kind of like Duolingo", "just a bit" (24 Dec 2026). Leaves make it grow, and it starts
+       again as an egg on the 1st of each month (asked on 28 Dec 2026); the flame counts days in a row, across months.
+       Entries start with their month or day ("2027-01/lesson", "2027-01-15/list/game"); those without a date are from December 2026. Kept on the phone, per student, in bm:tort:<id> = { days, sent, vocab, seen }, and online in
        tort/{code} so a new phone brings it back (useTortSync): the two are always added together, never replaced;
        the teacher's stars come from the student's progress record. */
     /* egg, baby, curious, scholar, queen: the same tortoise as the app icon */
     const TORT_ART = ["<g transform=\"translate(256 430) scale(0.85) translate(-256 -430)\"><ellipse cx=\"256\" cy=\"424\" rx=\"120\" ry=\"16\" fill=\"#0002\"/><path d=\"M256 120c80 0 130 110 130 180a130 124 0 0 1-260 0c0-70 50-180 130-180z\" fill=\"#FFF3DA\" stroke=\"#E3AE62\" stroke-width=\"10\"/><circle cx=\"206\" cy=\"250\" r=\"20\" fill=\"#E3AE62\"/><circle cx=\"300\" cy=\"212\" r=\"15\" fill=\"#E3AE62\"/><circle cx=\"310\" cy=\"320\" r=\"24\" fill=\"#E3AE62\"/><circle cx=\"216\" cy=\"350\" r=\"14\" fill=\"#E3AE62\"/></g>", "<g transform=\"translate(256 430) scale(0.68) translate(-256 -430)\"><ellipse cx=\"250\" cy=\"420\" rx=\"170\" ry=\"16\" fill=\"#0002\"/><path d=\"M92 352q-40 2-54 26q34 10 66-4z\" fill=\"#5BA64C\"/><rect x=\"128\" y=\"340\" width=\"66\" height=\"78\" rx=\"28\" fill=\"#5BA64C\"/><rect x=\"292\" y=\"340\" width=\"66\" height=\"78\" rx=\"28\" fill=\"#5BA64C\"/><path d=\"M318 356q58 0 66-74l72 20q-8 92-112 92z\" fill=\"#7CC36A\"/><circle cx=\"406\" cy=\"236\" r=\"82\" fill=\"#7CC36A\"/><path d=\"M78 362C78 232 146 150 226 150s148 82 148 212z\" fill=\"#C98A3C\"/><path d=\"M226 178l50 34v56l-50 32-50-32v-56z\" fill=\"#E3AE62\" stroke=\"#9A6426\" stroke-width=\"10\" stroke-linejoin=\"round\"/><path d=\"M276 212l44-10M276 268l70 34M226 300v58M176 268l-70 34M176 212l-44-10M226 178v-26\" stroke=\"#9A6426\" stroke-width=\"10\" stroke-linecap=\"round\"/><rect x=\"62\" y=\"340\" width=\"328\" height=\"36\" rx=\"18\" fill=\"#9A6426\"/><circle cx=\"380\" cy=\"228\" r=\"21\" fill=\"#fff\"/><circle cx=\"440\" cy=\"228\" r=\"21\" fill=\"#fff\"/><circle cx=\"385\" cy=\"231\" r=\"12\" fill=\"#14213D\"/><circle cx=\"444\" cy=\"231\" r=\"12\" fill=\"#14213D\"/><circle cx=\"389\" cy=\"226\" r=\"4\" fill=\"#fff\"/><circle cx=\"448\" cy=\"226\" r=\"4\" fill=\"#fff\"/><path d=\"M388 268q24 24 48 0\" fill=\"none\" stroke=\"#14213D\" stroke-width=\"10\" stroke-linecap=\"round\"/><circle cx=\"360\" cy=\"262\" r=\"12\" fill=\"#F49A8A\"/><circle cx=\"462\" cy=\"262\" r=\"12\" fill=\"#F49A8A\"/></g>", "<g transform=\"translate(256 430) scale(0.85) translate(-256 -430)\"><ellipse cx=\"250\" cy=\"420\" rx=\"170\" ry=\"16\" fill=\"#0002\"/><path d=\"M92 352q-40 2-54 26q34 10 66-4z\" fill=\"#5BA64C\"/><rect x=\"128\" y=\"340\" width=\"66\" height=\"78\" rx=\"28\" fill=\"#5BA64C\"/><rect x=\"292\" y=\"340\" width=\"66\" height=\"78\" rx=\"28\" fill=\"#5BA64C\"/><path d=\"M318 356q58 0 66-74l72 20q-8 92-112 92z\" fill=\"#7CC36A\"/><circle cx=\"406\" cy=\"236\" r=\"74\" fill=\"#7CC36A\"/><path d=\"M78 362C78 232 146 150 226 150s148 82 148 212z\" fill=\"#C98A3C\"/><path d=\"M226 178l50 34v56l-50 32-50-32v-56z\" fill=\"#E3AE62\" stroke=\"#9A6426\" stroke-width=\"10\" stroke-linejoin=\"round\"/><path d=\"M276 212l44-10M276 268l70 34M226 300v58M176 268l-70 34M176 212l-44-10M226 178v-26\" stroke=\"#9A6426\" stroke-width=\"10\" stroke-linecap=\"round\"/><rect x=\"62\" y=\"340\" width=\"328\" height=\"36\" rx=\"18\" fill=\"#9A6426\"/><circle cx=\"380\" cy=\"228\" r=\"21\" fill=\"#fff\"/><circle cx=\"440\" cy=\"228\" r=\"21\" fill=\"#fff\"/><circle cx=\"385\" cy=\"231\" r=\"12\" fill=\"#14213D\"/><circle cx=\"444\" cy=\"231\" r=\"12\" fill=\"#14213D\"/><circle cx=\"389\" cy=\"226\" r=\"4\" fill=\"#fff\"/><circle cx=\"448\" cy=\"226\" r=\"4\" fill=\"#fff\"/><path d=\"M388 268q24 24 48 0\" fill=\"none\" stroke=\"#14213D\" stroke-width=\"10\" stroke-linecap=\"round\"/><circle cx=\"360\" cy=\"262\" r=\"12\" fill=\"#F49A8A\"/><circle cx=\"462\" cy=\"262\" r=\"12\" fill=\"#F49A8A\"/></g>", "<ellipse cx=\"250\" cy=\"420\" rx=\"170\" ry=\"16\" fill=\"#0002\"/><path d=\"M92 352q-40 2-54 26q34 10 66-4z\" fill=\"#5BA64C\"/><rect x=\"128\" y=\"340\" width=\"66\" height=\"78\" rx=\"28\" fill=\"#5BA64C\"/><rect x=\"292\" y=\"340\" width=\"66\" height=\"78\" rx=\"28\" fill=\"#5BA64C\"/><path d=\"M318 356q58 0 66-74l72 20q-8 92-112 92z\" fill=\"#7CC36A\"/><circle cx=\"406\" cy=\"236\" r=\"74\" fill=\"#7CC36A\"/><path d=\"M78 362C78 232 146 150 226 150s148 82 148 212z\" fill=\"#C98A3C\"/><path d=\"M226 178l50 34v56l-50 32-50-32v-56z\" fill=\"#E3AE62\" stroke=\"#9A6426\" stroke-width=\"10\" stroke-linejoin=\"round\"/><path d=\"M276 212l44-10M276 268l70 34M226 300v58M176 268l-70 34M176 212l-44-10M226 178v-26\" stroke=\"#9A6426\" stroke-width=\"10\" stroke-linecap=\"round\"/><rect x=\"62\" y=\"340\" width=\"328\" height=\"36\" rx=\"18\" fill=\"#9A6426\"/><circle cx=\"380\" cy=\"228\" r=\"21\" fill=\"#fff\"/><circle cx=\"440\" cy=\"228\" r=\"21\" fill=\"#fff\"/><circle cx=\"385\" cy=\"231\" r=\"12\" fill=\"#14213D\"/><circle cx=\"444\" cy=\"231\" r=\"12\" fill=\"#14213D\"/><circle cx=\"389\" cy=\"226\" r=\"4\" fill=\"#fff\"/><circle cx=\"448\" cy=\"226\" r=\"4\" fill=\"#fff\"/><path d=\"M388 268q24 24 48 0\" fill=\"none\" stroke=\"#14213D\" stroke-width=\"10\" stroke-linecap=\"round\"/><circle cx=\"360\" cy=\"262\" r=\"12\" fill=\"#F49A8A\"/><circle cx=\"462\" cy=\"262\" r=\"12\" fill=\"#F49A8A\"/><path d=\"M406 118l96 40-96 40-96-40z\" fill=\"#14213D\"/><path d=\"M362 180v22q44 20 88 0v-22l-44 18z\" fill=\"#22345C\"/><path d=\"M490 162v44\" stroke=\"#FFC93C\" stroke-width=\"8\"/><circle cx=\"490\" cy=\"212\" r=\"10\" fill=\"#FFC93C\"/>", "<ellipse cx=\"250\" cy=\"420\" rx=\"170\" ry=\"16\" fill=\"#0002\"/><path d=\"M92 352q-40 2-54 26q34 10 66-4z\" fill=\"#5BA64C\"/><rect x=\"128\" y=\"340\" width=\"66\" height=\"78\" rx=\"28\" fill=\"#5BA64C\"/><rect x=\"292\" y=\"340\" width=\"66\" height=\"78\" rx=\"28\" fill=\"#5BA64C\"/><path d=\"M318 356q58 0 66-74l72 20q-8 92-112 92z\" fill=\"#7CC36A\"/><circle cx=\"406\" cy=\"236\" r=\"74\" fill=\"#7CC36A\"/><path d=\"M78 362C78 232 146 150 226 150s148 82 148 212z\" fill=\"#C98A3C\"/><path d=\"M226 178l50 34v56l-50 32-50-32v-56z\" fill=\"#E3AE62\" stroke=\"#9A6426\" stroke-width=\"10\" stroke-linejoin=\"round\"/><path d=\"M276 212l44-10M276 268l70 34M226 300v58M176 268l-70 34M176 212l-44-10M226 178v-26\" stroke=\"#9A6426\" stroke-width=\"10\" stroke-linecap=\"round\"/><rect x=\"62\" y=\"340\" width=\"328\" height=\"36\" rx=\"18\" fill=\"#9A6426\"/><circle cx=\"380\" cy=\"228\" r=\"21\" fill=\"#fff\"/><circle cx=\"440\" cy=\"228\" r=\"21\" fill=\"#fff\"/><circle cx=\"385\" cy=\"231\" r=\"12\" fill=\"#14213D\"/><circle cx=\"444\" cy=\"231\" r=\"12\" fill=\"#14213D\"/><circle cx=\"389\" cy=\"226\" r=\"4\" fill=\"#fff\"/><circle cx=\"448\" cy=\"226\" r=\"4\" fill=\"#fff\"/><path d=\"M388 268q24 24 48 0\" fill=\"none\" stroke=\"#14213D\" stroke-width=\"10\" stroke-linecap=\"round\"/><circle cx=\"360\" cy=\"262\" r=\"12\" fill=\"#F49A8A\"/><circle cx=\"462\" cy=\"262\" r=\"12\" fill=\"#F49A8A\"/><path d=\"M352 176l-10-74 38 30 26-44 26 44 38-30-10 74z\" fill=\"#FFC93C\" stroke=\"#D99A0B\" stroke-width=\"7\" stroke-linejoin=\"round\"/>"];
     const LEAF = { sent: 3, stars: 2, vocab: 1, day: 1 };
-    const TORT_AT = [0, 3, 10, 25, 50];
+    /* Queen should take most of a month of steady work, not one afternoon of games: only GAMES_A_DAY new games feed it each day */
+    const tortAt = (month) => (month <= TORT_FIRST ? [0, 3, 10, 25, 50] : [0, 5, 15, 35, 60]);
+    const TORT_FIRST = "2026-12";
+    const GAMES_A_DAY = 2;
+    const tortMonth = () => todayISO().slice(0, 7);
+    const lastMonth = (month) => addDays(month + "-01", -1).slice(0, 7);
+    const tortMonthOf = (k) => (/^20\d\d-\d\d[-/]/.test(k) ? k.slice(0, 7) : TORT_FIRST);
+    /* Queen wins one free class that month, from January 2027 on (the teacher's choice, 28 Dec 2026). The teacher ticks it as given:
+       progress/{studentId}.free = { "2027-01": "2027-02-03" }. */
+    const wonClass = (score, month) => month > TORT_FIRST && score.stage === 4;
+    /* this month and the one before are kept; older entries go */
+    const tortFresh = (list) => { const from = lastMonth(tortMonth()); return arr(list).filter((k) => tortMonthOf(k) >= from); };
+    const SEEN = "seen/"; // "2027-01/seen/3": the stage this student has already been shown, so another phone doesn't show it again
+    const isSeen = (k) => k.slice(7).startsWith("/" + SEEN);
+    const tortSeen = (x) => x.vocab.filter((k) => isSeen(k) && tortMonthOf(k) === tortMonth()).reduce((a, k) => Math.max(a, Number(k.slice(8 + SEEN.length)) || 0), tortMonth() === TORT_FIRST ? x.seen || 0 : 0);
     let tortWho = null; // the student using this phone now; empty on the teacher's side, where games don't count
     const tortSubs = new Set();
     const tortKey = (id) => "bm:tort:" + id;
     function tortOf(id) {
-        const x = ls.get(tortKey(id), null);
-        if (x)
-            return { days: arr(x.days), sent: arr(x.sent), vocab: arr(x.vocab), seen: x.seen };
-        /* first time: count what was already done on this phone */
-        const had = (k) => Object.entries(ls.get(k, {}) || {}).filter(([, v]) => arr(v).length).map(([l]) => l);
-        const vocab = Object.entries(ls.get("bm:stars", {}) || {}).flatMap(([d, g]) => Object.entries(g || {}).filter(([, n]) => n === 3).map(([k]) => d + "/" + k));
-        return { days: [], sent: id === "guest" ? [] : [...new Set([...had("bm:written"), ...had("bm:voice")])], vocab };
+        const x = ls.get(tortKey(id), null) || {};
+        return { days: arr(x.days), sent: tortFresh(x.sent), vocab: tortFresh(x.vocab), seen: x.seen || 0 };
     }
     function tortDid(kind, key) {
         if (!tortWho)
             return;
         const x = tortOf(tortWho), today = todayISO();
         let won = 0;
-        if (key && !x[kind].includes(key)) {
-            x[kind].push(key);
+        const month = today.slice(0, 7), mine = x[kind].filter((k) => (kind === "sent" || tortMonthOf(k) === month) && !isSeen(k)); // a homework feeds it once, a game once a month
+        const bare = (k) => k.replace(/^20\d\d-\d\d(-\d\d)?\//, "");
+        const full = kind === "vocab" && mine.filter((k) => k.startsWith(today + "/")).length >= GAMES_A_DAY;
+        if (key && !full && !mine.some((k) => bare(k) === key)) {
+            x[kind].push((kind === "vocab" ? today : month) + "/" + key);
             won += LEAF[kind];
         }
         if (!x.days.includes(today)) {
@@ -2575,17 +2590,19 @@ var __rest = (this && this.__rest) || function (s, e) {
                 const x = tortOf(sid), more = {};
                 TORT_LISTS.forEach((k) => { const add = x[k].filter((v) => !arr(far[k]).includes(v)); if (add.length)
                     more[k] = firebase.firestore.FieldValue.arrayUnion(...add); });
-                if ((x.seen || 0) > (far.seen || 0))
-                    more.seen = x.seen;
                 if (Object.keys(more).length)
                     ref.set(Object.assign(Object.assign({ sid }, more), { at: new Date().toISOString() }), { merge: true }).catch(() => { });
+                const old = {};
+                ["sent", "vocab"].forEach((k) => { const gone = arr(far[k]).filter((v) => !tortFresh([v]).length); if (gone.length)
+                    old[k] = firebase.firestore.FieldValue.arrayRemove(...gone); });
+                if (Object.keys(old).length)
+                    ref.set(Object.assign(Object.assign({ sid }, old), { at: new Date().toISOString() }), { merge: true }).catch(() => { });
             };
             const un = ref.onSnapshot((s) => {
                 far = s.exists ? s.data() || {} : {};
                 const x = tortOf(sid), next = Object.assign({}, x);
-                TORT_LISTS.forEach((k) => { next[k] = [...new Set([...x[k], ...arr(far[k])])]; });
-                if (far.seen !== undefined || x.seen !== undefined)
-                    next.seen = Math.max(far.seen || 0, x.seen || 0);
+                TORT_LISTS.forEach((k) => { next[k] = [...new Set([...x[k], ...(k === "days" ? arr(far[k]) : tortFresh(far[k]))])]; });
+                next.seen = Math.max(far.seen || 0, x.seen);
                 if (stable(next) !== stable(x)) {
                     ls.set(tortKey(sid), next);
                     tortSubs.forEach((f) => f(0));
@@ -2599,17 +2616,22 @@ var __rest = (this && this.__rest) || function (s, e) {
             return () => { un(); clearTimeout(late); tortSubs.delete(push); };
         }, [sid, code]);
     }
-    function tortScore(x, prog) {
-        const replies = Object.values((prog && prog.replies) || {}).filter((r) => r && r.lessonId);
-        const sent = new Set([...x.sent, ...replies.map((r) => r.lessonId)]);
+    function tortScore(x, prog, month = tortMonth()) {
+        const mine = (list) => list.filter((k) => tortMonthOf(k) === month && !isSeen(k));
+        const lessons = (list) => list.map((k) => k.split("/").pop());
+        const replies = Object.values((prog && prog.replies) || {}).filter((r) => r && r.lessonId && (String(r.at || "").slice(0, 7) || TORT_FIRST) === month);
+        /* homework the teacher answered counts as sent, unless it was already counted the month before */
+        const before = new Set(lessons(x.sent.filter((k) => tortMonthOf(k) < month)));
+        const sent = new Set([...lessons(mine(x.sent)), ...replies.map((r) => r.lessonId).filter((id) => !before.has(id))]);
         const starred = new Set(replies.filter((r) => r.stars === 3).map((r) => r.lessonId));
-        const leaves = sent.size * LEAF.sent + starred.size * LEAF.stars + x.vocab.length * LEAF.vocab + x.days.length * LEAF.day;
-        const stage = TORT_AT.reduce((a, n, k) => (leaves >= n ? k : a), 0);
+        const days = x.days.filter((d) => d.slice(0, 7) === month).length;
+        const leaves = sent.size * LEAF.sent + starred.size * LEAF.stars + mine(x.vocab).length * LEAF.vocab + days * LEAF.day;
+        const at = tortAt(month), stage = at.reduce((a, n, k) => (leaves >= n ? k : a), 0);
         const today = todayISO(), now = x.days.includes(today);
         let streak = 0;
         for (let d = now ? today : addDays(today, -1); x.days.includes(d); d = addDays(d, -1))
             streak++;
-        return { leaves, stage, streak, now, last: [...x.days].sort().slice(-1)[0] || "" };
+        return { leaves, stage, at, streak, now, last: [...x.days].sort().slice(-1)[0] || "" };
     }
     function TortPic({ stage, size }) {
         return React.createElement("svg", { className: "tort-pic", viewBox: "0 0 512 512", width: size, height: size, "aria-hidden": "true", dangerouslySetInnerHTML: { __html: TORT_ART[stage] } });
@@ -2632,11 +2654,24 @@ var __rest = (this && this.__rest) || function (s, e) {
                 "\uD83C\uDF43 ",
                 s.leaves)) : null;
     }
+    /* months whose free class this student won and hasn't had yet: this month and the last */
+    const freeOwed = (s) => (s ? [[lastMonth(tortMonth()), s.before], [tortMonth(), s]].filter(([m, x]) => x && wonClass(x, m) && !s.free[m]).map(([m]) => m) : []);
+    function FreeClass({ r, flash = null }) {
+        const s = useTortFor(r);
+        const [err, setErr] = useState(false);
+        const give = (m) => { setErr(false); FB.db.doc("progress/" + r.id).set({ free: { [m]: todayISO() } }, { merge: true }).then(() => flash && flash("Saved. Free class given."), () => setErr(true)); };
+        return freeOwed(s).map((m) => (React.createElement("div", { className: "tort-prize", key: m },
+            React.createElement("span", null,
+                "\uD83C\uDF81 Won a free class in ",
+                monthLabel(m)),
+            React.createElement("button", { className: "btn sm", onClick: () => give(m) }, "Mark as given"),
+            err && React.createElement("span", { className: "err", role: "alert" }, "That didn't save. Try again."))));
+    }
     function TortTeacher({ r }) {
         const s = useTortFor(r);
         if (!s)
             return null;
-        const names = STR.en.tortNames, next = TORT_AT[s.stage + 1], from = TORT_AT[s.stage];
+        const names = STR.en.tortNames, next = s.at[s.stage + 1], from = s.at[s.stage];
         return (React.createElement("div", { className: "tort" },
             React.createElement("div", { className: "tort-main still" },
                 React.createElement(TortPic, { stage: s.stage, size: 84 }),
@@ -2648,20 +2683,27 @@ var __rest = (this && this.__rest) || function (s, e) {
                         React.createElement("i", { style: { width: (next ? Math.round(((s.leaves - from) / (next - from)) * 100) : 100) + "%" } })),
                     React.createElement("span", { className: "tort-say" },
                         next ? `${next - s.leaves} more to become ${names[s.stage + 1]}. ` : "Fully grown. ",
-                        s.last ? `Last practiced ${fmtDate(s.last)}.` : "No practice yet.")))));
+                        s.last ? `Last practiced ${fmtDate(s.last)}.` : "No practice yet."),
+                    s.before.leaves > 0 && React.createElement("span", { className: "tort-say" },
+                        monthLabel(lastMonth(tortMonth())),
+                        ": ",
+                        React.createElement("strong", null, names[s.before.stage]),
+                        ", \uD83C\uDF43 ",
+                        s.before.leaves))),
+            React.createElement(FreeClass, { r: r })));
     }
     function Tortoise({ me, prog = null }) {
-        const { t } = useT();
+        const { t, lang } = useT();
         const [, bump] = useState(0);
         const [open, setOpen] = useState(false);
         useEffect(() => { const f = () => bump((n) => n + 1); tortSubs.add(f); return () => { tortSubs.delete(f); }; }, []);
         const x = tortOf(me.id), s = tortScore(x, prog), names = t("tortNames");
-        useEffect(() => { if (x.seen === undefined)
-            ls.set(tortKey(me.id), Object.assign(Object.assign({}, x), { seen: s.stage })); }, []);
-        const grew = tortReady === me.id && x.seen !== undefined && s.stage > x.seen;
-        const ok = () => { ls.set(tortKey(me.id), Object.assign(Object.assign({}, tortOf(me.id)), { seen: s.stage })); tortSubs.forEach((f) => f(0)); };
-        const next = TORT_AT[s.stage + 1];
-        const pct = next ? Math.round(((s.leaves - TORT_AT[s.stage]) / (next - TORT_AT[s.stage])) * 100) : 100;
+        const grew = tortReady === me.id && s.stage > tortSeen(x);
+        const ok = () => { const y = tortOf(me.id); ls.set(tortKey(me.id), Object.assign(Object.assign({}, y), { vocab: [...y.vocab, tortMonth() + "/" + SEEN + s.stage] })); tortSubs.forEach((f) => f(0)); };
+        const next = s.at[s.stage + 1];
+        const prizes = me.id !== "guest"; // the trial shows no prize
+        const month = tortMonth(), owed = prizes ? freeOwed(Object.assign(Object.assign({}, s), { before: tortScore(x, prog, lastMonth(month)), free: (prog && prog.free) || {} })) : [];
+        const pct = next ? Math.round(((s.leaves - s.at[s.stage]) / (next - s.at[s.stage])) * 100) : 100;
         return (React.createElement("div", { className: "tort" },
             React.createElement("button", { className: "tort-main", "aria-expanded": open, onClick: () => setOpen(!open) },
                 React.createElement(TortPic, { stage: s.stage, size: 84 }),
@@ -2677,25 +2719,32 @@ var __rest = (this && this.__rest) || function (s, e) {
                     React.createElement("span", { className: "tort-bar" },
                         React.createElement("i", { style: { width: pct + "%" } })),
                     React.createElement("span", { className: "tort-say" }, s.now ? (next ? t("tortNext", next - s.leaves) : t("tortTop")) : s.streak ? t("tortKeep") : t("tortToday")))),
+            owed.map((m) => React.createElement("p", { className: "tort-prize", key: m }, t("tortWon", monthLabel(m, lang)))),
             open && (React.createElement("div", { className: "tort-more" },
                 React.createElement("ol", { className: "tort-steps" }, names.map((n, k) => React.createElement("li", { key: k, className: k <= s.stage ? "on" : "" },
                     React.createElement(TortPic, { stage: k, size: 48 }),
                     React.createElement("span", null, n),
                     React.createElement("small", null,
                         "\uD83C\uDF43 ",
-                        TORT_AT[k])))),
+                        s.at[k],
+                        prizes && k === 4 ? " 🎁" : "")))),
                 React.createElement("ul", { className: "tort-how" }, [["sent", "✏️"], ["stars", "⭐"], ["vocab", "🎈"], ["day", "🔥"]].map(([k, pic]) => React.createElement("li", { key: k },
                     React.createElement("span", { "aria-hidden": "true" }, pic),
                     t("tortHow")[k],
                     React.createElement("b", null,
                         "+",
                         LEAF[k],
-                        " \uD83C\uDF43")))))),
+                        " \uD83C\uDF43")))),
+                prizes && React.createElement("p", { className: "tort-rule" },
+                    React.createElement("strong", null, t(month > TORT_FIRST ? "tortPrize" : "tortPrizeSoon"))),
+                React.createElement("p", { className: "tort-say tort-rule" }, t("tortMonthly")))),
             grew && (React.createElement("div", { className: "tort-pop", role: "dialog", "aria-modal": "true", "aria-label": t("tortGrew") },
                 React.createElement("div", { className: "tort-card" },
                     React.createElement(TortPic, { stage: s.stage, size: 190 }),
                     React.createElement("h3", null, t("tortGrew")),
                     React.createElement("p", null, t("tortNow", names[s.stage])),
+                    owed.includes(month) && React.createElement("p", null,
+                        React.createElement("strong", null, t("tortWon", monthLabel(month, lang)))),
                     React.createElement("button", { className: "btn", autoFocus: true, onClick: ok }, t("tortGo")))))));
     }
     /* "+2" with a leaf, over any screen, when leaves are won */
@@ -3067,7 +3116,8 @@ var __rest = (this && this.__rest) || function (s, e) {
     ];
     const folderTitle = (id) => (FOLDERS.find((f) => f.id === id) || FOLDERS[0]).title;
     /* Who sees what (28 Dec 2026): students/{code}.hide lists the word lists the teacher hid from that student. A student with
-       no hide follows settings.vocabOff, what the teacher last chose for everyone. The free trial always shows every list. */
+       no hide follows settings.vocabOff, what the teacher last chose for everyone. The free trial shows every list but
+       the verbs (the teacher asked). */
     const hiddenFor = (r, off) => (r && Array.isArray(r.hide) ? r.hide : arr(off));
     function VocabFolders({ lists, folder, setFolder, onOpen }) {
         const { t } = useT();
@@ -3115,8 +3165,9 @@ var __rest = (this && this.__rest) || function (s, e) {
         const { status, data } = useCourses();
         const [openId, setOpenId] = useState(null);
         const [folder, setFolder] = useState(null);
-        const hide = me.id === "guest" ? [] : hiddenFor(me, off);
-        const all = readyLists(data, lang);
+        const guest = me.id === "guest";
+        const hide = guest ? [] : hiddenFor(me, off);
+        const all = readyLists(data, lang).filter((d) => !guest || d.folder !== "verbs");
         const lists = all.filter((d) => !hide.includes(d.id));
         const deck = lists.find((d) => d.id === openId);
         const open = (id) => setOpenId(id);
@@ -6448,7 +6499,7 @@ Homework: (the task)`;
             flash("Join page saved.");
         };
         return (React.createElement("div", null,
-            React.createElement("p", { className: "hint", style: { marginTop: 0 } }, "A page for new families: your classes, prices, open spots and a button to book a free trial on WhatsApp. Anyone with your app link can open it from the first screen with \"New student? See classes and prices\". You can also add #join to the end of the link to open it directly."),
+            React.createElement("p", { className: "hint", style: { marginTop: 0 } }, "A page for new families: your classes, prices, open spots and a button to book a free trial, which comes to your app. Anyone with your app link can open it from the first screen with \"New student? See classes and prices\". You can also add #join to the end of the link to open it directly."),
             React.createElement(Field, { label: "Welcome message" },
                 React.createElement("textarea", { id: "join-intro", className: "inp", value: form.intro, placeholder: STR.fr.joinTagline, onChange: (e) => setForm(Object.assign(Object.assign({}, form), { intro: e.target.value })) })),
             React.createElement(Field, { label: "WhatsApp for trial bookings" },
@@ -6521,7 +6572,13 @@ Homework: (the task)`;
     }
     function JoinPage({ join, pay, schedule, counts = {}, onBack, onLang, backLabel }) {
         const { t } = useT();
-        const contact = join.contact || pay.whatsapp;
+        const [book, setBook] = useState(false);
+        if (book) {
+            return (React.createElement("div", { className: "welcome" },
+                React.createElement("div", { className: "welcome-lang between" },
+                    React.createElement("button", { className: "link", onClick: () => setBook(false) }, t("back"))),
+                React.createElement(TrialSignup, { join: join, pay: pay, schedule: schedule, counts: counts })));
+        }
         return (React.createElement("div", { className: "welcome" },
             React.createElement("div", { className: "welcome-lang between" },
                 React.createElement("button", { className: "link", onClick: onBack }, backLabel || t("haveCode")),
@@ -6535,11 +6592,9 @@ Homework: (the task)`;
             (join.offers.length > 0 || join.groups.length > 0) && React.createElement("h2", { className: "h" }, t("classesPrices")),
             React.createElement(JoinOffers, { join: join, schedule: schedule, counts: counts }),
             React.createElement(TrialReviews, { reviews: join.reviews }),
-            contact && (React.createElement("div", { className: "join-cta" },
-                React.createElement("a", { className: "btn", href: waLink(contact, t("trialMsg")), target: "_blank", rel: "noopener noreferrer" },
-                    React.createElement(Icon, { name: "chat", size: 18 }),
-                    t("bookTrial")),
-                React.createElement("p", { className: "hint", style: { margin: "8px 0 0" } }, t("trialHint"))))));
+            React.createElement("div", { className: "join-cta" },
+                React.createElement("button", { className: "btn", onClick: () => { setBook(true); window.scrollTo(0, 0); } }, t("bookTrial")),
+                React.createElement("p", { className: "hint", style: { margin: "8px 0 0" } }, t("trialHint")))));
     }
     function BusinessTeacher({ notify, bizH, db, userId, flash, pay, downloads, roster, schedule, changes, join, saveJoin, groups, onBack }) {
         const [mode, setMode] = useState("schools");
@@ -6561,6 +6616,27 @@ Homework: (the task)`;
                                 : React.createElement(BizSettings, { biz: bizH.biz, saveBiz: bizH.save, schedule: schedule, pay: pay, flash: flash, notify: notify })));
     }
     /* The teacher's header: Business opens as its own section; Student view and Sign out sit in a small menu. */
+    /* Light and dark (asked on 28 Dec 2026): the phone's own setting until someone taps the button, then their choice, kept on that
+       phone in bm:theme. index.html sets it before the page is drawn, so it doesn't flash. */
+    const darkQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+    const isDark = () => { const x = document.documentElement.dataset.theme; return x ? x === "dark" : !!(darkQuery && darkQuery.matches); };
+    function setTheme(name) {
+        document.documentElement.dataset.theme = name;
+        ls.set("bm:theme", name);
+        document.querySelectorAll('meta[name="theme-color"]').forEach((m) => { m.content = name === "dark" ? "#0E1527" : "#F6F8FC"; });
+    }
+    function ThemeButton({ lang }) {
+        const [dark, setDark] = useState(isDark);
+        useEffect(() => {
+            if (!darkQuery || !darkQuery.addEventListener)
+                return undefined;
+            const on = () => setDark(isDark());
+            darkQuery.addEventListener("change", on);
+            return () => darkQuery.removeEventListener("change", on);
+        }, []);
+        return React.createElement("button", { className: "theme-btn", "aria-label": STR[lang][dark ? "lightMode" : "darkMode"], onClick: () => { setTheme(dark ? "light" : "dark"); setDark(!dark); } },
+            React.createElement(Icon, { name: dark ? "sun" : "moon", size: 20 }));
+    }
     function TeacherHeaderActions({ bizOpen, onBusiness, onStudentView, onSignOut }) {
         const [open, setOpen] = useState(false);
         const ref = useRef(null);
@@ -6576,6 +6652,7 @@ Homework: (the task)`;
             return () => { document.removeEventListener("pointerdown", close); document.removeEventListener("keydown", esc); };
         }, [open]);
         return (React.createElement("div", { className: "head-actions", ref: ref },
+            React.createElement(ThemeButton, { lang: "en" }),
             React.createElement("button", { className: "btn ghost sm biz-btn", "aria-pressed": bizOpen, onClick: () => { setOpen(false); onBusiness(); } },
                 React.createElement(Icon, { name: "briefcase", size: 16 }),
                 "Business"),
@@ -6627,7 +6704,7 @@ Homework: (the task)`;
                 React.createElement("button", { className: "btn ghost sm", onClick: () => { rec.reset(); onClose(); } }, t("cancel")))),
             rec.error && React.createElement("p", { className: "say-result error", role: "alert" }, rec.error)));
     }
-    function TrialBanner({ contact, onJoin }) {
+    function TrialBanner({ onAsk, onJoin }) {
         const { t } = useT();
         return (React.createElement("div", { className: "trial-banner", role: "region", "aria-label": t("trialBadge") },
             React.createElement("p", null,
@@ -6638,7 +6715,7 @@ Homework: (the task)`;
                 t("trialBanner")),
             React.createElement("div", { className: "trial-actions" },
                 React.createElement("button", { className: "btn sm", onClick: onJoin }, t("bookTrial")),
-                contact && React.createElement("a", { className: "btn ghost sm", href: waLink(contact, t("trialWaMsg")), target: "_blank", rel: "noopener noreferrer" },
+                React.createElement("button", { className: "btn ghost sm", onClick: onAsk },
                     React.createElement(Icon, { name: "chat", size: 16 }),
                     t("trialWrite")))));
     }
@@ -6727,7 +6804,7 @@ Homework: (the task)`;
                 n("level", "elem"),
                 " \u00B7 Intermediate ",
                 n("level", "inter"))),
-            React.createElement("p", { className: "hint" }, "Counted without names, at most once a day per phone. To know who, they send you the sign-up form on WhatsApp.")));
+            React.createElement("p", { className: "hint" }, "Counted without names, at most once a day per phone. People who sign up show on Today, under Sign-ups and messages.")));
     }
     /* Classes and prices, and groups with open spots: shared by the free trial and the #join page. */
     /* onPick: the trial's Discover page shows the prices as cards that open the sign-up */
@@ -6779,13 +6856,12 @@ Homework: (the task)`;
                     "\u201D"),
                 r.who && React.createElement("p", { className: "muted small" }, r.who)))))));
     }
-    function TrialDiscover({ join, pay, schedule, counts, onTab, onSignup, onTest }) {
+    function TrialDiscover({ join, pay, schedule, counts, onTab, onSignup, onTest, onAsk }) {
         const { t, lang } = useT();
         const [more, setMore] = useState("");
         /* the panel opens under the buttons, often below the screen: bring it into view */
         useEffect(() => { const el = more && document.querySelector(".disc-tabs"); if (el)
             el.scrollIntoView({ behavior: "smooth", block: "start" }); }, [more]);
-        const contact = join.contact || pay.whatsapp;
         const highlights = join.highlights.length ? join.highlights : [t("hl1"), t("hl2"), t("hl3"), t("hl4")];
         const methods = pay.methods.map((m) => m.label || m.kind).filter(Boolean);
         const or = lang === "fr" ? " ou " : " or ";
@@ -6806,7 +6882,7 @@ Homework: (the task)`;
                 React.createElement("p", { className: "aud-price" }, t("priceAsk"))))))),
             React.createElement("div", { className: "disc-cta" },
                 React.createElement("button", { className: "btn disc-book", onClick: onSignup }, t("bookTrial")),
-                contact && React.createElement("a", { className: "btn ghost sm", href: waLink(contact, t("trialWaMsg")), target: "_blank", rel: "noopener noreferrer" },
+                React.createElement("button", { className: "btn ghost sm", onClick: onAsk },
                     React.createElement(Icon, { name: "chat", size: 16 }),
                     t("discWa")),
                 React.createElement("button", { className: "btn ghost sm", onClick: onTest }, t("discTest"))),
@@ -6902,20 +6978,39 @@ Homework: (the task)`;
                 t("testListen")),
             React.createElement("div", { className: "lt-opts" + (q.pics ? " pics" : "") }, q.opts.map((o, k) => (React.createElement("button", { key: k, type: "button", lang: "en", className: "lt-opt" + (picked !== null && k === q.ans ? " is-right" : "") + (picked === k && k !== q.ans ? " is-wrong" : ""), onClick: () => choose(k) }, o))))));
     }
-    function TrialSignup({ join, pay, schedule, counts, startTest = false, onTestDone = null }) {
+    /* When the teacher is free (their words, 28 Dec 2026): Monday to Friday from 3:30 pm, or earlier only at the student's home;
+       Saturday and Sunday only in the morning, before 1 pm. m, a, e are morning, afternoon and evening, Monday to Friday. */
+    const slotsFor = (where) => (where === "home" ? ["m", "a", "e"] : ["a", "e"]);
+    const slotName = (k, where, T) => (k === "m" ? T.tMorning : k === "e" ? T.tEvening : where === "home" ? T.tAfternoon : T.tFrom);
+    function whenText(x, lang) {
+        const T = STR[lang], low = (v) => (lang === "fr" ? v.toLowerCase() : v);
+        const names = (list) => list.map((k) => low(cap(DAYS[lang][k]))).join(", ");
+        const days = arr(x.days).slice().sort((a, b) => a - b), week = days.filter((k) => k < 5), end = days.filter((k) => k > 4);
+        const times = slotsFor(x.where).filter((k) => arr(x.time).includes(k)).map((k) => slotName(k, x.where, T).replace(/^./, (c) => c.toLowerCase())).join(", ");
+        const colon = lang === "fr" ? " : " : ": ";
+        return [week.length ? names(week) + (times ? colon + times : "") : end.length ? "" : times, end.length ? names(end) + colon + T.tBefore1 : ""].filter(Boolean).join(" · ");
+    }
+    /* A question from the trial page is saved with the sign-ups; its id says it is only a message. */
+    const MSG_ID = "msg-";
+    const isMsg = (x) => String(x.id || "").startsWith(MSG_ID);
+    const placeOf = (where, T) => (where === "home" ? T.plHome : where === "online" ? T.plOnline : T.plSchool);
+    function TrialSignup({ join, pay, schedule, counts, start = null, onTestDone = null }) {
         const { t, lang } = useT();
         const contact = join.contact || pay.whatsapp;
-        const [testing, setTesting] = useState(startTest);
+        const [testing, setTesting] = useState(start === "test");
         const [lvl, setLvl] = useState(savedLevel);
         const [form, setForm] = useState(() => {
             const r = savedLevel();
-            return { who: r && r.who === "adult" ? "adult" : "child", name: "", age: "", level: r ? r.level : "", days: [], time: [], msg: "" };
+            return { who: r && r.who === "adult" ? "adult" : "child", name: "", age: "", level: r ? r.level : "", phone: "", where: "school", days: [], time: [], msg: "" };
         });
         const [err, setErr] = useState("");
+        const ask = start === "ask"; // only a message to the teacher: name, phone number and message
         const set = (k, v) => setForm((f) => (Object.assign(Object.assign({}, f), { [k]: v })));
         const flip = (k, v) => setForm((f) => (Object.assign(Object.assign({}, f), { [k]: f[k].includes(v) ? f[k].filter((x) => x !== v) : [...f[k], v] })));
         const dayName = (k) => cap(DAYS[lang][k]);
-        const times = [["m", t("tMorning")], ["a", t("tAfternoon")], ["e", t("tEvening")]];
+        const T = STR[lang];
+        const [state, setState] = useState("form"); // form, busy, sent, or wa when it couldn't be saved
+        const onlyWeekend = form.days.length > 0 && form.days.every((k) => k > 4);
         const lines = [t("waHello")];
         if (form.name.trim()) {
             const bits = [form.name.trim()];
@@ -6925,20 +7020,79 @@ Homework: (the task)`;
         }
         if (form.level)
             lines.push(`${t("waLevel")}${lang === "fr" ? " : " : ": "}${t("lvl_" + form.level)}${lvl && lvl.level === form.level ? " " + t("waFromTest") : ""}`);
-        const when = [form.days.slice().sort((x, y) => x - y).map((k) => (lang === "fr" ? DAYS.fr[k].toLowerCase() : dayName(k))).join(", "), times.filter(([k]) => form.time.includes(k)).map(([, l]) => l.toLowerCase()).join(", ")].filter(Boolean).join(" · ");
+        const when = whenText(form, lang);
+        lines.push(`${T.suPhone.replace(" (WhatsApp)", "")}${lang === "fr" ? " : " : ": "}${form.phone.trim()}`, placeOf(form.where, T));
         if (when)
             lines.push(`${t("waWhen")}${lang === "fr" ? " : " : ": "}${when}`);
         if (form.msg.trim())
             lines.push(form.msg.trim());
-        const text = lines.join("\n");
-        const send = (e) => { if (!form.name.trim()) {
-            e.preventDefault();
-            setErr(t("suNeedName"));
-        } };
+        const text = (ask ? [t("trialWaMsg"), form.name.trim(), form.phone.trim(), form.msg.trim()] : lines).join("\n");
+        /* saved for the teacher (Today, Sign-ups and messages; a message's id starts with MSG_ID). If that fails, the same details go by WhatsApp, so no one is lost. */
+        const send = () => {
+            if (!form.name.trim()) {
+                setErr(t(ask ? "askNeedName" : "suNeedName"));
+                return;
+            }
+            const digits = form.phone.replace(/\D/g, "");
+            if (digits.length < 8 || digits.length > 15) {
+                setErr(t("suNeedPhone"));
+                return;
+            }
+            if (ask && !form.msg.trim()) {
+                setErr(t("askNeed"));
+                return;
+            }
+            setErr("");
+            setState("busy");
+            const time = onlyWeekend ? [] : slotsFor(form.where).filter((k) => form.time.includes(k));
+            const rec = { who: form.who, name: form.name.trim().slice(0, 80), age: form.age, phone: form.phone.trim().slice(0, 30), level: form.level, tested: !!(lvl && form.level && lvl.level === form.level),
+                where: form.where, days: form.days.slice().sort((x, y) => x - y), time, msg: form.msg.trim().slice(0, 600), lang, at: new Date().toISOString() };
+            let done;
+            try {
+                const all = FB.db.collection("signups"), id = all.doc().id;
+                done = within(all.doc(ask ? MSG_ID + id : id).set(rec), 15000);
+            }
+            catch (e) {
+                done = Promise.reject(e);
+            }
+            done.then(() => setState("sent"), () => setState("wa")).then(() => window.scrollTo(0, 0));
+        };
         if (testing) {
             return (React.createElement("section", null,
                 React.createElement("h2", { className: "h" }, t("discTest")),
                 React.createElement(LevelTest, { onFinish: onTestDone, onCancel: () => setTesting(false), onUse: (r) => { setLvl(r); setForm((f) => (Object.assign(Object.assign({}, f), { who: r.who, level: r.level }))); setTesting(false); window.scrollTo(0, 0); } })));
+        }
+        if (state === "sent" || state === "wa") {
+            const again = () => { setForm((f) => (Object.assign(Object.assign({}, f), { name: "", age: "", msg: "" }))); setState("form"); };
+            return (React.createElement("section", null,
+                React.createElement("div", { className: "panel result su-done", role: "status" },
+                    React.createElement("p", { className: "game-big", "aria-hidden": "true" }, state === "sent" ? "🎉" : "💬"),
+                    React.createElement("h2", { className: "h" }, t(state === "sent" ? "suThanksH" : "suLastH")),
+                    React.createElement("p", null, state === "sent" ? t(ask ? "askThanks" : "suThanks", form.phone.trim().replace(/\s+/g, "\u00a0")) : contact ? t("suLast") : t("suNoContact"))),
+                state === "wa" && React.createElement("p", { className: "su-preview" }, text),
+                state === "wa" && (contact
+                    ? React.createElement("a", { className: "btn su-send", href: waLink(contact, text), target: "_blank", rel: "noopener noreferrer" },
+                        React.createElement(Icon, { name: "chat", size: 18 }),
+                        t("suSend"))
+                    : React.createElement(CopyButton, { text: text, label: t("suSend"), caption: t("copy") })),
+                state === "sent" && !ask && React.createElement("button", { className: "btn ghost", onClick: again }, t("suAgain"))));
+        }
+        const phoneField = React.createElement(Field, { label: t("suPhone") },
+            React.createElement("input", { id: "su-phone", className: "inp", type: "tel", inputMode: "tel", autoComplete: "tel", maxLength: 30, value: form.phone, placeholder: "07 00 00 00 00", onChange: (e) => { set("phone", e.target.value); setErr(""); } }));
+        const foot = (React.createElement(React.Fragment, null,
+            err && React.createElement("p", { className: "err", role: "alert" }, err),
+            React.createElement("button", { className: "btn su-send", onClick: send, disabled: state === "busy" }, t(state === "busy" ? "suGoing" : "suGo")),
+            React.createElement("p", { className: "hint su-private" }, t("suPrivate"))));
+        if (ask) {
+            return (React.createElement("section", null,
+                React.createElement("h2", { className: "h" }, t("trialWrite")),
+                React.createElement("div", { className: "form su-form" },
+                    React.createElement(Field, { label: t("askName") },
+                        React.createElement("input", { id: "su-name", className: "inp", autoComplete: "name", maxLength: 80, value: form.name, onChange: (e) => { set("name", e.target.value); setErr(""); } })),
+                    phoneField,
+                    React.createElement(Field, { label: t("askMsg") },
+                        React.createElement("textarea", { id: "su-msg", className: "inp", maxLength: 600, value: form.msg, onChange: (e) => { set("msg", e.target.value); setErr(""); } })),
+                    foot)));
         }
         return (React.createElement("section", null,
             React.createElement("h2", { className: "h" }, t("signupH")),
@@ -6959,27 +7113,23 @@ Homework: (the task)`;
                         React.createElement("input", { id: "su-name", className: "inp", value: form.name, autoComplete: "given-name", onChange: (e) => { set("name", e.target.value); setErr(""); } })),
                     React.createElement(Field, { label: t("suAge") },
                         React.createElement("input", { id: "su-age", className: "inp", type: "number", inputMode: "numeric", min: "2", max: "99", value: form.age, onChange: (e) => set("age", e.target.value.replace(/\D/g, "").slice(0, 2)) }))),
+                phoneField,
                 React.createElement("div", { className: "field" },
                     React.createElement("span", { id: "su-level" }, t("suLevel")),
                     React.createElement("div", { className: "chip-pick", role: "group", "aria-labelledby": "su-level" }, ["starter", "elem", "inter", ""].map((l) => React.createElement("button", { key: l || "x", type: "button", "aria-pressed": form.level === l, onClick: () => set("level", l) }, t(l ? "lvl_" + l : "lvl_unknown"))))),
                 React.createElement("div", { className: "field" },
-                    React.createElement("span", { id: "su-days" }, t("suDays")),
-                    React.createElement("div", { className: "chip-pick", role: "group", "aria-labelledby": "su-days" }, [0, 1, 2, 3, 4, 5, 6].map((k) => React.createElement("button", { key: k, type: "button", "aria-pressed": form.days.includes(k), onClick: () => flip("days", k) }, dayName(k))))),
+                    React.createElement("span", { id: "su-where" }, t("suWhere")),
+                    React.createElement("div", { className: "chip-pick", role: "group", "aria-labelledby": "su-where" }, ["school", "home", "online"].map((k) => React.createElement("button", { key: k, type: "button", "aria-pressed": form.where === k, onClick: () => set("where", k) }, placeOf(k, T))))),
                 React.createElement("div", { className: "field" },
+                    React.createElement("span", { id: "su-days" }, t("suDays")),
+                    React.createElement("div", { className: "chip-pick", role: "group", "aria-labelledby": "su-days" }, [0, 1, 2, 3, 4, 5, 6].map((k) => React.createElement("button", { key: k, type: "button", "aria-pressed": form.days.includes(k), onClick: () => flip("days", k) }, dayName(k)))),
+                    form.days.some((k) => k > 4) && React.createElement("p", { className: "hint", role: "status" }, t("tWeekend"))),
+                !onlyWeekend && React.createElement("div", { className: "field" },
                     React.createElement("span", { id: "su-time" }, t("suTime")),
-                    React.createElement("div", { className: "chip-pick", role: "group", "aria-labelledby": "su-time" }, times.map(([k, l]) => React.createElement("button", { key: k, type: "button", "aria-pressed": form.time.includes(k), onClick: () => flip("time", k) }, l)))),
+                    React.createElement("div", { className: "chip-pick", role: "group", "aria-labelledby": "su-time" }, slotsFor(form.where).map((k) => React.createElement("button", { key: k, type: "button", "aria-pressed": form.time.includes(k), onClick: () => flip("time", k) }, slotName(k, form.where, T))))),
                 React.createElement(Field, { label: t("suMsg") },
-                    React.createElement("textarea", { id: "su-msg", className: "inp", value: form.msg, onChange: (e) => set("msg", e.target.value) })),
-                React.createElement("p", { className: "muted small su-preview-h" }, t("suPreview")),
-                React.createElement("p", { className: "su-preview" }, text),
-                err && React.createElement("p", { className: "err", role: "alert" }, err),
-                contact
-                    ? React.createElement("a", { className: "btn su-send", href: waLink(contact, text), target: "_blank", rel: "noopener noreferrer", onClick: send },
-                        React.createElement(Icon, { name: "chat", size: 18 }),
-                        t("suSend"))
-                    : React.createElement(React.Fragment, null,
-                        React.createElement("p", { className: "hint" }, t("suNoContact")),
-                        React.createElement(CopyButton, { text: text, label: t("suSend"), caption: t("copy") }))),
+                    React.createElement("textarea", { id: "su-msg", className: "inp", maxLength: 600, value: form.msg, onChange: (e) => set("msg", e.target.value) })),
+                foot),
             (join.offers.length > 0 || join.groups.length > 0) && (React.createElement(React.Fragment, null,
                 React.createElement("h2", { className: "h" }, t("classesPrices")),
                 React.createElement(JoinOffers, { join: join, schedule: schedule, counts: counts })))));
@@ -7455,9 +7605,58 @@ Homework: (the task)`;
                     "Payments, code and report"))));
     }
     /* ---------- Today: the teacher's home screen ---------- */
-    function TodayTeacher({ people, groups, view, records, plansH, hw, voiceList, money, pay, db, userId, flash, onFile, onGo }) {
+    /* People who filled in the free trial's sign-up form (signups/{id}): only the teacher can read them. */
+    function SignupsTeacher({ list, flash, onBack }) {
+        const T = STR.en;
+        const save = (x, done) => FB.db.doc("signups/" + x.id).update({ done }).catch(() => flash("That didn't save. Check your connection and try again."));
+        const hello = (x) => (isMsg(x) ? (x.lang === "fr" ? `Bonjour ${x.name} ! C'est le professeur de Bright Minds. Merci pour votre message.` : `Hello ${x.name}! This is the teacher from Bright Minds. Thank you for your message.`) : x.lang === "fr"
+            ? `Bonjour ! C'est le professeur de Bright Minds. Merci pour ${x.who === "adult" ? "votre inscription" : `l'inscription de ${x.name}`} ! Quand voulez-vous faire le cours d'essai gratuit ?`
+            : `Hello! This is the teacher from Bright Minds. Thank you for signing up${x.who === "adult" ? "" : ` ${x.name}`}! When would you like the free trial class?`);
+        const sorted = [...list].sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0) || String(b.at || "").localeCompare(String(a.at || "")));
+        return (React.createElement("section", null,
+            React.createElement("button", { className: "back-link", onClick: onBack },
+                React.createElement(Icon, { name: "left" }),
+                "Today"),
+            React.createElement("h2", { className: "h today-title" }, "Sign-ups and Messages"),
+            sorted.length === 0 && React.createElement("p", { className: "hint" }, "Nothing yet. People who sign up or write to you from the free trial show here."),
+            React.createElement("ul", { className: "signups" }, sorted.map((x) => {
+                const at = x.at ? new Date(x.at) : null;
+                const when = isMsg(x) ? "" : whenText(x, "en");
+                return (React.createElement("li", { key: x.id, className: "file-card" + (x.done ? " is-done" : "") },
+                    React.createElement("div", { className: "h-row" },
+                        React.createElement("h3", { className: "row-title" },
+                            x.name,
+                            x.age ? `, ${x.age}` : ""),
+                        !x.done && React.createElement("span", { className: "new-chip" }, isMsg(x) ? "Message" : "Sign-up")),
+                    React.createElement("p", { className: "su-phone sel" }, x.phone),
+                    !isMsg(x) && React.createElement("p", { className: "row-sub" }, [x.who === "adult" ? "Adult" : "Child", x.level ? T["lvl_" + x.level] + (x.tested ? " (test)" : "") : "Level not known", placeOf(x.where, T)].join(" · ")),
+                    when && React.createElement("p", { className: "row-sub" }, when),
+                    x.msg && React.createElement("p", { className: "su-msg" },
+                        "\u201C",
+                        x.msg,
+                        "\u201D"),
+                    at && React.createElement("p", { className: "muted small" },
+                        isMsg(x) ? "Sent" : "Signed up",
+                        " ",
+                        fmtDate(isoOf(at)),
+                        ", ",
+                        at.toTimeString().slice(0, 5),
+                        x.lang === "fr" ? ", in French" : ""),
+                    React.createElement("div", { className: "pay-actions" },
+                        React.createElement("a", { className: "btn sm", href: waLink(x.phone, hello(x)), target: "_blank", rel: "noopener noreferrer" },
+                            React.createElement(Icon, { name: "chat", size: 16 }),
+                            "WhatsApp"),
+                        React.createElement("a", { className: "btn ghost sm", href: "tel:" + String(x.phone).replace(/[^\d+]/g, "") }, "Call"),
+                        React.createElement("button", { className: "btn ghost sm", "aria-pressed": !!x.done, onClick: () => save(x, !x.done) },
+                            React.createElement(Icon, { name: "check", size: 16 }),
+                            x.done ? "Contacted" : "Mark contacted"),
+                        React.createElement(ConfirmButton, { onConfirm: () => FB.db.doc("signups/" + x.id).delete().then(() => flash("Deleted."), () => flash("That didn't delete. Try again.")) }))));
+            }))));
+    }
+    function TodayTeacher({ signups = [], start = null, people, groups, view, records, plansH, hw, voiceList, money, pay, db, userId, flash, onFile, onGo }) {
+        const tortFor = useContext(TortCtx);
         const [logFor, setLogFor] = useState(null);
-        const [mode, setMode] = useState("home");
+        const [mode, setMode] = useState(start || "home");
         const [open, setOpen] = useState(null);
         const [hwOpen, setHwOpen] = useState(null);
         const [skipped, setSkipped] = useState(() => ls.get("bm:skipLog", []) || []);
@@ -7484,6 +7683,8 @@ Homework: (the task)`;
         const rows = money.ready && records.ready ? people.map((r) => (Object.assign(Object.assign({}, r), studentPack(r, money.fees, records.payments, records.taken, [], (money.rewards || {})[r.id])))) : [];
         const toPay = rows.filter((r) => r.fee > 0 && r.owed > 0).sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
         const go = (m) => { setMode(m); setLogFor(null); window.scrollTo(0, 0); };
+        if (mode === "signups")
+            return React.createElement(SignupsTeacher, { list: signups, flash: flash, onBack: () => go("home") });
         if (mode === "messages")
             return React.createElement(FamilyMessages, { people: people, groups: groups, schedule: schedule, changes: changes, lessons: lessons, hw: hw, voiceList: voiceList, onBack: () => go("home") });
         const classCard = (o) => {
@@ -7586,6 +7787,18 @@ Homework: (the task)`;
                                 lessonGroups(l).join(", "))),
                         React.createElement("button", { className: "btn ghost sm", "aria-expanded": hwOpen === l.id, onClick: () => setHwOpen(hwOpen === l.id ? null : l.id) }, hwOpen === l.id ? "Close" : "Check")),
                     hwOpen === l.id && React.createElement(HomeworkCheck, { lesson: l, people: people, hw: hw, voiceList: voiceList, flash: flash })))))) : React.createElement("p", { className: "hint" }, "All the homework is checked.")));
+        const winners = tortFor ? people.filter((r) => freeOwed(tortFor(r)).length) : [];
+        if (mode === "free")
+            return (React.createElement("section", null,
+                React.createElement("button", { className: "back-link", onClick: () => go("home") },
+                    React.createElement(Icon, { name: "left" }),
+                    "Today"),
+                React.createElement("h2", { className: "h today-title" }, "Free Classes Won"),
+                React.createElement("p", { className: "hint" }, winners.length ? "They grew their tortoise into a Queen. Give the class without logging it, so it doesn't use up their pack." : "Every free class has been given."),
+                winners.map((r) => React.createElement("div", { className: "tort", key: r.id },
+                    React.createElement("button", { className: "row-main link-like", onClick: () => onFile(r.id) },
+                        React.createElement("span", { className: "row-title" }, r.name)),
+                    React.createElement(FreeClass, { r: r, flash: flash })))));
         if (mode === "pay")
             return (React.createElement("section", null,
                 React.createElement("button", { className: "back-link", onClick: () => go("home") },
@@ -7598,14 +7811,17 @@ Homework: (the task)`;
                             React.createElement("span", { className: "row-title" }, r.name),
                             React.createElement("span", { className: "row-sub" }, owedText(r))),
                         r.phone ? React.createElement(WaButton, { phone: r.phone, text: reminderText(r, pay), ghost: true }, "Remind") : React.createElement(CopyButton, { text: reminderText(r, pay), label: `Copy a reminder for ${r.name}`, caption: "Copy" }))))))) : React.createElement("p", { className: "hint" }, "Everyone has paid.")));
+        const newSignups = signups.filter((x) => !x.done).length;
         const jobs = [
+            winners.length > 0 && { id: "free", pic: "🎁", label: "Free classes won", n: winners.length },
+            newSignups > 0 && { id: "signups", pic: "🙋", label: "Sign-ups and messages", n: newSignups },
             unlogged.length > 0 && { id: "log", pic: "📝", label: "Classes to log", n: unlogged.length },
             newVoice > 0 && { id: "answers", pic: "🎧", label: "New answers", n: newVoice },
             hwWaiting.length > 0 && { id: "homework", pic: "📚", label: "Homework to check", n: hwWaiting.length },
             toPay.length > 0 && { id: "pay", pic: "💰", label: "Still to pay", n: toPay.length },
             { id: "messages", pic: "💬", label: "Message families" },
         ].filter(Boolean);
-        const JOB_TINT = { log: 5, answers: 4, homework: 0, pay: 3, messages: 2 };
+        const JOB_TINT = { free: 3, signups: 1, log: 5, answers: 4, homework: 0, pay: 3, messages: 2 };
         return (React.createElement("section", null,
             React.createElement("h2", { className: "h today-title" }, "Today"),
             React.createElement("p", { className: "muted today-date" }, longDate(today)),
@@ -7727,6 +7943,7 @@ Homework: (the task)`;
                 React.createElement("h1", { className: "welcome-title" }, "Bright Minds"),
                 React.createElement("p", { className: "welcome-sub" }, text))));
     }
+    const NOTIFY_OPENS = ["homework", "answers", "signups"];
     /* ---------- app ---------- */
     function App() {
         const [role, setRole] = useState(() => ls.get("bm:role"));
@@ -7763,7 +7980,9 @@ Homework: (the task)`;
         const progressAll = useCollectionMap("progress", isTeacher);
         const rewardsBy = useMemo(() => Object.fromEntries(Object.entries(progressAll.map).map(([sid, d]) => [sid, rewardsOf(d)])), [progressAll.map]);
         const tortAll = useCollectionMap("tort", isTeacher);
-        const tortFor = useMemo(() => (isTeacher ? (r) => { const d = tortAll.map[r.code] || {}; return tortScore({ days: arr(d.days), sent: arr(d.sent), vocab: arr(d.vocab) }, progressAll.map[r.id]); } : null), [isTeacher, tortAll.map, progressAll.map]);
+        const signupAll = useCollectionMap("signups", isTeacher);
+        const signups = useMemo(() => Object.values(signupAll.map), [signupAll.map]);
+        const tortFor = useMemo(() => (isTeacher ? (r) => { const d = tortAll.map[r.code] || {}; const x = { days: arr(d.days), sent: arr(d.sent), vocab: arr(d.vocab) }, prog = progressAll.map[r.id]; return Object.assign(Object.assign({}, tortScore(x, prog)), { before: tortScore(x, prog, lastMonth(tortMonth())), free: (prog && prog.free) || {} }); } : null), [isTeacher, tortAll.map, progressAll.map]);
         const voiceAll = useCollectionMap("voice", isTeacher);
         const answersAll = useCollectionMap("answers", isTeacher);
         /* what students handed in: voice notes and written answers together */
@@ -7786,11 +8005,19 @@ Homework: (the task)`;
         }, []);
         /* brightmindsci.github.io/#essai (or #try) opens the free trial straight away, for links in ads.
            A student who already has a code, or the teacher, keeps their own view. */
-        /* a tap on a notification opens Homework */
+        /* a tap on a notification opens Homework, Answers or Sign-ups */
         useEffect(() => {
             const go = (what) => {
-                if ((ls.get("bm:role") === "teacher") !== (what === "answers"))
+                if ((ls.get("bm:role") === "teacher") !== (what !== "homework"))
                     return;
+                if (what === "signups") {
+                    setFileOf(null);
+                    setBizOpen(false);
+                    setJump({ today: "signups", at: Date.now() });
+                    setTab("today");
+                    window.scrollTo(0, 0);
+                    return;
+                }
                 if (what === "answers") {
                     setFileOf(null);
                     setBizOpen(false);
@@ -7802,14 +8029,14 @@ Homework: (the task)`;
                 window.scrollTo(0, 0);
             };
             const hash = window.location.hash.slice(1);
-            if (hash === "homework" || hash === "answers") {
+            if (NOTIFY_OPENS.includes(hash)) {
                 try {
                     history.replaceState(null, "", window.location.pathname + window.location.search);
                 }
                 catch (e) { /* ignore */ }
                 go(hash);
             }
-            const onMsg = (e) => { if (e.data && (e.data.open === "homework" || e.data.open === "answers"))
+            const onMsg = (e) => { if (e.data && NOTIFY_OPENS.includes(e.data.open))
                 go(e.data.open); };
             if (!navigator.serviceWorker)
                 return undefined;
@@ -8079,7 +8306,7 @@ Homework: (the task)`;
             if (current === "today")
                 screen = (React.createElement(React.Fragment, null,
                     React.createElement(RulesUpdate, { user: user, flash: flash }),
-                    React.createElement(TodayTeacher, { people: people, groups: groups, view: view, records: records, plansH: plansH, hw: hwChecks, voiceList: handIns, money: Object.assign(Object.assign({}, moneyNow), { rewards: rewardsBy }), pay: view.pay, db: db, userId: userId, flash: flash, onFile: openFile, onGo: goTab })));
+                    React.createElement(TodayTeacher, { key: jump && jump.today ? "today-" + (jump.at || "") : "today", start: jump && jump.today, signups: signups, people: people, groups: groups, view: view, records: records, plansH: plansH, hw: hwChecks, voiceList: handIns, money: Object.assign(Object.assign({}, moneyNow), { rewards: rewardsBy }), pay: view.pay, db: db, userId: userId, flash: flash, onFile: openFile, onGo: goTab })));
             else if (current === "classes")
                 screen = (React.createElement(React.Fragment, null,
                     React.createElement(NoticesTeacher, { notices: view.notices, groups: groups, saveNotices: saveContent("notices"), flash: flash }),
@@ -8087,20 +8314,25 @@ Homework: (the task)`;
             else if (current === "lessons")
                 screen = React.createElement(LessonsTeacher, { key: jump ? JSON.stringify(jump) : "lessons", start: jump && jump.lessons, lessons: view.lessons, groups: groups, saveLessons: saveContent("lessons"), flash: flash, db: db, userId: userId, roster: roster, people: people, voiceNotes: handInMap, progressMap: progressAll.map, plansH: plansH, hw: hwChecks, openDeck: openDeck, setOpenDeck: setOpenDeck, saveRoster: saveRoster, settings: content.settings, saveSettings: saveContent("settings") });
             else
-                screen = (React.createElement(StudentsTeacher, { roster: roster, saveRoster: saveRoster, pay: view.pay, savePay: saveContent("pay"), settings: view.settings, saveSettings: saveContent("settings"), lessons: view.lessons, decks: view.decks, schedule: view.schedule, changes: view.changes, places: bizH.biz.places, downloads: downloads, teacherName: bizH.biz.teacher.name || view.pay.accountName, money: Object.assign(Object.assign({}, moneyNow), { rewards: rewardsBy }), records: records, flash: flash, startOpen: jump && jump.openId, onFile: openFile, key: jump && jump.openId ? "open-" + jump.openId : "students" }));
+                screen = (React.createElement(React.Fragment, null,
+                    signups.length > 0 && React.createElement("button", { className: "btn ghost sm signups-link", onClick: () => goTab("today", { today: "signups", at: Date.now() }) },
+                        "\uD83D\uDE4B Sign-ups and messages (",
+                        signups.length,
+                        ")"),
+                    React.createElement(StudentsTeacher, { roster: roster, saveRoster: saveRoster, pay: view.pay, savePay: saveContent("pay"), settings: view.settings, saveSettings: saveContent("settings"), lessons: view.lessons, decks: view.decks, schedule: view.schedule, changes: view.changes, places: bizH.biz.places, downloads: downloads, teacherName: bizH.biz.teacher.name || view.pay.accountName, money: Object.assign(Object.assign({}, moneyNow), { rewards: rewardsBy }), records: records, flash: flash, startOpen: jump && jump.openId, onFile: openFile, key: jump && jump.openId ? "open-" + jump.openId : "students" })));
         }
         else {
             const st = view.settings.showStatus ? meR.st : null;
             if (trialOn) {
                 const goTrial = (id, start = null) => { setSignupStart(start); setTab(id); window.scrollTo(0, 0); };
                 if (current === "discover")
-                    screen = React.createElement(TrialDiscover, { join: view.join, pay: view.pay, schedule: view.schedule, counts: view.groupCounts, onTab: (id) => goTrial(id), onSignup: () => goTrial("signup"), onTest: () => goTrial("signup", "test") });
+                    screen = React.createElement(TrialDiscover, { join: view.join, pay: view.pay, schedule: view.schedule, counts: view.groupCounts, onTab: (id) => goTrial(id), onSignup: () => goTrial("signup"), onTest: () => goTrial("signup", "test"), onAsk: () => goTrial("signup", "ask") });
                 else if (current === "words")
                     screen = React.createElement(WordsStudent, { me: meR });
                 else if (current === "homework")
                     screen = React.createElement(HomeworkStudent, { lessons: [trialLesson(lang), ...view.lessons], me: meR, done: done, onToggle: toggleDone, prog: null });
                 else
-                    screen = React.createElement(TrialSignup, { key: signupStart || "form", startTest: signupStart === "test", onTestDone: canTeach ? null : countTest, join: view.join, pay: view.pay, schedule: view.schedule, counts: view.groupCounts });
+                    screen = React.createElement(TrialSignup, { key: signupStart || "form", start: signupStart, onTestDone: canTeach ? null : countTest, join: view.join, pay: view.pay, schedule: view.schedule, counts: view.groupCounts });
             }
             else if (current === "words")
                 screen = React.createElement(WordsStudent, { me: meR, prog: progDoc, off: content.settings.vocabOff });
@@ -8125,12 +8357,13 @@ Homework: (the task)`;
                             React.createElement("span", { className: "brand" }, "Bright Minds"),
                             React.createElement("div", { className: "who" }, isTeacher ? (React.createElement(TeacherHeaderActions, { bizOpen: bizOn, onBusiness: openBusiness, onStudentView: () => { setBizOpen(false); setFileOf(null); toStudentView(); }, onSignOut: () => { setBizOpen(false); setFileOf(null); signOut(); } })) : (React.createElement(React.Fragment, null,
                                 meR.id === "guest" ? React.createElement("span", { className: "trial-chip" }, STR[lang].trialBadge) : React.createElement("span", null, meR.name),
-                                React.createElement("button", { className: "link", onClick: toggleLang, "aria-label": STR[lang].otherLangName }, STR[lang].otherLang),
+                                React.createElement("button", { className: "link", onClick: toggleLang, "aria-label": STR[lang].otherLangName }, meR.id === "guest" ? (lang === "fr" ? "EN" : "FR") : STR[lang].otherLang),
                                 React.createElement("button", { className: "link", onClick: switchStudent }, STR[lang].switchUser),
-                                canTeach && React.createElement("button", { className: "link", onClick: toTeacher }, "Teacher view"))))),
+                                canTeach && React.createElement("button", { className: "link", onClick: toTeacher }, "Teacher view"),
+                                React.createElement(ThemeButton, { lang: lang }))))),
                         React.createElement("main", null,
                             fresh && React.createElement("p", { className: "note" }, "Welcome to your own Bright Minds. To bring in everything from the Claude version, tap Business at the top, then Settings, and use Move in."),
-                            trialOn && !["discover", "signup"].includes(current) && React.createElement(TrialBanner, { contact: view.join.contact || view.pay.whatsapp, onJoin: () => { setSignupStart(null); setTab("signup"); window.scrollTo(0, 0); } }),
+                            trialOn && !["discover", "signup"].includes(current) && React.createElement(TrialBanner, { onAsk: () => { setSignupStart("ask"); setTab("signup"); window.scrollTo(0, 0); }, onJoin: () => { setSignupStart(null); setTab("signup"); window.scrollTo(0, 0); } }),
                             !isTeacher && !trialOn && !installHidden && current === tabs[0].id && React.createElement(InstallCard, { onHide: () => { setInstallHidden(true); ls.set("bm:installHidden", true); } }),
                             !isTeacher && !trialOn && content.settings.push && (current === tabs[0].id || current === "homework") && React.createElement(NotifyCard, { key: "notif-" + meR.id, me: Object.assign(Object.assign({}, meR), { code: meR.code || me.code }), always: current === "homework" }),
                             !isTeacher && React.createElement(StudentNotices, { notices: view.notices, me: meR }),
