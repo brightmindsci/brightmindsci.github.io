@@ -812,3 +812,7 @@ button.class-top>svg{flex:none;color:var(--ink-soft);transition:transform .15s}
 .tort-prize{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,#F2B632 26%,var(--surface));font-weight:600}
 .say-reply{margin:2px 0 14px}.say-reply .sub-h{margin-top:0}
 .fast-steps{list-style:decimal;margin:0 0 12px;padding-left:20px;display:grid;gap:8px}
+
+/* ---------- a newer version is ready ---------- */
+.new-version{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));z-index:70;transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 24px);padding:8px 8px 8px 16px;border-radius:999px;background:var(--ink);color:var(--paper);font-size:14px;font-weight:700;box-shadow:var(--shadow)}
+@media print{.new-version{display:none}}

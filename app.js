@@ -1512,6 +1512,7 @@ var __rest = (this && this.__rest) || function (s, e) {
                     React.createElement("button", { className: "btn sm", onClick: start, disabled: busy }, busy ? t("notifWait") : t("notifGo"))),
                 msg && !denied && React.createElement("p", { className: "hint", role: "status" }, msg))));
     }
+    let micLive = null; // the recorder in use: the app never updates itself over a recording
     const b64url = (v) => btoa(typeof v === "string" ? v : String.fromCharCode(...new Uint8Array(v))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
     let pushPass = null; // Google's one-hour pass for sending, kept in memory only
     async function pushAccess(key, scope = "https://www.googleapis.com/auth/firebase.messaging") {
@@ -2198,6 +2199,7 @@ var __rest = (this && this.__rest) || function (s, e) {
                 setUrlSafe(URL.createObjectURL(b));
                 setState("done");
             };
+            micLive = mr;
             r.current.mr = mr;
             r.current.stream = stream;
             r.current.t0 = Date.now();
@@ -8547,5 +8549,63 @@ Homework: (the task)`;
                                 t.id === "homework" && hwCount > 0 && React.createElement("span", { className: "badge", "aria-label": `${hwCount}` }, hwCount),
                                 t.id === "lessons" && voiceNew > 0 && React.createElement("span", { className: "badge", "aria-label": `${voiceNew} new answers` }, voiceNew)))))))))));
     }
-    ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(App, null));
+    /* A phone keeps the home screen app open for days, so it stayed on an old version. On opening it, or coming back to it, this
+       looks for a newer one: it loads by itself when nothing would be lost, otherwise a small bar offers it. */
+    const AWAY_LONG = 5 * 60000;
+    const typedIn = new Set();
+    document.addEventListener("input", (e) => typedIn.add(e.target), true);
+    const unsent = () => (micLive && micLive.state === "recording") || !!document.querySelector('audio[src^="blob:"]')
+        || [...typedIn].some((x) => x.isConnected && (x.type === "file" || String(x.value || "").trim()));
+    function NewVersion() {
+        const [ready, setReady] = useState(false);
+        useEffect(() => {
+            const tag = document.querySelector('script[src^="app.js?v="]');
+            if (!tag)
+                return undefined;
+            const mine = tag.getAttribute("src");
+            let left = 0, last = 0, stop = false;
+            const look = async (free) => {
+                if (Date.now() - last < 20000)
+                    return;
+                last = Date.now();
+                try {
+                    const res = await fetch("./?fresh=" + last, { cache: "no-store" });
+                    const m = res.ok && (await res.text()).match(/src="(app\.js\?v=[^"]+)"/);
+                    if (stop || !m || m[1] === mine)
+                        return;
+                    let tried = null;
+                    try {
+                        tried = sessionStorage.getItem("bm:tried");
+                        sessionStorage.setItem("bm:tried", m[1]);
+                    }
+                    catch (e) {
+                        tried = m[1];
+                    }
+                    if (free && tried !== m[1] && !document.hidden && !unsent())
+                        window.location.reload();
+                    else
+                        setReady(true);
+                }
+                catch (e) { /* no internet: next time */ }
+            };
+            const seen = () => { if (document.hidden)
+                left = Date.now();
+            else
+                look(left > 0 && Date.now() - left > AWAY_LONG); };
+            look(true);
+            document.addEventListener("visibilitychange", seen);
+            const every = setInterval(() => { if (!document.hidden)
+                look(false); }, 20 * 60000);
+            return () => { stop = true; clearInterval(every); document.removeEventListener("visibilitychange", seen); };
+        }, []);
+        if (!ready)
+            return null;
+        const fr = (ls.get("bm:lang") || (/^fr/i.test(navigator.language || "") ? "fr" : "en")) === "fr";
+        return (React.createElement("div", { className: "new-version", role: "status" },
+            React.createElement("span", null, fr ? "Nouvelle version prête" : "New version ready"),
+            React.createElement("button", { className: "btn sm", onClick: () => window.location.reload() }, fr ? "Mettre à jour" : "Update")));
+    }
+    ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(React.Fragment, null,
+        React.createElement(App, null),
+        React.createElement(NewVersion, null)));
 })();
