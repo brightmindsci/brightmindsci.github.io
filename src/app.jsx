@@ -1243,19 +1243,20 @@ function NotifyCard({ me, always }) {
   );
 }
 
+let micLive = null; // the recorder in use: the app never updates itself over a recording
 const b64url = (v) => btoa(typeof v === "string" ? v : String.fromCharCode(...new Uint8Array(v))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 let pushPass = null; // Google's one-hour pass for sending, kept in memory only
-async function pushAccess(key) {
-  if (pushPass && pushPass.email === key.email && pushPass.till > Date.now()) return pushPass.token;
+async function pushAccess(key, scope = "https://www.googleapis.com/auth/firebase.messaging") {
+  if (pushPass && pushPass.email === key.email && pushPass.scope === scope && pushPass.till > Date.now()) return pushPass.token;
   const der = Uint8Array.from(atob(key.key.replace(/-----[^-]+-----|\s/g, "")), (c) => c.charCodeAt(0));
   const k = await crypto.subtle.importKey("pkcs8", der, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
   const now = Math.floor(Date.now() / 1000), url = "https://oauth2.googleapis.com/token";
-  const head = b64url(JSON.stringify({ alg: "RS256", typ: "JWT" })) + "." + b64url(JSON.stringify({ iss: key.email, scope: "https://www.googleapis.com/auth/firebase.messaging", aud: url, iat: now - 30, exp: now + 3500 }));
+  const head = b64url(JSON.stringify({ alg: "RS256", typ: "JWT" })) + "." + b64url(JSON.stringify({ iss: key.email, scope, aud: url, iat: now - 30, exp: now + 3500 }));
   const sig = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", k, new TextEncoder().encode(head));
   const res = await fetch(url, { method: "POST", body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion: head + "." + b64url(sig) }) });
   if (!res.ok) throw new Error("key");
   const d = await res.json();
-  pushPass = { email: key.email, token: d.access_token, till: Date.now() + 50 * 60000 };
+  pushPass = { email: key.email, scope, token: d.access_token, till: Date.now() + 50 * 60000 };
   return d.access_token;
 }
 /* list: [{ ref, token, data }]. Returns how many were sent; phones that removed the app are forgotten. */
@@ -1317,23 +1318,55 @@ async function copyText(text) {
 const rulesFor = (user) => DB_RULES.replace(/^\/\/.*\n/gm, "").replace("['TEACHER_GOOGLE_ADDRESS']", () => "['" + String((user && user.email) || "").toLowerCase() + "']");
 /* On Today, only while the database's rules are older than the app: the teacher pastes the new ones once.
    It looks at the newest collection; when a change adds another, look at that one instead and change the sentence. */
+/* Publishes this version's Firestore rules with the key the teacher saved for notifications: one tap instead of pasting them. */
+async function publishRules(key, rules) {
+  const pass = await pushAccess(key, "https://www.googleapis.com/auth/firebase"), project = "projects/" + CONFIG.firebase.projectId;
+  const call = async (path, method, body) => {
+    const res = await fetch(`https://firebaserules.googleapis.com/v1/${path}`, { method, headers: { authorization: "Bearer " + pass, "content-type": "application/json" }, body: JSON.stringify(body) });
+    if (!res.ok) throw new Error("rules " + res.status);
+    return res.json();
+  };
+  const set = await call(project + "/rulesets", "POST", { source: { files: [{ name: "firestore.rules", content: rules }] } });
+  await call(project + "/releases/cloud.firestore", "PATCH", { release: { name: project + "/releases/cloud.firestore", rulesetName: set.name } });
+}
 function RulesUpdate({ user, flash }) {
   const [need, setNeed] = useState(false);
   const [copied, setCopied] = useState(false);
   const [err, setErr] = useState("");
   const look = () => FB.db.collection("signups").limit(1).get({ source: "server" }).then(() => false, (e) => e.code === "permission-denied");
-  useEffect(() => { let on = true; look().then((x) => on && setNeed(x)); return () => { on = false; }; }, []);
+  const [key, setKey] = useState(null); // with the notifications key saved, one tap is enough
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    let on = true;
+    look().then((x) => { if (!on || !x) return; setNeed(true); FB.db.doc(`data/users/${user.uid}/push`).get().then((d) => on && d.exists && setKey(d.data()), () => {}); });
+    return () => { on = false; };
+  }, []);
   if (!need) return null;
+  const done = () => { setNeed(false); flash("Done. Sign-ups and messages now come to your app."); };
+  const auto = async () => {
+    setBusy(true); setErr("");
+    try {
+      await within(publishRules(key, rulesFor(user)), 30000);
+      for (let k = 0; k < 24; k++) { if (!(await look())) { done(); return; } await new Promise((go) => setTimeout(go, 4000)); } // it takes up to a minute to count
+      setErr("Almost there. Close Bright Minds and open it again in a few minutes.");
+    } catch (e) { setKey(null); setErr("One tap didn't work this time, so here is the longer way."); }
+    setBusy(false);
+  };
   const copy = async () => { setErr(""); const ok = await copyText(rulesFor(user)); setCopied(ok); if (!ok) setErr("Your phone didn't let me copy. Close Bright Minds, open it again, and try once more."); };
   const check = async () => {
     setErr("");
     if (await look()) { setErr("Not yet. If you tapped Publish, wait a minute and tap here again."); return; }
-    setNeed(false); flash("Done. Sign-ups and messages now come to your app.");
+    done();
   };
   return (
     <div className="one-step">
       <p className="one-step-n">Get sign-ups and messages in your app</p>
-      {!copied ? (
+      {key ? (
+        <>
+          <p>Until you turn this on, they only reach you by WhatsApp.</p>
+          <button className="btn" onClick={auto} disabled={busy}>{busy ? "Turning on, about a minute..." : "Turn on"}</button>
+        </>
+      ) : !copied ? (
         <>
           <p>One time only, about a minute. First, copy the new rules.</p>
           <button className="btn" onClick={copy}>Copy</button>
@@ -1775,6 +1808,7 @@ function useRecorder(maxSecs) {
       if (!b.size) { setState("idle"); setError(t("micNothing")); return; }
       setBlob(b); setSecs(Math.min(took, maxSecs)); setUrlSafe(URL.createObjectURL(b)); setState("done");
     };
+    micLive = mr;
     r.current.mr = mr; r.current.stream = stream; r.current.t0 = Date.now();
     mr.start(1000);
     setBlob(null); setSecs(0); setState("recording");
@@ -7932,5 +7966,47 @@ function App() {
   );
 }
 
-ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+/* A phone keeps the home screen app open for days, so it stayed on an old version. On opening it, or coming back to it, this
+   looks for a newer one: it loads by itself when nothing would be lost, otherwise a small bar offers it. */
+const AWAY_LONG = 5 * 60000;
+const typedIn = new Set();
+document.addEventListener("input", (e) => typedIn.add(e.target), true);
+const unsent = () => (micLive && micLive.state === "recording") || !!document.querySelector('audio[src^="blob:"]')
+  || [...typedIn].some((x) => x.isConnected && (x.type === "file" || String(x.value || "").trim()));
+function NewVersion() {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const tag = document.querySelector('script[src^="app.js?v="]');
+    if (!tag) return undefined;
+    const mine = tag.getAttribute("src");
+    let left = 0, last = 0, stop = false;
+    const look = async (free) => {
+      if (Date.now() - last < 20000) return;
+      last = Date.now();
+      try {
+        const res = await fetch("./?fresh=" + last, { cache: "no-store" });
+        const m = res.ok && (await res.text()).match(/src="(app\.js\?v=[^"]+)"/);
+        if (stop || !m || m[1] === mine) return;
+        let tried = null;
+        try { tried = sessionStorage.getItem("bm:tried"); sessionStorage.setItem("bm:tried", m[1]); } catch (e) { tried = m[1]; }
+        if (free && tried !== m[1] && !document.hidden && !unsent()) window.location.reload(); else setReady(true);
+      } catch (e) { /* no internet: next time */ }
+    };
+    const seen = () => { if (document.hidden) left = Date.now(); else look(left > 0 && Date.now() - left > AWAY_LONG); };
+    look(true);
+    document.addEventListener("visibilitychange", seen);
+    const every = setInterval(() => { if (!document.hidden) look(false); }, 20 * 60000);
+    return () => { stop = true; clearInterval(every); document.removeEventListener("visibilitychange", seen); };
+  }, []);
+  if (!ready) return null;
+  const fr = (ls.get("bm:lang") || (/^fr/i.test(navigator.language || "") ? "fr" : "en")) === "fr";
+  return (
+    <div className="new-version" role="status">
+      <span>{fr ? "Nouvelle version prête" : "New version ready"}</span>
+      <button className="btn sm" onClick={() => window.location.reload()}>{fr ? "Mettre à jour" : "Update"}</button>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<><App /><NewVersion /></>);
 })();
