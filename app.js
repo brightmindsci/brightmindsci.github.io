@@ -4578,7 +4578,7 @@ var __rest = (this && this.__rest) || function (s, e) {
                 !form && React.createElement("button", { className: "btn ghost sm", onClick: start },
                     React.createElement(Icon, { name: "pencil", size: 15 }),
                     methods.length || pay.whatsapp ? "Edit" : "Set up")),
-            React.createElement("p", { className: "hint" }, "Students see these details on their Pay screen, and anyone with the app link can see them too. When a student tells you they've paid, record it above."),
+            React.createElement("p", { className: "hint" }, "Students see these details on their Pay screen, and anyone with the app link can see them too."),
             !form && (methods.length || pay.whatsapp ? (React.createElement("ul", { className: "rows" },
                 methods.map((m) => (React.createElement("li", { key: m.id, className: "pay-method" },
                     React.createElement("div", { className: "row-main" },
@@ -4616,7 +4616,6 @@ var __rest = (this && this.__rest) || function (s, e) {
                     React.createElement("button", { className: "btn ghost", onClick: () => setForm(null) }, "Cancel"))))));
     }
     /* ---------- students & payments ---------- */
-    const STATUS = { paid: "Paid", partial: "Part paid", unpaid: "Not paid", none: "No fee" };
     function StudentReport({ r, lessons, decks }) {
         const [comment, setComment] = useState("");
         const text = reportText(r, lessons, decks, comment);
@@ -4637,17 +4636,8 @@ var __rest = (this && this.__rest) || function (s, e) {
             React.createElement("div", { className: "form-actions" },
                 r.phone && React.createElement(WaButton, { phone: r.phone, text: text }, "Send on WhatsApp"),
                 React.createElement(CopyButton, { text: text, label: "Copy the report", caption: "Copy report" })),
-            !r.phone && React.createElement("p", { className: "hint", style: { margin: "10px 0 0" } }, "Add their WhatsApp number with Edit student to send it in one tap.")));
+            !r.phone && React.createElement("p", { className: "hint", style: { margin: "10px 0 0" } }, "Add their WhatsApp number with Edit to send it in one tap.")));
     }
-    function TakenList({ list, onRemove, label }) {
-        return (React.createElement("ul", { className: "pay-list taken-list", "aria-label": label }, list.map((x) => (React.createElement("li", { key: x.id },
-            React.createElement("span", null,
-                fmtDate(x.date),
-                noteText(x) && React.createElement("span", { className: "taken-note" }, noteText(x))),
-            React.createElement(ConfirmButton, { iconOnly: true, label: `Remove the class on ${fmtDate(x.date)}`, onConfirm: () => onRemove(x.id) }))))));
-    }
-    /* Swaps the first 4-number codes for longer ones, one student at a time, so nobody is locked out before their message goes.
-       The new code is ready before the tap (the WhatsApp link needs it), and saved on the tap. */
     function ShortCodes({ rows, onChange }) {
         const [fresh, setFresh] = useState({}); // id -> new code offered
         const [done, setDone] = useState([]); // changed while this screen is open, kept in the list to send again
@@ -4680,175 +4670,30 @@ var __rest = (this && this.__rest) || function (s, e) {
                             : React.createElement("button", { type: "button", className: "btn sm", onClick: () => change(r) }, "Change code"))));
             }))));
     }
-    function StudentDetail({ r, moneyOn, lessons, decks, placeOptions = [], defaultPlace = "", downloads, teacherName, onPay, onRemovePayment, onLogClass, onRemoveClass, onSetStart, onRewards, onNewCode, onEdit, onRemove, onFile }) {
-        const today = todayISO();
-        const [logPlace, setLogPlace] = useState(defaultPlace);
-        const [showCert, setShowCert] = useState(false);
-        const [logDate, setLogDate] = useState(today);
-        const tooEarly = !!r.start && logDate < r.start;
-        const logOk = ISO_DAY.test(logDate) && logDate <= today && !tooEarly;
-        const [startDate, setStartDate] = useState(r.start || "");
-        const [armed, setArmed] = useState(false);
-        const [showReport, setShowReport] = useState(false);
-        const [allPays, setAllPays] = useState(false);
-        useEffect(() => { if (!armed)
-            return undefined; const t = setTimeout(() => setArmed(false), 3000); return () => clearTimeout(t); }, [armed]);
-        useEffect(() => { setStartDate(r.start || ""); }, [r.start]);
-        const [amount, setAmount] = useState(r.owed ? String(r.owed) : r.fee ? String(r.fee) : "");
-        const [date, setDate] = useState(today);
-        const valid = Number(amount) > 0 && ISO_DAY.test(date);
-        const payEarly = !!r.start && date < r.start;
-        const save = () => { if (!valid)
-            return; onPay(Number(amount), date); setAmount(""); };
-        const packs = [];
-        if (r.size > 0)
-            for (let i = 0; i < r.earlier.length; i += r.size)
-                packs.push(r.earlier.slice(i, i + r.size));
-        const pays = [...r.pays].reverse();
-        const shownPays = allPays ? pays : pays.slice(0, 4);
-        const payLine = !r.fee ? "No price set. Add one with Edit student."
-            : r.status === "paid" ? `Pack ${r.payFor} is paid${r.ahead ? `, and ${fcfa(r.ahead)} ahead` : ""}.`
-                : `${r.finished ? `Next pack (${r.payFor})` : `Pack ${r.payFor}`}: ${fcfa(r.owed)} to pay.`;
-        return (React.createElement("div", { className: "expand" },
-            onFile && React.createElement("button", { className: "btn ghost sm file-open", onClick: onFile },
-                React.createElement(Icon, { name: "users", size: 15 }),
-                "Open ",
-                r.name,
-                "'s page"),
-            React.createElement("div", { className: "code-box" },
-                React.createElement("div", { className: "code-main" },
-                    React.createElement("span", { className: "muted small" }, "Code"),
-                    React.createElement("span", { className: "code-big sel" }, r.code)),
-                React.createElement("div", { className: "pay-actions" },
-                    r.phone && React.createElement(WaButton, { phone: r.phone, text: codeText(r, r.lang), ghost: true }, "Send code"),
-                    React.createElement(CopyButton, { text: codeText(r, r.lang), label: `Copy a message with the code for ${r.name}`, caption: "Copy message" }),
-                    React.createElement("button", { type: "button", className: "btn ghost sm", onClick: () => { if (armed) {
-                            setArmed(false);
-                            onNewCode();
-                        }
-                        else
-                            setArmed(true); } }, armed ? "Tap again for a new code" : "New code"))),
-            React.createElement("p", { className: "hint", style: { marginTop: 0 } }, "A new code signs them out on every phone straight away."),
-            moneyOn && (React.createElement(React.Fragment, null,
-                React.createElement("div", { className: "code-box pack-box" },
-                    React.createElement("div", { className: "code-main" },
-                        React.createElement("span", { className: "muted small" }, packLabel(r)),
-                        React.createElement("span", { className: "count-big" }, r.size ? (r.finished ? "All done" : `${r.left} left`) : `${r.used} taken`),
-                        r.size > 0 && React.createElement("span", { className: "muted small" },
-                            r.used,
-                            " of ",
-                            r.size,
-                            " taken",
-                            r.finished ? ". The next class starts a new pack." : "")),
-                    React.createElement("div", { className: "pay-actions" },
-                        React.createElement("input", { id: "log-date-" + r.id, className: "inp log-date", type: "date", min: r.start || undefined, max: today, "aria-label": "Class date", value: logDate, onChange: (e) => setLogDate(e.target.value) }),
-                        placeOptions.length > 1 && React.createElement("select", { id: "log-place-" + r.id, className: "inp log-date", "aria-label": "Where", value: logPlace, onChange: (e) => setLogPlace(e.target.value) }, placeOptions.map((p) => React.createElement("option", { key: p, value: p }, p))),
-                        React.createElement("button", { type: "button", className: "btn sm", disabled: !logOk, onClick: () => onLogClass(logDate, logPlace) },
-                            React.createElement(Icon, { name: "plus", size: 16 }),
-                            "Log a class")),
-                    tooEarly && React.createElement("p", { className: "err small-err", role: "alert" },
-                        "That's before ",
-                        fmtShort(r.start),
-                        ", when counting starts. Change \"Count from\" below to count it."),
-                    logDate > today && React.createElement("p", { className: "err small-err", role: "alert" }, "That day hasn't come yet."),
-                    r.inPack.length > 0 && React.createElement(TakenList, { list: r.inPack, onRemove: onRemoveClass, label: `Classes in pack ${r.pack}` }),
-                    r.absentList.length > 0 && React.createElement("p", { className: "absent-line" },
-                        "Absent: ",
-                        r.absentList.map((x) => fmtShort(x.date)).join(", "),
-                        ". Not counted."),
-                    packs.length > 0 && (React.createElement("details", { className: "earlier" },
-                        React.createElement("summary", null,
-                            "Earlier ",
-                            packs.length === 1 ? "pack" : `packs (${packs.length})`),
-                        packs.map((list, i) => (React.createElement("div", { key: i },
-                            React.createElement("p", { className: "muted small earlier-h" },
-                                "Pack ",
-                                i + 1,
-                                ": ",
-                                fmtShort(list[0].date),
-                                " to ",
-                                fmtShort(list[list.length - 1].date)),
-                            React.createElement(TakenList, { list: list, onRemove: onRemoveClass, label: `Classes in pack ${i + 1}` }))))))),
-                React.createElement("div", { className: "start-row" },
-                    React.createElement(Field, { label: "Count from" },
-                        React.createElement("input", { id: "start-" + r.id, className: "inp", type: "date", max: today, value: startDate, onChange: (e) => setStartDate(e.target.value) })),
-                    React.createElement("button", { type: "button", className: "btn ghost sm", disabled: startDate === (r.start || ""), onClick: () => onSetStart(startDate) }, "Save")),
-                React.createElement("p", { className: "hint", style: { marginTop: 0 } }, r.start
-                    ? `Classes and payments from ${fmtDate(r.start)} count. Every ${r.size || DEFAULT_CLASSES} classes logged make a pack, whatever the month.`
-                    : "Not set yet, so every class and payment ever recorded counts. Pick the day their current pack started, or the day they paid for it."),
-                React.createElement("p", { className: "sub-h", style: { marginTop: 14 } }, "Payments"),
-                React.createElement("p", { className: "pay-line " + r.status }, payLine),
-                React.createElement("label", { className: "check" },
-                    React.createElement("input", { id: "rewards-" + r.id, type: "checkbox", checked: !!r.rewards, onChange: (e) => onRewards(e.target.checked) }),
-                    "Adult: 3-star homework takes money off"),
-                (r.rewards || r.off > 0) && React.createElement("p", { className: "hint" }, r.off > 0 ? `${fcfa(r.off)} won with homework. ${r.owed > 0 ? "Already taken off above." : r.offNow > 0 ? `${fcfa(r.offNow)} comes off the next pack.` : "All used."}` : "When you give 3 stars in Homework, Answers, you pick 500 or 1 000 FCFA."))),
-            moneyOn && pays.length > 0 && (React.createElement(React.Fragment, null,
-                React.createElement("ul", { className: "pay-list" }, shownPays.map((p) => (React.createElement("li", { key: p.id },
-                    React.createElement("span", null, fmtDate(p.date)),
-                    React.createElement("strong", null, fcfa(p.amount)),
-                    r.phone ? React.createElement(WaButton, { phone: r.phone, text: receiptText(r, p), ghost: true }, "Receipt") : React.createElement(CopyButton, { text: receiptText(r, p), label: "Copy the receipt", caption: "Copy receipt" }),
-                    React.createElement(ConfirmButton, { iconOnly: true, label: "Delete payment", onConfirm: () => onRemovePayment(p.id) }))))),
-                pays.length > 4 && React.createElement("button", { className: "link small", onClick: () => setAllPays((v) => !v) }, allPays ? "Show fewer" : `Show all ${pays.length} payments`))),
-            moneyOn && (React.createElement(React.Fragment, null,
-                React.createElement("div", { className: "grid2" },
-                    React.createElement(Field, { label: "Amount (FCFA)" },
-                        React.createElement("input", { id: "pay-amt-" + r.id, className: "inp", type: "number", inputMode: "numeric", min: "0", step: "500", value: amount, onChange: (e) => setAmount(e.target.value) })),
-                    React.createElement(Field, { label: "Date paid" },
-                        React.createElement("input", { id: "pay-date-" + r.id, className: "inp", type: "date", max: today, value: date, onChange: (e) => setDate(e.target.value) }))),
-                React.createElement("p", { className: "hint" }, payEarly
-                    ? `That's before ${fmtShort(r.start)}, when counting starts, so it won't count toward the classes.`
-                    : `Counts toward the classes, and toward ${ISO_DAY.test(date) ? monthLabel(date.slice(0, 7)) : "that month"} in your income.`))),
-            React.createElement("div", { className: "form-actions" },
-                moneyOn && React.createElement("button", { className: "btn", onClick: save, disabled: !valid }, "Save payment"),
-                moneyOn && React.createElement("button", { className: "btn ghost sm", "aria-expanded": showReport, onClick: () => setShowReport((v) => !v) },
-                    React.createElement(Icon, { name: "report", size: 15 }),
-                    showReport ? "Hide report" : "Report"),
-                React.createElement("button", { className: "btn ghost sm", "aria-expanded": showCert, onClick: () => setShowCert((v) => !v) },
-                    React.createElement(Icon, { name: "spark", size: 15 }),
-                    showCert ? "Hide certificate" : "Certificate"),
-                React.createElement("button", { className: "btn ghost sm", onClick: onEdit },
-                    React.createElement(Icon, { name: "pencil", size: 15 }),
-                    "Edit student"),
-                React.createElement(ConfirmButton, { label: "Remove student", onConfirm: onRemove })),
-            moneyOn && showReport && React.createElement(StudentReport, { r: r, lessons: lessons, decks: decks }),
-            showCert && React.createElement(CertificatePanel, { r: r, teacherName: teacherName, downloads: downloads })));
-    }
-    function StudentsTeacher({ roster, saveRoster, pay, savePay, settings, saveSettings, lessons, decks, schedule = [], changes = [], places = [], downloads, teacherName, money, records, flash, startOpen = null, onFile }) {
-        const month = monthKey(new Date());
-        const [form, setForm] = useState(null);
-        const [openId, setOpenId] = useState(startOpen);
+    /* What the Students tab and a student's page can both do: packs, payments, classes, codes and details. */
+    function useStudents({ roster, saveRoster, money, records, schedule = [], places = [], flash }) {
         const moneyOn = money.enabled && !money.failed && records.on;
         const ready = money.ready && records.ready;
         const saveFailed = (e) => flash(e && e.code === "quota_exceeded" ? "Your private storage is full. Delete some old records, then try again." : "That didn't save. Check your connection and try again.");
         const allNames = [...new Set([...roster.map((r) => r.group), ...schedule.map((c) => c.group)].filter((g) => g && g !== EVERYONE))];
         const solo = soloSet(roster, allNames);
         const groupNames = allNames.filter((g) => !solo.has(g));
-        const ctx = { schedule, changes, places };
-        const rows = roster.map((s) => (Object.assign(Object.assign({}, s), studentPack(s, money.fees, records.payments, records.taken, records.absent, (money.rewards || {})[s.id])))).sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
-        /* this month's money: what came in, and the shares for places, as in Business */
-        const monthRows = roster.map((s) => studentMonth(s, money.fees, records.paysIn(month), records.forMonth(month).taken, ctx));
+        const row = (s) => (Object.assign(Object.assign({}, s), studentPack(s, money.fees, records.payments, records.taken, records.absent, (money.rewards || {})[s.id])));
         const placeOptions = useMemo(() => {
             const m = new Map();
             [...schedule.map(placeName), ...places.map((p) => p.name), "Home"].forEach((n) => { if (n && !m.has(placeKey(n)))
                 m.set(placeKey(n), n); });
             return [...m.values()];
         }, [schedule, places]);
-        const defaultPlaceOf = (r) => placeName(schedule.find((s) => s.group === r.group)) || placeOptions[0] || "";
-        const collected = records.paysIn(month).reduce((a, p) => a + (Number(p.amount) || 0), 0);
-        const owed = rows.reduce((a, r) => a + (r.fee > 0 ? r.owed : 0), 0);
-        const cutTotals = {};
-        monthRows.forEach((r) => Object.keys(r.cutByPlace).forEach((p) => { cutTotals[p] = (cutTotals[p] || 0) + r.cutByPlace[p]; }));
-        const totalCut = Object.values(cutTotals).reduce((a, v) => a + v, 0);
-        const toPay = rows.filter((r) => r.fee > 0 && r.owed > 0);
-        const noStart = rows.filter((r) => !r.start).length;
-        const upd = (k) => (e) => setForm(Object.assign(Object.assign({}, form), { [k]: e.target.value }));
-        const submit = () => {
+        const change = (id, part) => saveRoster(roster.map((x) => (x.id === id ? Object.assign(Object.assign({}, x), part) : x)));
+        /* saves the form of a new or a known student; returns their id, or null when something is missing */
+        const saveForm = (form) => {
             const name = form.name.trim();
             if (!name)
-                return;
+                return null;
             if (form.phone.trim() && !waDigits(form.phone)) {
                 flash("That WhatsApp number looks too short. Use the full number.");
-                return;
+                return null;
             }
             const id = form.id || uid();
             const fee = Number(form.fee) || 0;
@@ -4858,7 +4703,7 @@ var __rest = (this && this.__rest) || function (s, e) {
             let group = form.group === NEW_GROUP ? String(form.newGroup || "").trim() : form.group.trim();
             if (form.group === NEW_GROUP && !group) {
                 flash("Type a name for the new group.");
-                return;
+                return null;
             }
             const same = groupNames.find((g) => lowName(g) === lowName(group));
             if (same)
@@ -4883,145 +4728,218 @@ var __rest = (this && this.__rest) || function (s, e) {
                 const fees = Object.assign(Object.assign({}, money.fees), { [id]: Object.assign({ fee, share: (money.fees[id] && Number(money.fees[id].share)) || 0, classes: size, phone: form.phone.trim(), lang: form.lang }, (ISO_DAY.test(form.start) ? { start: form.start } : {})) });
                 money.saveFees(fees).catch(saveFailed);
             }
-            setForm(null);
-            flash(prev ? "Student saved." : `Saved. ${name}'s code is ${code}.`);
+            flash(prev ? "Student saved." : `${name} is added.`);
+            return id;
         };
-        const removeStudent = (id) => {
-            saveRoster(roster.filter((r) => r.id !== id));
-            if (moneyOn && money.fees[id]) {
-                const fees = Object.assign({}, money.fees);
-                delete fees[id];
-                money.saveFees(fees).catch(saveFailed);
-            }
-            setOpenId(null);
+        return {
+            moneyOn, ready, solo, allNames, groupNames, row, placeOptions, saveForm, change,
+            defaultPlaceOf: (r) => placeName(schedule.find((s) => s.group === r.group)) || placeOptions[0] || "",
+            remove: (id) => {
+                saveRoster(roster.filter((r) => r.id !== id));
+                if (moneyOn && money.fees[id]) {
+                    const fees = Object.assign({}, money.fees);
+                    delete fees[id];
+                    money.saveFees(fees).catch(saveFailed);
+                }
+            },
+            addPayment: (studentId, amount, date) => { records.addPayment({ id: uid(), studentId, amount, date }).then(() => flash("Payment saved."), saveFailed); },
+            removePayment: (pid) => records.removePayment(pid).catch(saveFailed),
+            logClass: (studentId, date, place) => records.addClass({ id: uid(), studentId, date, place }).then(() => flash(`Class on ${fmtDate(date)} logged.`), saveFailed),
+            removeClass: (tid) => records.removeClass(tid).catch(saveFailed),
+            setStart: (id, date) => {
+                const f = Object.assign({}, (money.fees[id] || {}));
+                if (ISO_DAY.test(date))
+                    f.start = date;
+                else
+                    delete f.start;
+                money.saveFees(Object.assign(Object.assign({}, money.fees), { [id]: f })).then(() => flash(ISO_DAY.test(date) ? `Counting from ${fmtDate(date)}.` : "Counting from the first record."), saveFailed);
+            },
         };
-        const addPayment = (studentId, amount, date) => {
-            records.addPayment({ id: uid(), studentId, amount, date }).then(() => flash("Payment saved."), saveFailed);
-        };
-        const setStart = (id, date) => {
-            const f = Object.assign({}, (money.fees[id] || {}));
-            if (ISO_DAY.test(date))
-                f.start = date;
-            else
-                delete f.start;
-            money.saveFees(Object.assign(Object.assign({}, money.fees), { [id]: f })).then(() => flash(ISO_DAY.test(date) ? `Counting from ${fmtDate(date)}.` : "Counting from the first record."), saveFailed);
-        };
-        const editStudent = (r) => {
-            setForm({ id: r.id, name: r.name, group: isSolo(r) ? "" : r.group, fee: String(r.fee || r.due || ""), classes: r.classesCustom ? String(r.classes) : "", start: r.start || "", level: r.level || "", show: !!r.due, phone: r.phone, lang: r.lang });
-            setOpenId(null);
-            window.scrollTo(0, 0);
-        };
-        return (React.createElement("section", null,
-            React.createElement("div", { className: "h-row" },
-                React.createElement("h2", { className: "h" }, "Students"),
-                !form && React.createElement("button", { className: "btn sm", onClick: () => setForm({ id: null, name: "", group: "", fee: "", classes: "", start: todayISO(), level: "", show: true, phone: "", lang: "fr" }) },
-                    React.createElement(Icon, { name: "plus", size: 16 }),
-                    "Add student")),
-            !moneyOn && (React.createElement("p", { className: "note" }, money.enabled ? "Payments can't be loaded right now. Reload the page to try again." : "Sign in as the teacher to track fees and payments.")),
-            form && (React.createElement("div", { className: "form" },
-                React.createElement(Field, { label: "Name" },
-                    React.createElement("input", { id: "st-name", className: "inp", value: form.name, onChange: upd("name") })),
-                React.createElement(Field, { label: "Group" },
-                    React.createElement("select", { id: "st-group", className: "inp", value: form.group, onChange: upd("group") },
-                        React.createElement("option", { value: "" }, "One to one (no group)"),
-                        (form.group && form.group !== NEW_GROUP && !groupNames.includes(form.group) ? [...groupNames, form.group] : groupNames).map((g) => React.createElement("option", { key: g, value: g }, g)),
-                        React.createElement("option", { value: NEW_GROUP }, "+ New group\u2026"))),
-                form.group === NEW_GROUP && React.createElement(Field, { label: "Name of the new group" },
-                    React.createElement("input", { id: "st-new-group", className: "inp", maxLength: 40, placeholder: "Adultes du samedi", value: form.newGroup || "", onChange: upd("newGroup") })),
-                React.createElement("p", { className: "hint" }, "Pick their group so they get its classes and lessons, or One to one for private classes. Each student gets a code to open the app."),
+    }
+    const blankStudent = (group = "") => ({ id: null, name: "", group, fee: "", classes: "", start: todayISO(), level: "", show: true, phone: "", lang: "fr" });
+    const studentForm = (r) => ({ id: r.id, name: r.name, group: isSolo(r) ? "" : r.group, fee: String(r.fee || r.due || ""), classes: r.classesCustom ? String(r.classes) : "", start: r.start || "", level: r.level || "", show: !!r.due, phone: r.phone || "", lang: r.lang || "fr" });
+    /* The four things every student needs first; the rest waits under "More details". */
+    function StudentForm({ start, groupNames, moneyOn, onSave, onCancel }) {
+        const [form, setForm] = useState(start);
+        const upd = (k) => (e) => setForm(Object.assign(Object.assign({}, form), { [k]: e.target.value }));
+        return (React.createElement("div", { className: "form" },
+            React.createElement("p", { className: "form-title" }, form.id ? `Edit ${start.name}` : "New student"),
+            React.createElement(Field, { label: "Name" },
+                React.createElement("input", { id: "st-name", className: "inp", value: form.name, onChange: upd("name") })),
+            React.createElement(Field, { label: "Group" },
+                React.createElement("select", { id: "st-group", className: "inp", value: form.group, onChange: upd("group") },
+                    React.createElement("option", { value: "" }, "One to one (no group)"),
+                    (form.group && form.group !== NEW_GROUP && !groupNames.includes(form.group) ? [...groupNames, form.group] : groupNames).map((g) => React.createElement("option", { key: g, value: g }, g)),
+                    React.createElement("option", { value: NEW_GROUP }, "+ New group\u2026"))),
+            form.group === NEW_GROUP && React.createElement(Field, { label: "Name of the new group" },
+                React.createElement("input", { id: "st-new-group", className: "inp", maxLength: 40, placeholder: "Adultes du samedi", value: form.newGroup || "", onChange: upd("newGroup") })),
+            React.createElement(Field, { label: `Their price for ${String(form.classes).trim() || DEFAULT_CLASSES} classes (FCFA)` },
+                React.createElement("input", { id: "st-fee", className: "inp", type: "number", inputMode: "numeric", min: "0", step: "500", placeholder: "40000", value: form.fee, onChange: upd("fee") })),
+            React.createElement(Field, { label: "WhatsApp number (only you see it)" },
+                React.createElement("input", { id: "st-phone", className: "inp", type: "tel", inputMode: "tel", placeholder: "07 00 00 00 00", value: form.phone, disabled: !moneyOn, onChange: upd("phone") })),
+            React.createElement("details", { className: "earlier st-more" },
+                React.createElement("summary", null, "More details"),
                 React.createElement("div", { className: "grid2" },
-                    React.createElement(Field, { label: "Price for one pack (FCFA)" },
-                        React.createElement("input", { id: "st-fee", className: "inp", type: "number", inputMode: "numeric", min: "0", step: "500", placeholder: "40000", value: form.fee, onChange: upd("fee") })),
-                    React.createElement(Field, { label: "Classes in a pack" },
-                        React.createElement("input", { id: "st-classes", className: "inp", type: "number", inputMode: "numeric", min: "0", step: "1", placeholder: String(DEFAULT_CLASSES), value: form.classes, disabled: !moneyOn, onChange: upd("classes") }))),
-                React.createElement(Field, { label: "Count from" },
-                    React.createElement("input", { id: "st-start", className: "inp", type: "date", max: todayISO(), value: form.start, disabled: !moneyOn, onChange: upd("start") })),
-                React.createElement("p", { className: "hint" },
-                    "Leave classes empty for packs of ",
-                    DEFAULT_CLASSES,
-                    ". Every ",
-                    DEFAULT_CLASSES,
-                    " classes you log make a pack, whatever the month, and the next class starts a new one. \"Count from\" is the day their current pack started, or the day they paid for it. Shares for places like the school are set in Business, then Settings."),
-                React.createElement(Field, { label: "Level" },
-                    React.createElement("select", { id: "st-level", className: "inp", value: form.level, onChange: upd("level") },
-                        React.createElement("option", { value: "" }, "Not set"),
-                        LEVELS.map((l) => React.createElement("option", { key: l.id, value: l.id }, l.en)))),
-                React.createElement("div", { className: "grid2" },
-                    React.createElement(Field, { label: "WhatsApp number (private)" },
-                        React.createElement("input", { id: "st-phone", className: "inp", type: "tel", inputMode: "tel", placeholder: "07 00 00 00 00", value: form.phone, disabled: !moneyOn, onChange: upd("phone") })),
                     React.createElement(Field, { label: "Messages in" },
                         React.createElement("select", { id: "st-lang", className: "inp", value: form.lang, disabled: !moneyOn, onChange: upd("lang") },
                             React.createElement("option", { value: "fr" }, "French"),
-                            React.createElement("option", { value: "en" }, "English")))),
-                React.createElement("p", { className: "hint" }, "For reminders, codes and reports. Use the parent's number for children. Only you can see it."),
+                            React.createElement("option", { value: "en" }, "English"))),
+                    React.createElement(Field, { label: "Level" },
+                        React.createElement("select", { id: "st-level", className: "inp", value: form.level, onChange: upd("level") },
+                            React.createElement("option", { value: "" }, "Not set"),
+                            LEVELS.map((l) => React.createElement("option", { key: l.id, value: l.id }, l.en)))),
+                    React.createElement(Field, { label: "Classes in a pack" },
+                        React.createElement("input", { id: "st-classes", className: "inp", type: "number", inputMode: "numeric", min: "0", step: "1", placeholder: String(DEFAULT_CLASSES), value: form.classes, disabled: !moneyOn, onChange: upd("classes") })),
+                    React.createElement(Field, { label: "Count from" },
+                        React.createElement("input", { id: "st-start", className: "inp", type: "date", max: todayISO(), value: form.start, disabled: !moneyOn, onChange: upd("start") }))),
+                React.createElement("p", { className: "hint" }, "\"Count from\" is the day their pack started, or the day they paid for it."),
                 React.createElement("label", { className: "check" },
                     React.createElement("input", { id: "st-show", type: "checkbox", checked: form.show, onChange: (e) => setForm(Object.assign(Object.assign({}, form), { show: e.target.checked })) }),
                     "Show this price on their Pay screen"),
-                React.createElement("p", { className: "hint" }, "The student sees their own fee. Anyone with the app link could find it in the page, so leave this off for fees you'd rather keep private."),
-                React.createElement("div", { className: "form-actions" },
-                    React.createElement("button", { className: "btn", onClick: submit, disabled: !form.name.trim() }, "Save student"),
-                    React.createElement("button", { className: "btn ghost", onClick: () => setForm(null) }, "Cancel")))),
-            roster.length === 0 ? (!form && React.createElement(Empty, { text: "Add your students. Each one gets a code to open the app, and you track their payments here." })) : (React.createElement(React.Fragment, null,
-                moneyOn && (React.createElement(React.Fragment, null,
-                    React.createElement("div", { className: "sum" },
-                        React.createElement("p", { className: "muted small" },
-                            "Collected in ",
-                            monthLabel(month),
-                            ready ? "" : " (loading)"),
-                        React.createElement("p", { className: "sum-big" }, fcfa(collected)),
-                        React.createElement("div", { className: "sum-line" },
-                            React.createElement("span", null, "Still owed for classes"),
-                            React.createElement("strong", null, fcfa(owed))),
-                        Object.keys(cutTotals).map((p) => React.createElement("div", { key: p, className: "sum-line" },
-                            React.createElement("span", null,
-                                "Share for ",
-                                p),
-                            React.createElement("strong", null, fcfa(cutTotals[p])))),
-                        totalCut > 0 && React.createElement("div", { className: "sum-line" },
-                            React.createElement("span", null, "Yours after shares"),
-                            React.createElement("strong", null, fcfa(collected - totalCut))),
-                        money.slow && React.createElement("p", { className: "hint", style: { margin: "8px 0 0" } }, "Payments can't be reached yet. What you see may be out of date.")),
-                    ready && noStart > 0 && (React.createElement("p", { className: "note" },
-                        "Classes now count in packs of ",
-                        DEFAULT_CLASSES,
-                        ", not by month. For each student marked \"Set the start\", open them and pick the day their current pack started under \"Count from\".")),
-                    ready && toPay.length > 0 && (React.createElement("div", { className: "remind" },
-                        React.createElement("p", { className: "sub-h" }, "Still to pay"),
-                        React.createElement("ul", null, toPay.map((r) => (React.createElement("li", { key: r.id },
+                React.createElement("p", { className: "hint" }, "Anyone with their code could see it, so turn it off for a price you'd rather keep private.")),
+            React.createElement("div", { className: "form-actions" },
+                React.createElement("button", { className: "btn", onClick: () => onSave(form), disabled: !form.name.trim() }, "Save student"),
+                React.createElement("button", { className: "btn ghost", onClick: onCancel }, "Cancel"))));
+    }
+    function PayPill({ r }) {
+        return React.createElement("span", { className: "pill " + r.status }, r.fee > 0 && r.owed > 0 ? `${num(r.owed)} to pay` : r.status === "none" ? "No price" : "Paid");
+    }
+    /* The Students tab, in three parts: the students by group, who has paid, and the settings. Tapping a
+       student always opens their page (StudentFile): nothing unfolds inside the list. */
+    function StudentsTeacher({ roster, saveRoster, pay, savePay, settings, saveSettings, schedule = [], changes = [], places = [], money, records, flash, mode, setMode, onFile }) {
+        const month = monthKey(new Date());
+        const S = useStudents({ roster, saveRoster, money, records, schedule, places, flash });
+        const { moneyOn, ready } = S;
+        const [adding, setAdding] = useState(null); // the blank form, while a student is being added
+        const [added, setAdded] = useState(null); // the student just added: their code is the next thing to send
+        const [closed, setClosed] = useState(() => { try {
+            return arr(JSON.parse(ls.get("bm:stu-closed") || "[]"));
+        }
+        catch (e) {
+            return [];
+        } });
+        const fold = (g) => { const n = closed.includes(g) ? closed.filter((x) => x !== g) : [...closed, g]; setClosed(n); ls.set("bm:stu-closed", JSON.stringify(n)); };
+        const rows = roster.map(S.row).sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
+        const inGroup = (r) => r.group && !S.solo.has(r.group);
+        const sections = [...new Set(rows.filter(inGroup).map((r) => r.group))].sort((a, b) => a.localeCompare(b)).map((g) => ({ id: g, title: g, list: rows.filter((r) => r.group === g) }));
+        const alone = rows.filter((r) => !inGroup(r));
+        if (alone.length)
+            sections.push({ id: EVERYONE, title: "One To One", list: alone });
+        /* this month's money: what came in, and the shares for places, as in Business */
+        const ctx = { schedule, changes, places };
+        const collected = records.paysIn(month).reduce((a, p) => a + (Number(p.amount) || 0), 0);
+        const cutTotals = {};
+        roster.map((s) => studentMonth(s, money.fees, records.paysIn(month), records.forMonth(month).taken, ctx)).forEach((r) => Object.keys(r.cutByPlace).forEach((p) => { cutTotals[p] = (cutTotals[p] || 0) + r.cutByPlace[p]; }));
+        const totalCut = Object.values(cutTotals).reduce((a, v) => a + v, 0);
+        const toPay = rows.filter((r) => r.fee > 0 && r.owed > 0);
+        const settled = rows.filter((r) => !toPay.includes(r));
+        const noStart = rows.filter((r) => !r.start).length;
+        const short = rows.filter((r) => isShortCode(r.code)).length;
+        const money3 = moneyOn && ready;
+        const newOne = added && rows.find((r) => r.id === added);
+        const add = (group) => { setAdded(null); setMode("list"); setAdding(blankStudent(group)); window.scrollTo(0, 0); };
+        const save = (form) => { const id = S.saveForm(form); if (!id)
+            return; setAdding(null); setAdded(id); window.scrollTo(0, 0); };
+        const pick = (m) => { setAdding(null); setMode(m); };
+        return (React.createElement("section", null,
+            React.createElement("div", { className: "h-row" },
+                React.createElement("h2", { className: "h" }, "Students"),
+                !adding && React.createElement("button", { className: "btn sm", onClick: () => add("") },
+                    React.createElement(Icon, { name: "plus", size: 16 }),
+                    "Add student")),
+            !moneyOn && (React.createElement("p", { className: "note" }, money.enabled ? "Payments can't be loaded right now. Reload the page to try again." : "Sign in as the teacher to track fees and payments.")),
+            React.createElement("div", { className: "seg seg-lessons" },
+                React.createElement("button", { "aria-pressed": mode === "list", onClick: () => pick("list") }, "Students"),
+                moneyOn && React.createElement("button", { "aria-pressed": mode === "pay", onClick: () => pick("pay") },
+                    "Payments",
+                    ready && toPay.length > 0 && React.createElement("span", { className: "seg-count", "aria-label": `${toPay.length} to pay` }, toPay.length)),
+                React.createElement("button", { "aria-pressed": mode === "set", onClick: () => pick("set") },
+                    "Settings",
+                    short > 0 && React.createElement("span", { className: "seg-count", "aria-label": `${short} codes to change` }, short))),
+            mode === "list" && (React.createElement(React.Fragment, null,
+                adding && React.createElement(StudentForm, { key: adding.group, start: adding, groupNames: S.groupNames, moneyOn: moneyOn, onSave: save, onCancel: () => setAdding(null) }),
+                newOne && !adding && (React.createElement("div", { className: "one-step st-added" },
+                    React.createElement("p", null,
+                        React.createElement("strong", null,
+                            newOne.name,
+                            " is added."),
+                        " Their code is ",
+                        React.createElement("strong", { className: "sel" }, newOne.code),
+                        "."),
+                    newOne.phone ? React.createElement(WaButton, { phone: newOne.phone, text: codeText(newOne, newOne.lang) }, "Send code") : React.createElement(CopyButton, { text: codeText(newOne, newOne.lang), label: `Copy a message with the code for ${newOne.name}`, caption: "Copy message with the code" }),
+                    React.createElement("button", { className: "btn ghost", onClick: () => add(inGroup(newOne) ? newOne.group : "") },
+                        React.createElement(Icon, { name: "plus", size: 16 }),
+                        inGroup(newOne) ? `Add another to ${newOne.group}` : "Add another student"),
+                    React.createElement("button", { className: "link small", onClick: () => setAdded(null) }, "Done"))),
+                roster.length === 0 && !adding && React.createElement(Empty, { text: "Add your students. Each one gets a code to open the app, and you track their payments here." }),
+                !adding && sections.map((g, i) => {
+                    const open = !closed.includes(g.id);
+                    const owing = g.list.filter((r) => r.fee > 0 && r.owed > 0).length;
+                    return (React.createElement("div", { key: g.id, className: "stu-group tint-" + (i % 6) },
+                        React.createElement("button", { className: "folder slim", "aria-expanded": open, onClick: () => fold(g.id) },
                             React.createElement("span", { className: "row-main" },
-                                React.createElement("span", { className: "row-title" }, r.name),
-                                React.createElement("span", { className: "row-sub" }, owedText(r))),
-                            r.phone
-                                ? React.createElement(WaButton, { phone: r.phone, text: reminderText(r, pay) }, "Remind")
-                                : React.createElement("button", { className: "btn ghost sm", onClick: () => editStudent(r) }, "Add number"))))))))),
-                (!moneyOn || ready) && React.createElement(ShortCodes, { rows: rows, onChange: (id, code) => saveRoster(roster.map((x) => (x.id === id ? Object.assign(Object.assign({}, x), { code }) : x))) }),
-                React.createElement("ul", { className: "rows" }, rows.map((r) => (React.createElement("li", { key: r.id },
-                    React.createElement("button", { className: "row-btn", "aria-expanded": openId === r.id, onClick: () => setOpenId(openId === r.id ? null : r.id) },
-                        React.createElement(TortMini, { r: r }),
-                        React.createElement("span", { className: "row-main" },
-                            React.createElement("span", { className: "row-title" },
-                                r.name,
-                                React.createElement(TortCount, { r: r })),
-                            React.createElement("span", { className: "row-sub" },
-                                r.group,
-                                ", code ",
-                                r.code),
-                            moneyOn && ready && (React.createElement("span", { className: "left-line" + (r.finished || (r.size > 0 && r.left <= 0) ? " out" : r.size > 0 && r.left <= 2 ? " low" : "") },
-                                leftText(r),
-                                !r.start && React.createElement(React.Fragment, null,
+                                React.createElement("span", { className: "row-title" }, g.title),
+                                React.createElement("span", { className: "row-sub" },
+                                    g.list.length,
                                     " ",
-                                    React.createElement("span", { className: "start-chip" }, "Set the start"))))),
-                        moneyOn && ready && (React.createElement("span", { className: "amt" },
-                            React.createElement("span", { className: "pill " + r.status }, STATUS[r.status]),
-                            r.fee > 0 && React.createElement("span", { className: "row-sub" }, r.owed > 0 ? `${num(r.owed)} to pay` : `${num(r.fee)} paid`)))),
-                    openId === r.id && (React.createElement(StudentDetail, { key: r.id, r: r, moneyOn: moneyOn && ready, lessons: lessons, decks: decks, placeOptions: placeOptions, defaultPlace: defaultPlaceOf(r), downloads: downloads, teacherName: teacherName, onPay: (amount, date) => addPayment(r.id, amount, date), onRemovePayment: (pid) => records.removePayment(pid).catch(saveFailed), onLogClass: (date, place) => records.addClass({ id: uid(), studentId: r.id, date, place }).then(() => flash(`Class on ${fmtDate(date)} logged.`), saveFailed), onRemoveClass: (tid) => records.removeClass(tid).catch(saveFailed), onSetStart: (date) => setStart(r.id, date), onRewards: (on) => { saveRoster(roster.map((x) => (x.id === r.id ? Object.assign(Object.assign({}, x), { rewards: on }) : x))); flash(on ? `Homework rewards are on for ${r.name}.` : `Homework rewards are off for ${r.name}.`); }, onNewCode: () => { const c = newCode(roster, r.id); saveRoster(roster.map((x) => (x.id === r.id ? Object.assign(Object.assign({}, x), { code: c }) : x))); flash(`New code for ${r.name}: ${c}.`); }, onEdit: () => editStudent(r), onRemove: () => removeStudent(r.id), onFile: onFile ? () => onFile(r.id) : null })))))))),
-            React.createElement("section", { className: "pay-settings" },
-                React.createElement("h2", { className: "h" }, "What students see"),
-                React.createElement("label", { className: "check" },
-                    React.createElement("input", { id: "show-status", type: "checkbox", checked: settings.showStatus, onChange: (e) => saveSettings(Object.assign(Object.assign({}, settings), { showStatus: e.target.checked })) }),
-                    "Show students their classes left and whether they've paid"),
-                React.createElement("p", { className: "hint" }, "They see it in Classes and Pay. It updates whenever you open the app, and anyone with a student's code can see that student's numbers.")),
-            React.createElement(PaySettings, { pay: pay, savePay: savePay, flash: flash })));
+                                    g.list.length === 1 ? "student" : "students",
+                                    money3 ? owing ? `, ${owing} to pay` : ", all paid" : "")),
+                            React.createElement("span", { className: "ans-arrow" + (open ? " open" : ""), "aria-hidden": "true" }, "\u203A")),
+                        open && (React.createElement("ul", { className: "stu-list" }, g.list.map((r) => (React.createElement("li", { key: r.id },
+                            React.createElement("button", { className: "row-btn", onClick: () => onFile(r.id) },
+                                React.createElement(TortMini, { r: r }),
+                                React.createElement("span", { className: "row-main" },
+                                    React.createElement("span", { className: "row-title" }, r.name),
+                                    money3 && React.createElement("span", { className: "left-line" + (r.finished || (r.size > 0 && r.left <= 0) ? " out" : r.size > 0 && r.left <= 2 ? " low" : "") }, r.size <= 0 ? leftText(r) : r.finished ? "Pack finished" : `${r.left} of ${r.size} left`)),
+                                money3 && React.createElement(PayPill, { r: r })))))))));
+                }))),
+            mode === "pay" && moneyOn && (React.createElement(React.Fragment, null,
+                React.createElement("div", { className: "sum" },
+                    React.createElement("p", { className: "muted small" },
+                        "Collected in ",
+                        monthLabel(month),
+                        ready ? "" : " (loading)"),
+                    React.createElement("p", { className: "sum-big" }, fcfa(collected)),
+                    React.createElement("div", { className: "sum-line" },
+                        React.createElement("span", null, "Still owed for classes"),
+                        React.createElement("strong", null, fcfa(toPay.reduce((a, r) => a + r.owed, 0)))),
+                    Object.keys(cutTotals).map((p) => React.createElement("div", { key: p, className: "sum-line" },
+                        React.createElement("span", null,
+                            "Share for ",
+                            p),
+                        React.createElement("strong", null, fcfa(cutTotals[p])))),
+                    totalCut > 0 && React.createElement("div", { className: "sum-line" },
+                        React.createElement("span", null, "Yours after shares"),
+                        React.createElement("strong", null, fcfa(collected - totalCut))),
+                    money.slow && React.createElement("p", { className: "hint", style: { margin: "8px 0 0" } }, "Payments can't be reached yet. What you see may be out of date.")),
+                ready && toPay.length > 0 && (React.createElement("div", { className: "remind" },
+                    React.createElement("p", { className: "sub-h" }, "Still to pay"),
+                    React.createElement("ul", null, toPay.map((r) => (React.createElement("li", { key: r.id },
+                        React.createElement("button", { className: "row-main link-like", onClick: () => onFile(r.id, "pay") },
+                            React.createElement("span", { className: "row-title" }, r.name),
+                            React.createElement("span", { className: "row-sub" }, owedText(r))),
+                        r.phone
+                            ? React.createElement(WaButton, { phone: r.phone, text: reminderText(r, pay) }, "Remind")
+                            : React.createElement("button", { className: "btn ghost sm", onClick: () => onFile(r.id, "edit") }, "Add number"))))),
+                    React.createElement("p", { className: "hint" }, "Tap a name to save a payment."))),
+                ready && settled.length > 0 && (React.createElement("div", { className: "remind" },
+                    React.createElement("p", { className: "sub-h" }, "Nothing to pay"),
+                    React.createElement("ul", null, settled.map((r) => React.createElement("li", { key: r.id },
+                        React.createElement("button", { className: "row-main link-like", onClick: () => onFile(r.id, "pay") },
+                            React.createElement("span", { className: "row-title" }, r.name)),
+                        React.createElement(PayPill, { r: r })))))),
+                ready && noStart > 0 && React.createElement("p", { className: "hint" },
+                    noStart === 1 ? "1 student has" : `${noStart} students have`,
+                    " no start day, so every class ever logged counts. Open them, tap Payments, and pick it under \"Count from\"."))),
+            mode === "set" && (React.createElement("div", { className: "stu-set" },
+                (!moneyOn || ready) && React.createElement(ShortCodes, { rows: rows, onChange: (id, code) => S.change(id, { code }) }),
+                React.createElement(PaySettings, { pay: pay, savePay: savePay, flash: flash }),
+                React.createElement("section", { className: "pay-settings" },
+                    React.createElement("h2", { className: "h" }, "What students see"),
+                    React.createElement("label", { className: "check" },
+                        React.createElement("input", { id: "show-status", type: "checkbox", checked: settings.showStatus, onChange: (e) => saveSettings(Object.assign(Object.assign({}, settings), { showStatus: e.target.checked })) }),
+                        "Their classes left, and if they've paid"),
+                    React.createElement("p", { className: "hint" }, "They see it in Classes and Pay. Anyone with a student's code can see that student's numbers."))))));
     }
     /* ---------- business records (private to the teacher) ---------- */
     function useBiz(db, userId) {
@@ -7855,72 +7773,128 @@ Homework: (the task)`;
                 ": ",
                 kind === "homework" ? "no homework waiting" : "no class in the next two weeks",
                 ", so nothing to send.")),
-            fams.some((f) => !f.phone) && React.createElement("p", { className: "hint" }, "Families without a WhatsApp number get a Copy button. Add numbers with Edit student in Students.")));
+            fams.some((f) => !f.phone) && React.createElement("p", { className: "hint" }, "Families without a WhatsApp number get a Copy button. Add numbers in Students: open them and tap Edit.")));
     }
     /* ---------- one page per student ---------- */
-    function StudentFile({ r, schedule, changes, lessons, plans, progress, voiceList, hw, money, records, flash, onBack, onGo, vocabOff = [] }) {
-        const { data } = useCourses();
-        const words = arr(data && data.wordLists);
-        const courses = data ? data.courses : [];
-        const now = new Date();
-        const next = upcomingClasses(schedule.filter((s) => forGroup(s.group, r.group)), changes, now, 21)[0];
-        const entries = planEntries(plans[r.id], courses);
-        const done = entries.filter((e) => e.p.used).length;
-        const nextE = entries.find((e) => !e.p.used && !e.missing);
-        const skills = Object.keys((progress && progress.skills) || {}).length;
-        const m = money && money.ready && records.ready ? studentPack(r, money.fees, records.payments, records.taken, [], (money.rewards || {})[r.id]) : null;
-        const since = addDays(todayISO(), -60);
-        const visits = records.taken.filter((x) => x.studentId === r.id && x.date >= since).map((x) => (Object.assign(Object.assign({}, x), { kind: "came" })))
-            .concat(records.absent.filter((x) => x.studentId === r.id && x.date >= since).map((x) => (Object.assign(Object.assign({}, x), { kind: "absent" }))))
-            .sort((a, b) => String(b.date).localeCompare(String(a.date)));
-        const hwLessons = lessons.filter((l) => l.homework && forGroup(lessonGroups(l), r.group))
-            .sort((a, b) => String(b.date || "").localeCompare(String(a.date || ""))).slice(0, 6);
-        const voices = voiceList.filter((v) => v.sid === r.id).sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")));
-        const replies = (progress && progress.replies) || {};
-        const setHw = (lid, v) => hw.set(lid, r.id, v).catch(() => flash("That didn't save. Check your connection and try again."));
+    /* One student's page, in four parts: classes, homework, payments, and more (code, report, certificate). */
+    const FILE_PARTS = [["classes", "Classes"], ["homework", "Homework"], ["pay", "Payments"], ["more", "More"]];
+    function StudentFile({ r: person, start = "classes", roster, saveRoster, schedule, changes, places, lessons, decks, plans, progress, voiceList, hw, money, records, flash, onBack, onGo, vocabOff = [], downloads, teacherName }) {
+        const S = useStudents({ roster, saveRoster, money, records, schedule, places, flash });
+        const money3 = S.moneyOn && S.ready;
+        const r = Object.assign(Object.assign({}, person), S.row(roster.find((x) => x.id === person.id) || person));
+        const [part, setPart] = useState(start === "edit" ? "classes" : start);
+        const [editing, setEditing] = useState(start === "edit");
+        const solo = S.solo.has(r.group) || !r.group;
+        const props = { r, S, lessons, flash, onGo };
         return (React.createElement("section", null,
             React.createElement("button", { className: "back-link", onClick: onBack },
                 React.createElement(Icon, { name: "left" }),
                 "Back"),
-            React.createElement("h2", { className: "h file-name" }, r.name),
-            React.createElement("p", { className: "muted file-sub" }, [r.group && r.group !== r.name ? r.group : null, "code " + r.code, r.level ? levelName(r.level) : null].filter(Boolean).join(", ")),
-            React.createElement(TortTeacher, { r: r }),
+            React.createElement("div", { className: "file-top" },
+                React.createElement(TortMini, { r: r }),
+                React.createElement("div", { className: "row-main" },
+                    React.createElement("h2", { className: "h file-name" }, r.name),
+                    React.createElement("p", { className: "muted file-sub" }, [solo ? "One to one" : r.group, r.level ? levelName(r.level) : null].filter(Boolean).join(", "))),
+                !editing && React.createElement("button", { className: "btn ghost sm", onClick: () => setEditing(true) },
+                    React.createElement(Icon, { name: "pencil", size: 15 }),
+                    "Edit")),
+            editing ? React.createElement(StudentForm, { start: studentForm(r), groupNames: S.groupNames, moneyOn: S.moneyOn, onSave: (f) => { if (S.saveForm(f))
+                    setEditing(false); }, onCancel: () => setEditing(false) }) : (React.createElement(React.Fragment, null,
+                React.createElement("div", { className: "seg seg-lessons" }, FILE_PARTS.map(([id, label]) => React.createElement("button", { key: id, "aria-pressed": part === id, onClick: () => setPart(id) }, label))),
+                part === "classes" && React.createElement(FileClasses, Object.assign({}, props, { money3: money3, schedule: schedule, changes: changes, plans: plans, records: records })),
+                part === "homework" && React.createElement(FileHomework, Object.assign({}, props, { progress: progress, voiceList: voiceList, hw: hw, vocabOff: vocabOff })),
+                part === "pay" && (money3 ? React.createElement(FilePayments, Object.assign({}, props)) : React.createElement("p", { className: "note" }, money.enabled && !money.failed ? "Loading payments..." : "Payments can't be loaded right now. Reload the page to try again.")),
+                part === "more" && React.createElement(FileMore, Object.assign({}, props, { money3: money3, roster: roster, decks: decks, downloads: downloads, teacherName: teacherName, onRemove: () => { S.remove(r.id); onBack(); } }))))));
+    }
+    /* the classes of one pack, newest first, with the days they were absent */
+    function ClassRows({ list, onRemove, label }) {
+        return (React.createElement("ul", { className: "visit-list", "aria-label": label }, list.map((x) => (React.createElement("li", { key: x.id, className: x.gone ? "is-absent" : "" },
+            React.createElement("span", { className: "visit-date" }, fmtShort(x.date)),
+            React.createElement("span", { className: "visit-main" }, x.gone ? React.createElement("span", { className: "absent-tag" }, "Absent") : noteText(x) ? React.createElement("span", null, noteText(x)) : React.createElement("span", { className: "muted" }, "Came")),
+            !x.gone && React.createElement(ConfirmButton, { iconOnly: true, label: `Remove the class on ${fmtDate(x.date)}`, onConfirm: () => onRemove(x.id) }))))));
+    }
+    function FileClasses({ r, S, money3, schedule, changes, plans, records, onGo }) {
+        const { data } = useCourses();
+        const today = todayISO();
+        const [logDate, setLogDate] = useState(today);
+        const [logPlace, setLogPlace] = useState(() => S.defaultPlaceOf(r));
+        const tooEarly = !!r.start && logDate < r.start;
+        const logOk = ISO_DAY.test(logDate) && logDate <= today && !tooEarly;
+        const next = upcomingClasses(schedule.filter((s) => forGroup(s.group, r.group)), changes, new Date(), 21)[0];
+        const entries = planEntries(plans[r.id], data ? data.courses : []);
+        const nextE = entries.find((e) => !e.p.used && !e.missing);
+        /* packs, oldest first; a day they were absent goes with the pack that was running */
+        const packs = [];
+        if (r.size > 0)
+            for (let i = 0; i < r.earlier.length; i += r.size)
+                packs.push({ title: `Pack ${packs.length + 1}`, list: r.earlier.slice(i, i + r.size) });
+        packs.push({ title: packLabel(r), list: r.inPack });
+        const seen = new Set(packs.flatMap((p) => p.list.map((x) => x.id)));
+        const first = packs[0].list.length ? packs[0].list[0].date : r.start || "";
+        const before = records.taken.filter((x) => x.studentId === r.id && !seen.has(x.id));
+        const newest = (l) => [...l].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+        const gone = records.absent.filter((x) => x.studentId === r.id).map((x) => (Object.assign(Object.assign({}, x), { gone: true })));
+        const within = (i) => { const from = i === 0 ? first : (packs[i].list[0] || {}).date || "9999"; const to = packs.slice(i + 1).map((p) => (p.list[0] || {}).date).find(Boolean) || "9999-99"; return gone.filter((x) => String(x.date) >= from && String(x.date) < to); };
+        const shown = packs.map((p, i) => (Object.assign(Object.assign({}, p), { list: newest([...p.list, ...within(i)]) })));
+        const now = shown.pop();
+        const older = [...shown].reverse();
+        const old = newest([...before, ...gone.filter((x) => first && String(x.date) < first)]);
+        if (old.length)
+            older.push({ title: "Before counting started", list: old });
+        const nOld = older.reduce((a, p) => a + p.list.length, 0);
+        return (React.createElement(React.Fragment, null,
             React.createElement("div", { className: "file-grid" },
                 React.createElement("div", { className: "file-card" },
                     React.createElement("span", { className: "muted small" }, "Next class"),
-                    React.createElement("strong", null, next ? `${next.date === todayISO() ? "Today" : next.date === addDays(todayISO(), 1) ? "Tomorrow" : DAYS.en[(next.at.getDay() + 6) % 7]} at ${pad(next.at.getHours())}:${pad(next.at.getMinutes())}` : "None planned"),
+                    React.createElement("strong", null, next ? `${next.date === today ? "Today" : next.date === addDays(today, 1) ? "Tomorrow" : DAYS.en[(next.at.getDay() + 6) % 7]} at ${pad(next.at.getHours())}:${pad(next.at.getMinutes())}` : "None planned"),
                     next && React.createElement("span", { className: "row-sub" },
                         fmtDate(next.date),
                         placeName(next.s) ? `, ${placeName(next.s)}` : "")),
-                m && (React.createElement("div", { className: "file-card" },
-                    React.createElement("span", { className: "muted small" }, packLabel(m)),
-                    React.createElement("strong", null, leftText(m)),
-                    React.createElement("span", { className: "row-sub pay-" + m.status }, m.fee ? (m.owed > 0 ? owedText(m) : "Paid") : "No price set")))),
+                money3 && (React.createElement("div", { className: "file-card" },
+                    React.createElement("span", { className: "muted small" }, packLabel(r)),
+                    React.createElement("strong", null, leftText(r)),
+                    React.createElement("span", { className: "row-sub pay-" + r.status }, r.fee ? (r.owed > 0 ? owedText(r) : "Paid") : "No price set")))),
+            React.createElement("div", { className: "file-sec" },
+                React.createElement("h3", { className: "today-h" }, "Classes and notes"),
+                money3 && (React.createElement("div", { className: "log-row" },
+                    React.createElement("input", { id: "log-date-" + r.id, className: "inp log-date", type: "date", min: r.start || undefined, max: today, "aria-label": "Class date", value: logDate, onChange: (e) => setLogDate(e.target.value) }),
+                    S.placeOptions.length > 1 && React.createElement("select", { id: "log-place-" + r.id, className: "inp log-date", "aria-label": "Where", value: logPlace, onChange: (e) => setLogPlace(e.target.value) }, S.placeOptions.map((p) => React.createElement("option", { key: p, value: p }, p))),
+                    React.createElement("button", { type: "button", className: "btn sm", disabled: !logOk, onClick: () => S.logClass(r.id, logDate, logPlace) },
+                        React.createElement(Icon, { name: "plus", size: 16 }),
+                        "Log a class"))),
+                money3 && tooEarly && React.createElement("p", { className: "err small-err", role: "alert" },
+                    "That's before ",
+                    fmtShort(r.start),
+                    ", when counting starts. Change \"Count from\" in Payments to count it."),
+                logDate > today && React.createElement("p", { className: "err small-err", role: "alert" }, "That day hasn't come yet."),
+                now.list.length === 0 ? React.createElement("p", { className: "hint" }, "No classes in this pack yet.") : React.createElement(ClassRows, { list: now.list, onRemove: S.removeClass, label: now.title }),
+                nOld > 0 && (React.createElement("details", { className: "earlier" },
+                    React.createElement("summary", null,
+                        "Earlier classes (",
+                        nOld,
+                        ")"),
+                    older.map((p) => React.createElement("div", { key: p.title },
+                        React.createElement("p", { className: "muted small earlier-h" }, p.title),
+                        React.createElement(ClassRows, { list: p.list, onRemove: S.removeClass, label: p.title })))))),
             React.createElement("div", { className: "file-sec" },
                 React.createElement("div", { className: "h-row" },
                     React.createElement("h3", { className: "today-h" }, "Lessons"),
                     React.createElement("button", { className: "btn ghost sm", onClick: () => onGo("lessons", { lessons: { mode: "library", nav: { view: "student", studentId: r.id } } }) }, "Open list")),
                 React.createElement("p", null,
-                    entries.length ? `${done} of ${entries.length} taught.` : "No lessons on the list yet.",
-                    nextE ? ` Next: ${nextE.title}.` : "")),
-            React.createElement("div", { className: "file-sec" },
-                React.createElement("div", { className: "h-row" },
-                    React.createElement("h3", { className: "today-h" },
-                        "What ",
-                        r.name,
-                        " can do"),
-                    React.createElement("button", { className: "btn ghost sm", onClick: () => onGo("lessons", { lessons: { mode: "library", nav: { view: "skills", studentId: r.id } } }) }, "Update")),
-                React.createElement("p", null, skills ? `${skills} ${skills === 1 ? "thing" : "things"} ticked so far.` : "Nothing ticked yet.")),
-            React.createElement("div", { className: "file-sec" },
-                React.createElement("div", { className: "h-row" },
-                    React.createElement("h3", { className: "today-h" }, "Vocab"),
-                    React.createElement("button", { className: "btn ghost sm", onClick: () => onGo("lessons", { lessons: { mode: "words", who: "s:" + r.id } }) }, "Change")),
-                React.createElement("p", null, words.length ? `Sees ${words.filter((w) => !hiddenFor(r, vocabOff).includes(w.id)).length} of ${words.length} word lists.` : "Opening the word lists...")),
-            React.createElement("div", { className: "file-sec" },
-                React.createElement("h3", { className: "today-h" }, "Classes and notes"),
-                visits.length === 0 ? React.createElement("p", { className: "hint" }, "No classes logged in the last two months.") : (React.createElement("ul", { className: "visit-list" }, visits.map((x) => (React.createElement("li", { key: x.id, className: x.kind === "absent" ? "is-absent" : "" },
-                    React.createElement("span", { className: "visit-date" }, fmtShort(x.date)),
-                    React.createElement("span", { className: "visit-main" }, x.kind === "absent" ? React.createElement("span", { className: "absent-tag" }, "Absent") : noteText(x) ? React.createElement("span", null, noteText(x)) : React.createElement("span", { className: "muted" }, "Came. No notes.")))))))),
+                    entries.length ? `${entries.filter((e) => e.p.used).length} of ${entries.length} taught.` : "No lessons on the list yet.",
+                    nextE ? ` Next: ${nextE.title}.` : ""))));
+    }
+    function FileHomework({ r, lessons, progress, voiceList, hw, vocabOff, flash, onGo }) {
+        const { data } = useCourses();
+        const words = arr(data && data.wordLists);
+        const skills = Object.keys((progress && progress.skills) || {}).length;
+        const hwLessons = lessons.filter((l) => l.homework && forGroup(lessonGroups(l), r.group))
+            .sort((a, b) => String(b.date || "").localeCompare(String(a.date || ""))).slice(0, 6);
+        const voices = voiceList.filter((v) => v.sid === r.id).sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")));
+        const replies = (progress && progress.replies) || {};
+        const setHw = (lid, v) => hw.set(lid, r.id, v).catch(() => flash("That didn't save. Check your connection and try again."));
+        return (React.createElement(React.Fragment, null,
+            React.createElement(TortTeacher, { r: r }),
             React.createElement("div", { className: "file-sec" },
                 React.createElement("h3", { className: "today-h" }, "Homework"),
                 hwLessons.length === 0 ? React.createElement("p", { className: "hint" }, "No homework given yet.") : (React.createElement("ul", { className: "hw-check" }, hwLessons.map((l) => {
@@ -7953,9 +7927,101 @@ Homework: (the task)`;
                             !v.heard ? React.createElement("span", { className: "new-chip" }, "New") : rep ? ` Replied ${"★".repeat(rep.stars || 0)}` : "")));
                 })))),
             React.createElement("div", { className: "file-sec" },
-                React.createElement("button", { className: "btn ghost sm", onClick: () => onGo("students", { openId: r.id }) },
-                    React.createElement(Icon, { name: "wallet", size: 15 }),
-                    "Payments, code and report"))));
+                React.createElement("div", { className: "h-row" },
+                    React.createElement("h3", { className: "today-h" },
+                        "What ",
+                        r.name,
+                        " can do"),
+                    React.createElement("button", { className: "btn ghost sm", onClick: () => onGo("lessons", { lessons: { mode: "library", nav: { view: "skills", studentId: r.id } } }) }, "Update")),
+                React.createElement("p", null, skills ? `${skills} ${skills === 1 ? "thing" : "things"} ticked so far.` : "Nothing ticked yet.")),
+            React.createElement("div", { className: "file-sec" },
+                React.createElement("div", { className: "h-row" },
+                    React.createElement("h3", { className: "today-h" }, "Vocab"),
+                    React.createElement("button", { className: "btn ghost sm", onClick: () => onGo("lessons", { lessons: { mode: "words", who: "s:" + r.id } }) }, "Change")),
+                React.createElement("p", null, words.length ? `Sees ${words.filter((w) => !hiddenFor(r, vocabOff).includes(w.id)).length} of ${words.length} word lists.` : "Opening the word lists..."))));
+    }
+    function FilePayments({ r, S }) {
+        const today = todayISO();
+        const [startDate, setStartDate] = useState(r.start || "");
+        useEffect(() => { setStartDate(r.start || ""); }, [r.start]);
+        const [allPays, setAllPays] = useState(false);
+        const [amount, setAmount] = useState(r.owed ? String(r.owed) : r.fee ? String(r.fee) : "");
+        const [date, setDate] = useState(today);
+        const valid = Number(amount) > 0 && ISO_DAY.test(date);
+        const payEarly = !!r.start && date < r.start;
+        const save = () => { if (!valid)
+            return; S.addPayment(r.id, Number(amount), date); setAmount(""); };
+        const pays = [...r.pays].reverse();
+        const shownPays = allPays ? pays : pays.slice(0, 4);
+        const payLine = !r.fee ? "No price set. Add one with Edit."
+            : r.status === "paid" ? `Pack ${r.payFor} is paid${r.ahead ? `, and ${fcfa(r.ahead)} ahead` : ""}.`
+                : `${r.finished ? `Next pack (${r.payFor})` : `Pack ${r.payFor}`}: ${fcfa(r.owed)} to pay.`;
+        return (React.createElement(React.Fragment, null,
+            React.createElement("p", { className: "pay-line " + r.status }, payLine),
+            React.createElement("div", { className: "form" },
+                React.createElement("div", { className: "grid2" },
+                    React.createElement(Field, { label: "Amount (FCFA)" },
+                        React.createElement("input", { id: "pay-amt-" + r.id, className: "inp", type: "number", inputMode: "numeric", min: "0", step: "500", value: amount, onChange: (e) => setAmount(e.target.value) })),
+                    React.createElement(Field, { label: "Date paid" },
+                        React.createElement("input", { id: "pay-date-" + r.id, className: "inp", type: "date", max: today, value: date, onChange: (e) => setDate(e.target.value) }))),
+                payEarly && React.createElement("p", { className: "hint" },
+                    "That's before ",
+                    fmtShort(r.start),
+                    ", when counting starts, so it won't count toward the classes."),
+                React.createElement("div", { className: "form-actions" },
+                    React.createElement("button", { className: "btn", onClick: save, disabled: !valid }, "Save payment"))),
+            React.createElement("div", { className: "file-sec" },
+                React.createElement("h3", { className: "today-h" }, "Payments"),
+                pays.length === 0 ? React.createElement("p", { className: "hint" }, "Nothing saved yet.") : (React.createElement("ul", { className: "pay-list" }, shownPays.map((p) => (React.createElement("li", { key: p.id },
+                    React.createElement("span", null, fmtShort(p.date)),
+                    React.createElement("strong", null, fcfa(p.amount)),
+                    r.phone ? React.createElement(WaButton, { phone: r.phone, text: receiptText(r, p), ghost: true }, "Receipt") : React.createElement(CopyButton, { text: receiptText(r, p), label: "Copy the receipt", caption: "Copy receipt" }),
+                    React.createElement(ConfirmButton, { iconOnly: true, label: "Delete payment", onConfirm: () => S.removePayment(p.id) })))))),
+                pays.length > 4 && React.createElement("button", { className: "link small", onClick: () => setAllPays((v) => !v) }, allPays ? "Show fewer" : `Show all ${pays.length} payments`)),
+            React.createElement("div", { className: "file-sec" },
+                React.createElement("div", { className: "start-row" },
+                    React.createElement(Field, { label: "Count from" },
+                        React.createElement("input", { id: "start-" + r.id, className: "inp", type: "date", max: today, value: startDate, onChange: (e) => setStartDate(e.target.value) })),
+                    React.createElement("button", { type: "button", className: "btn ghost sm", disabled: startDate === (r.start || ""), onClick: () => S.setStart(r.id, startDate) }, "Save")),
+                React.createElement("p", { className: "hint", style: { marginTop: 0 } }, r.start ? `Every ${r.size || DEFAULT_CLASSES} classes from that day make a pack.` : "Pick the day their pack started, or the day they paid for it. Until then every class ever logged counts.")),
+            React.createElement("div", { className: "file-sec" },
+                React.createElement("label", { className: "check" },
+                    React.createElement("input", { id: "rewards-" + r.id, type: "checkbox", checked: !!r.rewards, onChange: (e) => { S.change(r.id, { rewards: e.target.checked }); } }),
+                    "Adult: 3-star homework takes money off"),
+                (r.rewards || r.off > 0) && React.createElement("p", { className: "hint" }, r.off > 0 ? `${fcfa(r.off)} won with homework. ${r.owed > 0 ? "Already taken off above." : r.offNow > 0 ? `${fcfa(r.offNow)} comes off the next pack.` : "All used."}` : "When you give 3 stars in Homework, Answers, you pick 500 or 1 000 FCFA."))));
+    }
+    function FileMore({ r, S, money3, roster, lessons, decks, downloads, teacherName, flash, onRemove }) {
+        const [armed, setArmed] = useState(false);
+        useEffect(() => { if (!armed)
+            return undefined; const t = setTimeout(() => setArmed(false), 3000); return () => clearTimeout(t); }, [armed]);
+        const [open, setOpen] = useState("");
+        const newOne = () => { const c = newCode(roster, r.id); S.change(r.id, { code: c }); flash(`New code for ${r.name}: ${c}.`); };
+        return (React.createElement(React.Fragment, null,
+            React.createElement("div", { className: "code-box" },
+                React.createElement("div", { className: "code-main" },
+                    React.createElement("span", { className: "muted small" }, "Code"),
+                    React.createElement("span", { className: "code-big sel" }, r.code)),
+                React.createElement("div", { className: "pay-actions" },
+                    r.phone && React.createElement(WaButton, { phone: r.phone, text: codeText(r, r.lang) }, "Send code"),
+                    React.createElement(CopyButton, { text: codeText(r, r.lang), label: `Copy a message with the code for ${r.name}`, caption: "Copy message" }),
+                    React.createElement("button", { type: "button", className: "btn ghost sm", onClick: () => { if (armed) {
+                            setArmed(false);
+                            newOne();
+                        }
+                        else
+                            setArmed(true); } }, armed ? "Tap again for a new code" : "New code"))),
+            React.createElement("p", { className: "hint", style: { marginTop: 0 } }, "A new code signs them out on every phone straight away."),
+            React.createElement("div", { className: "more-btns" },
+                money3 && React.createElement("button", { className: "btn ghost", "aria-expanded": open === "report", onClick: () => setOpen(open === "report" ? "" : "report") },
+                    React.createElement(Icon, { name: "report", size: 16 }),
+                    "Report"),
+                React.createElement("button", { className: "btn ghost", "aria-expanded": open === "cert", onClick: () => setOpen(open === "cert" ? "" : "cert") },
+                    React.createElement(Icon, { name: "spark", size: 16 }),
+                    "Certificate")),
+            open === "report" && React.createElement(StudentReport, { r: r, lessons: lessons, decks: decks }),
+            open === "cert" && React.createElement(CertificatePanel, { r: r, teacherName: teacherName, downloads: downloads }),
+            React.createElement("div", { className: "file-sec st-remove" },
+                React.createElement(ConfirmButton, { label: `Remove ${r.name}`, onConfirm: onRemove }))));
     }
     /* ---------- Today: the teacher's home screen ---------- */
     /* People who filled in the free trial's sign-up form (signups/{id}): only the teacher can read them. */
@@ -8161,7 +8227,7 @@ Homework: (the task)`;
                 React.createElement("h2", { className: "h today-title" }, "Still to pay"),
                 toPay.length > 0 ? (React.createElement("div", { className: "today-block" },
                     React.createElement("ul", { className: "msg-rows" }, toPay.map((r) => (React.createElement("li", { key: r.id },
-                        React.createElement("button", { className: "row-main link-like", onClick: () => onFile(r.id) },
+                        React.createElement("button", { className: "row-main link-like", onClick: () => onFile(r.id, "pay") },
                             React.createElement("span", { className: "row-title" }, r.name),
                             React.createElement("span", { className: "row-sub" }, owedText(r))),
                         r.phone ? React.createElement(WaButton, { phone: r.phone, text: reminderText(r, pay), ghost: true }, "Remind") : React.createElement(CopyButton, { text: reminderText(r, pay), label: `Copy a reminder for ${r.name}`, caption: "Copy" }))))))) : React.createElement("p", { className: "hint" }, "Everyone has paid.")));
@@ -8311,6 +8377,9 @@ Homework: (the task)`;
         const [tab, setTab] = useState(null);
         const [jump, setJump] = useState(null); // where a link from Today or a student's page opens another tab
         const [fileOf, setFileOf] = useState(null); // the student whose page is open
+        const [filePart, setFilePart] = useState("classes"); // and the part of it to open first
+        const [stuMode, setStuMode] = useState("list"); // Students: list, pay or set
+        const backY = useRef(0);
         const [bizOpen, setBizOpen] = useState(false); // Business is its own section, opened from the header
         const [signupStart, setSignupStart] = useState(null); // the trial's sign-up page opens on the level test when asked
         const [openDeck, setOpenDeck] = useState(null);
@@ -8547,8 +8616,9 @@ Homework: (the task)`;
             const f = moneyNow.fees[r.id] || {};
             return Object.assign(Object.assign({}, r), { phone: f.phone || "", lang: f.lang === "fr" ? "fr" : "en" });
         }).sort((x, y) => String(x.name).localeCompare(String(y.name))), [roster, moneyNow.fees]);
-        const goTab = (id, extra = null) => { setFileOf(null); setBizOpen(false); setSignupStart(null); setJump(extra); setTab(id); window.scrollTo(0, 0); };
-        const openFile = (id) => { setBizOpen(false); setFileOf(id); window.scrollTo(0, 0); };
+        const goTab = (id, extra = null) => { setFileOf(null); setStuMode("list"); setBizOpen(false); setSignupStart(null); setJump(extra); setTab(id); window.scrollTo(0, 0); };
+        const openFile = (id, part = "classes") => { backY.current = window.scrollY; setBizOpen(false); setFilePart(part); setFileOf(id); window.scrollTo(0, 0); };
+        const closeFile = () => { setFileOf(null); const y = current === "students" ? backY.current : 0; requestAnimationFrame(() => window.scrollTo(0, y)); };
         const openBusiness = () => { setFileOf(null); setBizOpen(true); window.scrollTo(0, 0); };
         const meR = !me ? null : me.id === "guest" ? GUEST : studentRec || null;
         const progDoc = useProgressDoc(!isTeacher && meR && meR.id !== "guest" ? meR.id : null);
@@ -8654,7 +8724,7 @@ Homework: (the task)`;
             screen = (React.createElement(BusinessTeacher, { notify: React.createElement(NotifySetup, { userId: userId, user: user, settings: content.settings, saveSettings: saveContent("settings"), flash: flash }), bizH: bizH, db: db, userId: userId, flash: flash, pay: view.pay, downloads: downloads, onBack: () => { setBizOpen(false); window.scrollTo(0, 0); }, roster: roster, schedule: view.schedule, changes: view.changes, join: view.join, saveJoin: saveContent("join"), groups: groups }));
         }
         else if (fileR) {
-            screen = (React.createElement(StudentFile, { r: fileR, schedule: view.schedule, changes: view.changes, lessons: view.lessons, plans: plansH.on ? plansH.plans : {}, progress: progressAll.map[fileR.id], voiceList: handIns, hw: hwChecks, money: Object.assign(Object.assign({}, moneyNow), { rewards: rewardsBy }), records: records, flash: flash, onBack: () => { setFileOf(null); window.scrollTo(0, 0); }, onGo: goTab, vocabOff: content.settings.vocabOff }));
+            screen = (React.createElement(StudentFile, { key: fileR.id + filePart, r: fileR, start: filePart, roster: roster, saveRoster: saveRoster, schedule: view.schedule, changes: view.changes, places: bizH.biz.places, lessons: view.lessons, decks: view.decks, plans: plansH.on ? plansH.plans : {}, progress: progressAll.map[fileR.id], voiceList: handIns, hw: hwChecks, downloads: downloads, teacherName: bizH.biz.teacher.name || view.pay.accountName, money: Object.assign(Object.assign({}, moneyNow), { rewards: rewardsBy }), records: records, flash: flash, onBack: closeFile, onGo: goTab, vocabOff: content.settings.vocabOff }));
         }
         else if (isTeacher) {
             if (current === "today")
@@ -8673,7 +8743,7 @@ Homework: (the task)`;
                         "\uD83D\uDE4B Sign-ups and messages (",
                         signups.length,
                         ")"),
-                    React.createElement(StudentsTeacher, { roster: roster, saveRoster: saveRoster, pay: view.pay, savePay: saveContent("pay"), settings: view.settings, saveSettings: saveContent("settings"), lessons: view.lessons, decks: view.decks, schedule: view.schedule, changes: view.changes, places: bizH.biz.places, downloads: downloads, teacherName: bizH.biz.teacher.name || view.pay.accountName, money: Object.assign(Object.assign({}, moneyNow), { rewards: rewardsBy }), records: records, flash: flash, startOpen: jump && jump.openId, onFile: openFile, key: jump && jump.openId ? "open-" + jump.openId : "students" })));
+                    React.createElement(StudentsTeacher, { roster: roster, saveRoster: saveRoster, pay: view.pay, savePay: saveContent("pay"), settings: view.settings, saveSettings: saveContent("settings"), schedule: view.schedule, changes: view.changes, places: bizH.biz.places, money: Object.assign(Object.assign({}, moneyNow), { rewards: rewardsBy }), records: records, flash: flash, mode: stuMode, setMode: setStuMode, onFile: openFile })));
         }
         else {
             const st = view.settings.showStatus ? meR.st : null;

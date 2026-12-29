@@ -4063,7 +4063,7 @@ function PaySettings({ pay, savePay, flash }) {
         <h2 className="h">How students pay</h2>
         {!form && <button className="btn ghost sm" onClick={start}><Icon name="pencil" size={15} />{methods.length || pay.whatsapp ? "Edit" : "Set up"}</button>}
       </div>
-      <p className="hint">Students see these details on their Pay screen, and anyone with the app link can see them too. When a student tells you they've paid, record it above.</p>
+      <p className="hint">Students see these details on their Pay screen, and anyone with the app link can see them too.</p>
       {!form && (methods.length || pay.whatsapp ? (
         <ul className="rows">
           {methods.map((m) => (
@@ -4103,7 +4103,6 @@ function PaySettings({ pay, savePay, flash }) {
 }
 
 /* ---------- students & payments ---------- */
-const STATUS = { paid: "Paid", partial: "Part paid", unpaid: "Not paid", none: "No fee" };
 
 function StudentReport({ r, lessons, decks }) {
   const [comment, setComment] = useState("");
@@ -4124,26 +4123,11 @@ function StudentReport({ r, lessons, decks }) {
         {r.phone && <WaButton phone={r.phone} text={text}>Send on WhatsApp</WaButton>}
         <CopyButton text={text} label="Copy the report" caption="Copy report" />
       </div>
-      {!r.phone && <p className="hint" style={{ margin: "10px 0 0" }}>Add their WhatsApp number with Edit student to send it in one tap.</p>}
+      {!r.phone && <p className="hint" style={{ margin: "10px 0 0" }}>Add their WhatsApp number with Edit to send it in one tap.</p>}
     </div>
   );
 }
 
-function TakenList({ list, onRemove, label }) {
-  return (
-    <ul className="pay-list taken-list" aria-label={label}>
-      {list.map((x) => (
-        <li key={x.id}>
-          <span>{fmtDate(x.date)}{noteText(x) && <span className="taken-note">{noteText(x)}</span>}</span>
-          <ConfirmButton iconOnly label={`Remove the class on ${fmtDate(x.date)}`} onConfirm={() => onRemove(x.id)} />
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/* Swaps the first 4-number codes for longer ones, one student at a time, so nobody is locked out before their message goes.
-   The new code is ready before the tap (the WhatsApp link needs it), and saved on the tap. */
 function ShortCodes({ rows, onChange }) {
   const [fresh, setFresh] = useState({}); // id -> new code offered
   const [done, setDone] = useState([]); // changed while this screen is open, kept in the list to send again
@@ -4179,166 +4163,34 @@ function ShortCodes({ rows, onChange }) {
     </div>
   );
 }
-function StudentDetail({ r, moneyOn, lessons, decks, placeOptions = [], defaultPlace = "", downloads, teacherName, onPay, onRemovePayment, onLogClass, onRemoveClass, onSetStart, onRewards, onNewCode, onEdit, onRemove, onFile }) {
-  const today = todayISO();
-  const [logPlace, setLogPlace] = useState(defaultPlace);
-  const [showCert, setShowCert] = useState(false);
-  const [logDate, setLogDate] = useState(today);
-  const tooEarly = !!r.start && logDate < r.start;
-  const logOk = ISO_DAY.test(logDate) && logDate <= today && !tooEarly;
-  const [startDate, setStartDate] = useState(r.start || "");
-  const [armed, setArmed] = useState(false);
-  const [showReport, setShowReport] = useState(false);
-  const [allPays, setAllPays] = useState(false);
-  useEffect(() => { if (!armed) return undefined; const t = setTimeout(() => setArmed(false), 3000); return () => clearTimeout(t); }, [armed]);
-  useEffect(() => { setStartDate(r.start || ""); }, [r.start]);
-  const [amount, setAmount] = useState(r.owed ? String(r.owed) : r.fee ? String(r.fee) : "");
-  const [date, setDate] = useState(today);
-  const valid = Number(amount) > 0 && ISO_DAY.test(date);
-  const payEarly = !!r.start && date < r.start;
-  const save = () => { if (!valid) return; onPay(Number(amount), date); setAmount(""); };
-  const packs = [];
-  if (r.size > 0) for (let i = 0; i < r.earlier.length; i += r.size) packs.push(r.earlier.slice(i, i + r.size));
-  const pays = [...r.pays].reverse();
-  const shownPays = allPays ? pays : pays.slice(0, 4);
-  const payLine = !r.fee ? "No price set. Add one with Edit student."
-    : r.status === "paid" ? `Pack ${r.payFor} is paid${r.ahead ? `, and ${fcfa(r.ahead)} ahead` : ""}.`
-    : `${r.finished ? `Next pack (${r.payFor})` : `Pack ${r.payFor}`}: ${fcfa(r.owed)} to pay.`;
-  return (
-    <div className="expand">
-      {onFile && <button className="btn ghost sm file-open" onClick={onFile}><Icon name="users" size={15} />Open {r.name}'s page</button>}
-      <div className="code-box">
-        <div className="code-main"><span className="muted small">Code</span><span className="code-big sel">{r.code}</span></div>
-        <div className="pay-actions">
-          {r.phone && <WaButton phone={r.phone} text={codeText(r, r.lang)} ghost>Send code</WaButton>}
-          <CopyButton text={codeText(r, r.lang)} label={`Copy a message with the code for ${r.name}`} caption="Copy message" />
-          <button type="button" className="btn ghost sm" onClick={() => { if (armed) { setArmed(false); onNewCode(); } else setArmed(true); }}>{armed ? "Tap again for a new code" : "New code"}</button>
-        </div>
-      </div>
-      <p className="hint" style={{ marginTop: 0 }}>A new code signs them out on every phone straight away.</p>
-      {moneyOn && (
-        <>
-          <div className="code-box pack-box">
-            <div className="code-main">
-              <span className="muted small">{packLabel(r)}</span>
-              <span className="count-big">{r.size ? (r.finished ? "All done" : `${r.left} left`) : `${r.used} taken`}</span>
-              {r.size > 0 && <span className="muted small">{r.used} of {r.size} taken{r.finished ? ". The next class starts a new pack." : ""}</span>}
-            </div>
-            <div className="pay-actions">
-              <input id={"log-date-" + r.id} className="inp log-date" type="date" min={r.start || undefined} max={today} aria-label="Class date" value={logDate} onChange={(e) => setLogDate(e.target.value)} />
-              {placeOptions.length > 1 && <select id={"log-place-" + r.id} className="inp log-date" aria-label="Where" value={logPlace} onChange={(e) => setLogPlace(e.target.value)}>{placeOptions.map((p) => <option key={p} value={p}>{p}</option>)}</select>}
-              <button type="button" className="btn sm" disabled={!logOk} onClick={() => onLogClass(logDate, logPlace)}><Icon name="plus" size={16} />Log a class</button>
-            </div>
-            {tooEarly && <p className="err small-err" role="alert">That's before {fmtShort(r.start)}, when counting starts. Change "Count from" below to count it.</p>}
-            {logDate > today && <p className="err small-err" role="alert">That day hasn't come yet.</p>}
-            {r.inPack.length > 0 && <TakenList list={r.inPack} onRemove={onRemoveClass} label={`Classes in pack ${r.pack}`} />}
-            {r.absentList.length > 0 && <p className="absent-line">Absent: {r.absentList.map((x) => fmtShort(x.date)).join(", ")}. Not counted.</p>}
-            {packs.length > 0 && (
-              <details className="earlier">
-                <summary>Earlier {packs.length === 1 ? "pack" : `packs (${packs.length})`}</summary>
-                {packs.map((list, i) => (
-                  <div key={i}>
-                    <p className="muted small earlier-h">Pack {i + 1}: {fmtShort(list[0].date)} to {fmtShort(list[list.length - 1].date)}</p>
-                    <TakenList list={list} onRemove={onRemoveClass} label={`Classes in pack ${i + 1}`} />
-                  </div>
-                ))}
-              </details>
-            )}
-          </div>
-          <div className="start-row">
-            <Field label="Count from">
-              <input id={"start-" + r.id} className="inp" type="date" max={today} value={startDate} onChange={(e) => setStartDate(e.target.value)} />
-            </Field>
-            <button type="button" className="btn ghost sm" disabled={startDate === (r.start || "")} onClick={() => onSetStart(startDate)}>Save</button>
-          </div>
-          <p className="hint" style={{ marginTop: 0 }}>{r.start
-            ? `Classes and payments from ${fmtDate(r.start)} count. Every ${r.size || DEFAULT_CLASSES} classes logged make a pack, whatever the month.`
-            : "Not set yet, so every class and payment ever recorded counts. Pick the day their current pack started, or the day they paid for it."}</p>
-          <p className="sub-h" style={{ marginTop: 14 }}>Payments</p>
-          <p className={"pay-line " + r.status}>{payLine}</p>
-          <label className="check"><input id={"rewards-" + r.id} type="checkbox" checked={!!r.rewards} onChange={(e) => onRewards(e.target.checked)} />Adult: 3-star homework takes money off</label>
-          {(r.rewards || r.off > 0) && <p className="hint">{r.off > 0 ? `${fcfa(r.off)} won with homework. ${r.owed > 0 ? "Already taken off above." : r.offNow > 0 ? `${fcfa(r.offNow)} comes off the next pack.` : "All used."}` : "When you give 3 stars in Homework, Answers, you pick 500 or 1 000 FCFA."}</p>}
-        </>
-      )}
-      {moneyOn && pays.length > 0 && (
-        <>
-          <ul className="pay-list">
-            {shownPays.map((p) => (
-              <li key={p.id}>
-                <span>{fmtDate(p.date)}</span>
-                <strong>{fcfa(p.amount)}</strong>
-                {r.phone ? <WaButton phone={r.phone} text={receiptText(r, p)} ghost>Receipt</WaButton> : <CopyButton text={receiptText(r, p)} label="Copy the receipt" caption="Copy receipt" />}
-                <ConfirmButton iconOnly label="Delete payment" onConfirm={() => onRemovePayment(p.id)} />
-              </li>
-            ))}
-          </ul>
-          {pays.length > 4 && <button className="link small" onClick={() => setAllPays((v) => !v)}>{allPays ? "Show fewer" : `Show all ${pays.length} payments`}</button>}
-        </>
-      )}
-      {moneyOn && (
-        <>
-          <div className="grid2">
-            <Field label="Amount (FCFA)"><input id={"pay-amt-" + r.id} className="inp" type="number" inputMode="numeric" min="0" step="500" value={amount} onChange={(e) => setAmount(e.target.value)} /></Field>
-            <Field label="Date paid"><input id={"pay-date-" + r.id} className="inp" type="date" max={today} value={date} onChange={(e) => setDate(e.target.value)} /></Field>
-          </div>
-          <p className="hint">{payEarly
-            ? `That's before ${fmtShort(r.start)}, when counting starts, so it won't count toward the classes.`
-            : `Counts toward the classes, and toward ${ISO_DAY.test(date) ? monthLabel(date.slice(0, 7)) : "that month"} in your income.`}</p>
-        </>
-      )}
-      <div className="form-actions">
-        {moneyOn && <button className="btn" onClick={save} disabled={!valid}>Save payment</button>}
-        {moneyOn && <button className="btn ghost sm" aria-expanded={showReport} onClick={() => setShowReport((v) => !v)}><Icon name="report" size={15} />{showReport ? "Hide report" : "Report"}</button>}
-        <button className="btn ghost sm" aria-expanded={showCert} onClick={() => setShowCert((v) => !v)}><Icon name="spark" size={15} />{showCert ? "Hide certificate" : "Certificate"}</button>
-        <button className="btn ghost sm" onClick={onEdit}><Icon name="pencil" size={15} />Edit student</button>
-        <ConfirmButton label="Remove student" onConfirm={onRemove} />
-      </div>
-      {moneyOn && showReport && <StudentReport r={r} lessons={lessons} decks={decks} />}
-      {showCert && <CertificatePanel r={r} teacherName={teacherName} downloads={downloads} />}
-    </div>
-  );
-}
-
-function StudentsTeacher({ roster, saveRoster, pay, savePay, settings, saveSettings, lessons, decks, schedule = [], changes = [], places = [], downloads, teacherName, money, records, flash, startOpen = null, onFile }) {
-  const month = monthKey(new Date());
-  const [form, setForm] = useState(null);
-  const [openId, setOpenId] = useState(startOpen);
+/* What the Students tab and a student's page can both do: packs, payments, classes, codes and details. */
+function useStudents({ roster, saveRoster, money, records, schedule = [], places = [], flash }) {
   const moneyOn = money.enabled && !money.failed && records.on;
   const ready = money.ready && records.ready;
   const saveFailed = (e) => flash(e && e.code === "quota_exceeded" ? "Your private storage is full. Delete some old records, then try again." : "That didn't save. Check your connection and try again.");
   const allNames = [...new Set([...roster.map((r) => r.group), ...schedule.map((c) => c.group)].filter((g) => g && g !== EVERYONE))];
   const solo = soloSet(roster, allNames);
   const groupNames = allNames.filter((g) => !solo.has(g));
-  const ctx = { schedule, changes, places };
-  const rows = roster.map((s) => ({ ...s, ...studentPack(s, money.fees, records.payments, records.taken, records.absent, (money.rewards || {})[s.id]) })).sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
-  /* this month's money: what came in, and the shares for places, as in Business */
-  const monthRows = roster.map((s) => studentMonth(s, money.fees, records.paysIn(month), records.forMonth(month).taken, ctx));
+  const row = (s) => ({ ...s, ...studentPack(s, money.fees, records.payments, records.taken, records.absent, (money.rewards || {})[s.id]) });
   const placeOptions = useMemo(() => {
     const m = new Map();
     [...schedule.map(placeName), ...places.map((p) => p.name), "Home"].forEach((n) => { if (n && !m.has(placeKey(n))) m.set(placeKey(n), n); });
     return [...m.values()];
   }, [schedule, places]);
-  const defaultPlaceOf = (r) => placeName(schedule.find((s) => s.group === r.group)) || placeOptions[0] || "";
-  const collected = records.paysIn(month).reduce((a, p) => a + (Number(p.amount) || 0), 0);
-  const owed = rows.reduce((a, r) => a + (r.fee > 0 ? r.owed : 0), 0);
-  const cutTotals = {};
-  monthRows.forEach((r) => Object.keys(r.cutByPlace).forEach((p) => { cutTotals[p] = (cutTotals[p] || 0) + r.cutByPlace[p]; }));
-  const totalCut = Object.values(cutTotals).reduce((a, v) => a + v, 0);
-  const toPay = rows.filter((r) => r.fee > 0 && r.owed > 0);
-  const noStart = rows.filter((r) => !r.start).length;
-  const upd = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+  const change = (id, part) => saveRoster(roster.map((x) => (x.id === id ? { ...x, ...part } : x)));
 
-  const submit = () => {
+  /* saves the form of a new or a known student; returns their id, or null when something is missing */
+  const saveForm = (form) => {
     const name = form.name.trim();
-    if (!name) return;
-    if (form.phone.trim() && !waDigits(form.phone)) { flash("That WhatsApp number looks too short. Use the full number."); return; }
+    if (!name) return null;
+    if (form.phone.trim() && !waDigits(form.phone)) { flash("That WhatsApp number looks too short. Use the full number."); return null; }
     const id = form.id || uid();
     const fee = Number(form.fee) || 0;
     const prev = roster.find((r) => r.id === id);
     const code = (prev && prev.code) || newCode(roster, id);
     /* "" is one to one (their group is their own name); a new group's name joins an existing group if it matches one */
     let group = form.group === NEW_GROUP ? String(form.newGroup || "").trim() : form.group.trim();
-    if (form.group === NEW_GROUP && !group) { flash("Type a name for the new group."); return; }
+    if (form.group === NEW_GROUP && !group) { flash("Type a name for the new group."); return null; }
     const same = groupNames.find((g) => lowName(g) === lowName(group));
     if (same) group = same;
     /* one to one keeps the group they already had, so a renamed student keeps their class times and lessons */
@@ -4357,148 +4209,209 @@ function StudentsTeacher({ roster, saveRoster, pay, savePay, settings, saveSetti
       } };
       money.saveFees(fees).catch(saveFailed);
     }
-    setForm(null); flash(prev ? "Student saved." : `Saved. ${name}'s code is ${code}.`);
+    flash(prev ? "Student saved." : `${name} is added.`);
+    return id;
   };
-  const removeStudent = (id) => {
-    saveRoster(roster.filter((r) => r.id !== id));
-    if (moneyOn && money.fees[id]) { const fees = { ...money.fees }; delete fees[id]; money.saveFees(fees).catch(saveFailed); }
-    setOpenId(null);
+  return {
+    moneyOn, ready, solo, allNames, groupNames, row, placeOptions, saveForm, change,
+    defaultPlaceOf: (r) => placeName(schedule.find((s) => s.group === r.group)) || placeOptions[0] || "",
+    remove: (id) => {
+      saveRoster(roster.filter((r) => r.id !== id));
+      if (moneyOn && money.fees[id]) { const fees = { ...money.fees }; delete fees[id]; money.saveFees(fees).catch(saveFailed); }
+    },
+    addPayment: (studentId, amount, date) => { records.addPayment({ id: uid(), studentId, amount, date }).then(() => flash("Payment saved."), saveFailed); },
+    removePayment: (pid) => records.removePayment(pid).catch(saveFailed),
+    logClass: (studentId, date, place) => records.addClass({ id: uid(), studentId, date, place }).then(() => flash(`Class on ${fmtDate(date)} logged.`), saveFailed),
+    removeClass: (tid) => records.removeClass(tid).catch(saveFailed),
+    setStart: (id, date) => {
+      const f = { ...(money.fees[id] || {}) };
+      if (ISO_DAY.test(date)) f.start = date; else delete f.start;
+      money.saveFees({ ...money.fees, [id]: f }).then(() => flash(ISO_DAY.test(date) ? `Counting from ${fmtDate(date)}.` : "Counting from the first record."), saveFailed);
+    },
   };
-  const addPayment = (studentId, amount, date) => {
-    records.addPayment({ id: uid(), studentId, amount, date }).then(() => flash("Payment saved."), saveFailed);
-  };
-  const setStart = (id, date) => {
-    const f = { ...(money.fees[id] || {}) };
-    if (ISO_DAY.test(date)) f.start = date; else delete f.start;
-    money.saveFees({ ...money.fees, [id]: f }).then(() => flash(ISO_DAY.test(date) ? `Counting from ${fmtDate(date)}.` : "Counting from the first record."), saveFailed);
-  };
-  const editStudent = (r) => {
-    setForm({ id: r.id, name: r.name, group: isSolo(r) ? "" : r.group, fee: String(r.fee || r.due || ""), classes: r.classesCustom ? String(r.classes) : "", start: r.start || "", level: r.level || "", show: !!r.due, phone: r.phone, lang: r.lang });
-    setOpenId(null); window.scrollTo(0, 0);
-  };
+}
+
+const blankStudent = (group = "") => ({ id: null, name: "", group, fee: "", classes: "", start: todayISO(), level: "", show: true, phone: "", lang: "fr" });
+const studentForm = (r) => ({ id: r.id, name: r.name, group: isSolo(r) ? "" : r.group, fee: String(r.fee || r.due || ""), classes: r.classesCustom ? String(r.classes) : "", start: r.start || "", level: r.level || "", show: !!r.due, phone: r.phone || "", lang: r.lang || "fr" });
+
+/* The four things every student needs first; the rest waits under "More details". */
+function StudentForm({ start, groupNames, moneyOn, onSave, onCancel }) {
+  const [form, setForm] = useState(start);
+  const upd = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+  return (
+    <div className="form">
+      <p className="form-title">{form.id ? `Edit ${start.name}` : "New student"}</p>
+      <Field label="Name"><input id="st-name" className="inp" value={form.name} onChange={upd("name")} /></Field>
+      <Field label="Group">
+        <select id="st-group" className="inp" value={form.group} onChange={upd("group")}>
+          <option value="">One to one (no group)</option>
+          {(form.group && form.group !== NEW_GROUP && !groupNames.includes(form.group) ? [...groupNames, form.group] : groupNames).map((g) => <option key={g} value={g}>{g}</option>)}
+          <option value={NEW_GROUP}>+ New group…</option>
+        </select>
+      </Field>
+      {form.group === NEW_GROUP && <Field label="Name of the new group"><input id="st-new-group" className="inp" maxLength={40} placeholder="Adultes du samedi" value={form.newGroup || ""} onChange={upd("newGroup")} /></Field>}
+      <Field label={`Their price for ${String(form.classes).trim() || DEFAULT_CLASSES} classes (FCFA)`}><input id="st-fee" className="inp" type="number" inputMode="numeric" min="0" step="500" placeholder="40000" value={form.fee} onChange={upd("fee")} /></Field>
+      <Field label="WhatsApp number (only you see it)"><input id="st-phone" className="inp" type="tel" inputMode="tel" placeholder="07 00 00 00 00" value={form.phone} disabled={!moneyOn} onChange={upd("phone")} /></Field>
+      <details className="earlier st-more">
+        <summary>More details</summary>
+        <div className="grid2">
+          <Field label="Messages in"><select id="st-lang" className="inp" value={form.lang} disabled={!moneyOn} onChange={upd("lang")}><option value="fr">French</option><option value="en">English</option></select></Field>
+          <Field label="Level"><select id="st-level" className="inp" value={form.level} onChange={upd("level")}><option value="">Not set</option>{LEVELS.map((l) => <option key={l.id} value={l.id}>{l.en}</option>)}</select></Field>
+          <Field label="Classes in a pack"><input id="st-classes" className="inp" type="number" inputMode="numeric" min="0" step="1" placeholder={String(DEFAULT_CLASSES)} value={form.classes} disabled={!moneyOn} onChange={upd("classes")} /></Field>
+          <Field label="Count from"><input id="st-start" className="inp" type="date" max={todayISO()} value={form.start} disabled={!moneyOn} onChange={upd("start")} /></Field>
+        </div>
+        <p className="hint">"Count from" is the day their pack started, or the day they paid for it.</p>
+        <label className="check"><input id="st-show" type="checkbox" checked={form.show} onChange={(e) => setForm({ ...form, show: e.target.checked })} />Show this price on their Pay screen</label>
+        <p className="hint">Anyone with their code could see it, so turn it off for a price you'd rather keep private.</p>
+      </details>
+      <div className="form-actions">
+        <button className="btn" onClick={() => onSave(form)} disabled={!form.name.trim()}>Save student</button>
+        <button className="btn ghost" onClick={onCancel}>Cancel</button>
+      </div>
+    </div>
+  );
+}
+
+function PayPill({ r }) {
+  return <span className={"pill " + r.status}>{r.fee > 0 && r.owed > 0 ? `${num(r.owed)} to pay` : r.status === "none" ? "No price" : "Paid"}</span>;
+}
+
+/* The Students tab, in three parts: the students by group, who has paid, and the settings. Tapping a
+   student always opens their page (StudentFile): nothing unfolds inside the list. */
+function StudentsTeacher({ roster, saveRoster, pay, savePay, settings, saveSettings, schedule = [], changes = [], places = [], money, records, flash, mode, setMode, onFile }) {
+  const month = monthKey(new Date());
+  const S = useStudents({ roster, saveRoster, money, records, schedule, places, flash });
+  const { moneyOn, ready } = S;
+  const [adding, setAdding] = useState(null); // the blank form, while a student is being added
+  const [added, setAdded] = useState(null); // the student just added: their code is the next thing to send
+  const [closed, setClosed] = useState(() => { try { return arr(JSON.parse(ls.get("bm:stu-closed") || "[]")); } catch (e) { return []; } });
+  const fold = (g) => { const n = closed.includes(g) ? closed.filter((x) => x !== g) : [...closed, g]; setClosed(n); ls.set("bm:stu-closed", JSON.stringify(n)); };
+  const rows = roster.map(S.row).sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
+  const inGroup = (r) => r.group && !S.solo.has(r.group);
+  const sections = [...new Set(rows.filter(inGroup).map((r) => r.group))].sort((a, b) => a.localeCompare(b)).map((g) => ({ id: g, title: g, list: rows.filter((r) => r.group === g) }));
+  const alone = rows.filter((r) => !inGroup(r));
+  if (alone.length) sections.push({ id: EVERYONE, title: "One To One", list: alone });
+  /* this month's money: what came in, and the shares for places, as in Business */
+  const ctx = { schedule, changes, places };
+  const collected = records.paysIn(month).reduce((a, p) => a + (Number(p.amount) || 0), 0);
+  const cutTotals = {};
+  roster.map((s) => studentMonth(s, money.fees, records.paysIn(month), records.forMonth(month).taken, ctx)).forEach((r) => Object.keys(r.cutByPlace).forEach((p) => { cutTotals[p] = (cutTotals[p] || 0) + r.cutByPlace[p]; }));
+  const totalCut = Object.values(cutTotals).reduce((a, v) => a + v, 0);
+  const toPay = rows.filter((r) => r.fee > 0 && r.owed > 0);
+  const settled = rows.filter((r) => !toPay.includes(r));
+  const noStart = rows.filter((r) => !r.start).length;
+  const short = rows.filter((r) => isShortCode(r.code)).length;
+  const money3 = moneyOn && ready;
+  const newOne = added && rows.find((r) => r.id === added);
+  const add = (group) => { setAdded(null); setMode("list"); setAdding(blankStudent(group)); window.scrollTo(0, 0); };
+  const save = (form) => { const id = S.saveForm(form); if (!id) return; setAdding(null); setAdded(id); window.scrollTo(0, 0); };
+  const pick = (m) => { setAdding(null); setMode(m); };
 
   return (
     <section>
       <div className="h-row">
         <h2 className="h">Students</h2>
-        {!form && <button className="btn sm" onClick={() => setForm({ id: null, name: "", group: "", fee: "", classes: "", start: todayISO(), level: "", show: true, phone: "", lang: "fr" })}><Icon name="plus" size={16} />Add student</button>}
+        {!adding && <button className="btn sm" onClick={() => add("")}><Icon name="plus" size={16} />Add student</button>}
       </div>
       {!moneyOn && (
         <p className="note">{money.enabled ? "Payments can't be loaded right now. Reload the page to try again." : "Sign in as the teacher to track fees and payments."}</p>
       )}
-      {form && (
-        <div className="form">
-          <Field label="Name"><input id="st-name" className="inp" value={form.name} onChange={upd("name")} /></Field>
-          <Field label="Group">
-            <select id="st-group" className="inp" value={form.group} onChange={upd("group")}>
-              <option value="">One to one (no group)</option>
-              {(form.group && form.group !== NEW_GROUP && !groupNames.includes(form.group) ? [...groupNames, form.group] : groupNames).map((g) => <option key={g} value={g}>{g}</option>)}
-              <option value={NEW_GROUP}>+ New group…</option>
-            </select>
-          </Field>
-          {form.group === NEW_GROUP && <Field label="Name of the new group"><input id="st-new-group" className="inp" maxLength={40} placeholder="Adultes du samedi" value={form.newGroup || ""} onChange={upd("newGroup")} /></Field>}
-          <p className="hint">Pick their group so they get its classes and lessons, or One to one for private classes. Each student gets a code to open the app.</p>
-          <div className="grid2">
-            <Field label="Price for one pack (FCFA)"><input id="st-fee" className="inp" type="number" inputMode="numeric" min="0" step="500" placeholder="40000" value={form.fee} onChange={upd("fee")} /></Field>
-            <Field label="Classes in a pack"><input id="st-classes" className="inp" type="number" inputMode="numeric" min="0" step="1" placeholder={String(DEFAULT_CLASSES)} value={form.classes} disabled={!moneyOn} onChange={upd("classes")} /></Field>
-          </div>
-          <Field label="Count from"><input id="st-start" className="inp" type="date" max={todayISO()} value={form.start} disabled={!moneyOn} onChange={upd("start")} /></Field>
-          <p className="hint">Leave classes empty for packs of {DEFAULT_CLASSES}. Every {DEFAULT_CLASSES} classes you log make a pack, whatever the month, and the next class starts a new one. "Count from" is the day their current pack started, or the day they paid for it. Shares for places like the school are set in Business, then Settings.</p>
-          <Field label="Level"><select id="st-level" className="inp" value={form.level} onChange={upd("level")}><option value="">Not set</option>{LEVELS.map((l) => <option key={l.id} value={l.id}>{l.en}</option>)}</select></Field>
-          <div className="grid2">
-            <Field label="WhatsApp number (private)"><input id="st-phone" className="inp" type="tel" inputMode="tel" placeholder="07 00 00 00 00" value={form.phone} disabled={!moneyOn} onChange={upd("phone")} /></Field>
-            <Field label="Messages in">
-              <select id="st-lang" className="inp" value={form.lang} disabled={!moneyOn} onChange={upd("lang")}><option value="fr">French</option><option value="en">English</option></select>
-            </Field>
-          </div>
-          <p className="hint">For reminders, codes and reports. Use the parent's number for children. Only you can see it.</p>
-          <label className="check"><input id="st-show" type="checkbox" checked={form.show} onChange={(e) => setForm({ ...form, show: e.target.checked })} />Show this price on their Pay screen</label>
-          <p className="hint">The student sees their own fee. Anyone with the app link could find it in the page, so leave this off for fees you'd rather keep private.</p>
-          <div className="form-actions">
-            <button className="btn" onClick={submit} disabled={!form.name.trim()}>Save student</button>
-            <button className="btn ghost" onClick={() => setForm(null)}>Cancel</button>
-          </div>
-        </div>
-      )}
-      {roster.length === 0 ? (!form && <Empty text="Add your students. Each one gets a code to open the app, and you track their payments here." />) : (
+      <div className="seg seg-lessons">
+        <button aria-pressed={mode === "list"} onClick={() => pick("list")}>Students</button>
+        {moneyOn && <button aria-pressed={mode === "pay"} onClick={() => pick("pay")}>Payments{ready && toPay.length > 0 && <span className="seg-count" aria-label={`${toPay.length} to pay`}>{toPay.length}</span>}</button>}
+        <button aria-pressed={mode === "set"} onClick={() => pick("set")}>Settings{short > 0 && <span className="seg-count" aria-label={`${short} codes to change`}>{short}</span>}</button>
+      </div>
+
+      {mode === "list" && (
         <>
-          {moneyOn && (
-            <>
-              <div className="sum">
-                <p className="muted small">Collected in {monthLabel(month)}{ready ? "" : " (loading)"}</p>
-                <p className="sum-big">{fcfa(collected)}</p>
-                <div className="sum-line"><span>Still owed for classes</span><strong>{fcfa(owed)}</strong></div>
-                {Object.keys(cutTotals).map((p) => <div key={p} className="sum-line"><span>Share for {p}</span><strong>{fcfa(cutTotals[p])}</strong></div>)}
-                {totalCut > 0 && <div className="sum-line"><span>Yours after shares</span><strong>{fcfa(collected - totalCut)}</strong></div>}
-                {money.slow && <p className="hint" style={{ margin: "8px 0 0" }}>Payments can't be reached yet. What you see may be out of date.</p>}
-              </div>
-              {ready && noStart > 0 && (
-                <p className="note">Classes now count in packs of {DEFAULT_CLASSES}, not by month. For each student marked "Set the start", open them and pick the day their current pack started under "Count from".</p>
-              )}
-              {ready && toPay.length > 0 && (
-                <div className="remind">
-                  <p className="sub-h">Still to pay</p>
-                  <ul>
-                    {toPay.map((r) => (
+          {adding && <StudentForm key={adding.group} start={adding} groupNames={S.groupNames} moneyOn={moneyOn} onSave={save} onCancel={() => setAdding(null)} />}
+          {newOne && !adding && (
+            <div className="one-step st-added">
+              <p><strong>{newOne.name} is added.</strong> Their code is <strong className="sel">{newOne.code}</strong>.</p>
+              {newOne.phone ? <WaButton phone={newOne.phone} text={codeText(newOne, newOne.lang)}>Send code</WaButton> : <CopyButton text={codeText(newOne, newOne.lang)} label={`Copy a message with the code for ${newOne.name}`} caption="Copy message with the code" />}
+              <button className="btn ghost" onClick={() => add(inGroup(newOne) ? newOne.group : "")}><Icon name="plus" size={16} />{inGroup(newOne) ? `Add another to ${newOne.group}` : "Add another student"}</button>
+              <button className="link small" onClick={() => setAdded(null)}>Done</button>
+            </div>
+          )}
+          {roster.length === 0 && !adding && <Empty text="Add your students. Each one gets a code to open the app, and you track their payments here." />}
+          {!adding && sections.map((g, i) => {
+            const open = !closed.includes(g.id);
+            const owing = g.list.filter((r) => r.fee > 0 && r.owed > 0).length;
+            return (
+              <div key={g.id} className={"stu-group tint-" + (i % 6)}>
+                <button className="folder slim" aria-expanded={open} onClick={() => fold(g.id)}>
+                  <span className="row-main"><span className="row-title">{g.title}</span><span className="row-sub">{g.list.length} {g.list.length === 1 ? "student" : "students"}{money3 ? owing ? `, ${owing} to pay` : ", all paid" : ""}</span></span>
+                  <span className={"ans-arrow" + (open ? " open" : "")} aria-hidden="true">›</span>
+                </button>
+                {open && (
+                  <ul className="stu-list">
+                    {g.list.map((r) => (
                       <li key={r.id}>
-                        <span className="row-main"><span className="row-title">{r.name}</span><span className="row-sub">{owedText(r)}</span></span>
-                        {r.phone
-                          ? <WaButton phone={r.phone} text={reminderText(r, pay)}>Remind</WaButton>
-                          : <button className="btn ghost sm" onClick={() => editStudent(r)}>Add number</button>}
+                        <button className="row-btn" onClick={() => onFile(r.id)}>
+                          <TortMini r={r} />
+                          <span className="row-main">
+                            <span className="row-title">{r.name}</span>
+                            {money3 && <span className={"left-line" + (r.finished || (r.size > 0 && r.left <= 0) ? " out" : r.size > 0 && r.left <= 2 ? " low" : "")}>{r.size <= 0 ? leftText(r) : r.finished ? "Pack finished" : `${r.left} of ${r.size} left`}</span>}
+                          </span>
+                          {money3 && <PayPill r={r} />}
+                        </button>
                       </li>
                     ))}
                   </ul>
-                </div>
-              )}
-            </>
-          )}
-          {(!moneyOn || ready) && <ShortCodes rows={rows} onChange={(id, code) => saveRoster(roster.map((x) => (x.id === id ? { ...x, code } : x)))} />}
-          <ul className="rows">
-            {rows.map((r) => (
-              <li key={r.id}>
-                <button className="row-btn" aria-expanded={openId === r.id} onClick={() => setOpenId(openId === r.id ? null : r.id)}>
-                  <TortMini r={r} />
-                  <span className="row-main">
-                    <span className="row-title">{r.name}<TortCount r={r} /></span>
-                    <span className="row-sub">{r.group}, code {r.code}</span>
-                    {moneyOn && ready && (
-                      <span className={"left-line" + (r.finished || (r.size > 0 && r.left <= 0) ? " out" : r.size > 0 && r.left <= 2 ? " low" : "")}>
-                        {leftText(r)}{!r.start && <> <span className="start-chip">Set the start</span></>}
-                      </span>
-                    )}
-                  </span>
-                  {moneyOn && ready && (
-                    <span className="amt">
-                      <span className={"pill " + r.status}>{STATUS[r.status]}</span>
-                      {r.fee > 0 && <span className="row-sub">{r.owed > 0 ? `${num(r.owed)} to pay` : `${num(r.fee)} paid`}</span>}
-                    </span>
-                  )}
-                </button>
-                {openId === r.id && (
-                  <StudentDetail key={r.id} r={r} moneyOn={moneyOn && ready} lessons={lessons} decks={decks}
-                    placeOptions={placeOptions} defaultPlace={defaultPlaceOf(r)} downloads={downloads} teacherName={teacherName}
-                    onPay={(amount, date) => addPayment(r.id, amount, date)}
-                    onRemovePayment={(pid) => records.removePayment(pid).catch(saveFailed)}
-                    onLogClass={(date, place) => records.addClass({ id: uid(), studentId: r.id, date, place }).then(() => flash(`Class on ${fmtDate(date)} logged.`), saveFailed)}
-                    onRemoveClass={(tid) => records.removeClass(tid).catch(saveFailed)}
-                    onSetStart={(date) => setStart(r.id, date)}
-                    onRewards={(on) => { saveRoster(roster.map((x) => (x.id === r.id ? { ...x, rewards: on } : x))); flash(on ? `Homework rewards are on for ${r.name}.` : `Homework rewards are off for ${r.name}.`); }}
-                    onNewCode={() => { const c = newCode(roster, r.id); saveRoster(roster.map((x) => (x.id === r.id ? { ...x, code: c } : x))); flash(`New code for ${r.name}: ${c}.`); }}
-                    onEdit={() => editStudent(r)}
-                    onRemove={() => removeStudent(r.id)}
-                    onFile={onFile ? () => onFile(r.id) : null} />
                 )}
-              </li>
-            ))}
-          </ul>
+              </div>
+            );
+          })}
         </>
       )}
-      <section className="pay-settings">
-        <h2 className="h">What students see</h2>
-        <label className="check"><input id="show-status" type="checkbox" checked={settings.showStatus} onChange={(e) => saveSettings({ ...settings, showStatus: e.target.checked })} />Show students their classes left and whether they've paid</label>
-        <p className="hint">They see it in Classes and Pay. It updates whenever you open the app, and anyone with a student's code can see that student's numbers.</p>
-      </section>
-      <PaySettings pay={pay} savePay={savePay} flash={flash} />
+
+      {mode === "pay" && moneyOn && (
+        <>
+          <div className="sum">
+            <p className="muted small">Collected in {monthLabel(month)}{ready ? "" : " (loading)"}</p>
+            <p className="sum-big">{fcfa(collected)}</p>
+            <div className="sum-line"><span>Still owed for classes</span><strong>{fcfa(toPay.reduce((a, r) => a + r.owed, 0))}</strong></div>
+            {Object.keys(cutTotals).map((p) => <div key={p} className="sum-line"><span>Share for {p}</span><strong>{fcfa(cutTotals[p])}</strong></div>)}
+            {totalCut > 0 && <div className="sum-line"><span>Yours after shares</span><strong>{fcfa(collected - totalCut)}</strong></div>}
+            {money.slow && <p className="hint" style={{ margin: "8px 0 0" }}>Payments can't be reached yet. What you see may be out of date.</p>}
+          </div>
+          {ready && toPay.length > 0 && (
+            <div className="remind">
+              <p className="sub-h">Still to pay</p>
+              <ul>
+                {toPay.map((r) => (
+                  <li key={r.id}>
+                    <button className="row-main link-like" onClick={() => onFile(r.id, "pay")}><span className="row-title">{r.name}</span><span className="row-sub">{owedText(r)}</span></button>
+                    {r.phone
+                      ? <WaButton phone={r.phone} text={reminderText(r, pay)}>Remind</WaButton>
+                      : <button className="btn ghost sm" onClick={() => onFile(r.id, "edit")}>Add number</button>}
+                  </li>
+                ))}
+              </ul>
+              <p className="hint">Tap a name to save a payment.</p>
+            </div>
+          )}
+          {ready && settled.length > 0 && (
+            <div className="remind">
+              <p className="sub-h">Nothing to pay</p>
+              <ul>{settled.map((r) => <li key={r.id}><button className="row-main link-like" onClick={() => onFile(r.id, "pay")}><span className="row-title">{r.name}</span></button><PayPill r={r} /></li>)}</ul>
+            </div>
+          )}
+          {ready && noStart > 0 && <p className="hint">{noStart === 1 ? "1 student has" : `${noStart} students have`} no start day, so every class ever logged counts. Open them, tap Payments, and pick it under "Count from".</p>}
+        </>
+      )}
+
+      {mode === "set" && (
+        <div className="stu-set">
+          {(!moneyOn || ready) && <ShortCodes rows={rows} onChange={(id, code) => S.change(id, { code })} />}
+          <PaySettings pay={pay} savePay={savePay} flash={flash} />
+          <section className="pay-settings">
+            <h2 className="h">What students see</h2>
+            <label className="check"><input id="show-status" type="checkbox" checked={settings.showStatus} onChange={(e) => saveSettings({ ...settings, showStatus: e.target.checked })} />Their classes left, and if they've paid</label>
+            <p className="hint">They see it in Classes and Pay. Anyone with a student's code can see that student's numbers.</p>
+          </section>
+        </div>
+      )}
     </section>
   );
 }
@@ -7277,79 +7190,144 @@ function FamilyMessages({ people, groups, schedule, changes, lessons, hw, voiceL
       {skipped.length > 0 && kind !== "own" && (
         <p className="hint">{skipped.map((x) => x.f.people.map((r) => r.name).join(", ")).join("; ")}: {kind === "homework" ? "no homework waiting" : "no class in the next two weeks"}, so nothing to send.</p>
       )}
-      {fams.some((f) => !f.phone) && <p className="hint">Families without a WhatsApp number get a Copy button. Add numbers with Edit student in Students.</p>}
+      {fams.some((f) => !f.phone) && <p className="hint">Families without a WhatsApp number get a Copy button. Add numbers in Students: open them and tap Edit.</p>}
     </section>
   );
 }
 
 /* ---------- one page per student ---------- */
-function StudentFile({ r, schedule, changes, lessons, plans, progress, voiceList, hw, money, records, flash, onBack, onGo, vocabOff = [] }) {
+/* One student's page, in four parts: classes, homework, payments, and more (code, report, certificate). */
+const FILE_PARTS = [["classes", "Classes"], ["homework", "Homework"], ["pay", "Payments"], ["more", "More"]];
+function StudentFile({ r: person, start = "classes", roster, saveRoster, schedule, changes, places, lessons, decks, plans, progress, voiceList, hw, money, records, flash, onBack, onGo, vocabOff = [], downloads, teacherName }) {
+  const S = useStudents({ roster, saveRoster, money, records, schedule, places, flash });
+  const money3 = S.moneyOn && S.ready;
+  const r = { ...person, ...S.row(roster.find((x) => x.id === person.id) || person) };
+  const [part, setPart] = useState(start === "edit" ? "classes" : start);
+  const [editing, setEditing] = useState(start === "edit");
+  const solo = S.solo.has(r.group) || !r.group;
+  const props = { r, S, lessons, flash, onGo };
+  return (
+    <section>
+      <button className="back-link" onClick={onBack}><Icon name="left" />Back</button>
+      <div className="file-top">
+        <TortMini r={r} />
+        <div className="row-main">
+          <h2 className="h file-name">{r.name}</h2>
+          <p className="muted file-sub">{[solo ? "One to one" : r.group, r.level ? levelName(r.level) : null].filter(Boolean).join(", ")}</p>
+        </div>
+        {!editing && <button className="btn ghost sm" onClick={() => setEditing(true)}><Icon name="pencil" size={15} />Edit</button>}
+      </div>
+      {editing ? <StudentForm start={studentForm(r)} groupNames={S.groupNames} moneyOn={S.moneyOn} onSave={(f) => { if (S.saveForm(f)) setEditing(false); }} onCancel={() => setEditing(false)} /> : (
+        <>
+          <div className="seg seg-lessons">
+            {FILE_PARTS.map(([id, label]) => <button key={id} aria-pressed={part === id} onClick={() => setPart(id)}>{label}</button>)}
+          </div>
+          {part === "classes" && <FileClasses {...props} money3={money3} schedule={schedule} changes={changes} plans={plans} records={records} />}
+          {part === "homework" && <FileHomework {...props} progress={progress} voiceList={voiceList} hw={hw} vocabOff={vocabOff} />}
+          {part === "pay" && (money3 ? <FilePayments {...props} /> : <p className="note">{money.enabled && !money.failed ? "Loading payments..." : "Payments can't be loaded right now. Reload the page to try again."}</p>)}
+          {part === "more" && <FileMore {...props} money3={money3} roster={roster} decks={decks} downloads={downloads} teacherName={teacherName} onRemove={() => { S.remove(r.id); onBack(); }} />}
+        </>
+      )}
+    </section>
+  );
+}
+
+/* the classes of one pack, newest first, with the days they were absent */
+function ClassRows({ list, onRemove, label }) {
+  return (
+    <ul className="visit-list" aria-label={label}>
+      {list.map((x) => (
+        <li key={x.id} className={x.gone ? "is-absent" : ""}>
+          <span className="visit-date">{fmtShort(x.date)}</span>
+          <span className="visit-main">{x.gone ? <span className="absent-tag">Absent</span> : noteText(x) ? <span>{noteText(x)}</span> : <span className="muted">Came</span>}</span>
+          {!x.gone && <ConfirmButton iconOnly label={`Remove the class on ${fmtDate(x.date)}`} onConfirm={() => onRemove(x.id)} />}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function FileClasses({ r, S, money3, schedule, changes, plans, records, onGo }) {
+  const { data } = useCourses();
+  const today = todayISO();
+  const [logDate, setLogDate] = useState(today);
+  const [logPlace, setLogPlace] = useState(() => S.defaultPlaceOf(r));
+  const tooEarly = !!r.start && logDate < r.start;
+  const logOk = ISO_DAY.test(logDate) && logDate <= today && !tooEarly;
+  const next = upcomingClasses(schedule.filter((s) => forGroup(s.group, r.group)), changes, new Date(), 21)[0];
+  const entries = planEntries(plans[r.id], data ? data.courses : []);
+  const nextE = entries.find((e) => !e.p.used && !e.missing);
+  /* packs, oldest first; a day they were absent goes with the pack that was running */
+  const packs = [];
+  if (r.size > 0) for (let i = 0; i < r.earlier.length; i += r.size) packs.push({ title: `Pack ${packs.length + 1}`, list: r.earlier.slice(i, i + r.size) });
+  packs.push({ title: packLabel(r), list: r.inPack });
+  const seen = new Set(packs.flatMap((p) => p.list.map((x) => x.id)));
+  const first = packs[0].list.length ? packs[0].list[0].date : r.start || "";
+  const before = records.taken.filter((x) => x.studentId === r.id && !seen.has(x.id));
+  const newest = (l) => [...l].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const gone = records.absent.filter((x) => x.studentId === r.id).map((x) => ({ ...x, gone: true }));
+  const within = (i) => { const from = i === 0 ? first : (packs[i].list[0] || {}).date || "9999"; const to = packs.slice(i + 1).map((p) => (p.list[0] || {}).date).find(Boolean) || "9999-99"; return gone.filter((x) => String(x.date) >= from && String(x.date) < to); };
+  const shown = packs.map((p, i) => ({ ...p, list: newest([...p.list, ...within(i)]) }));
+  const now = shown.pop();
+  const older = [...shown].reverse();
+  const old = newest([...before, ...gone.filter((x) => first && String(x.date) < first)]);
+  if (old.length) older.push({ title: "Before counting started", list: old });
+  const nOld = older.reduce((a, p) => a + p.list.length, 0);
+  return (
+    <>
+      <div className="file-grid">
+        <div className="file-card">
+          <span className="muted small">Next class</span>
+          <strong>{next ? `${next.date === today ? "Today" : next.date === addDays(today, 1) ? "Tomorrow" : DAYS.en[(next.at.getDay() + 6) % 7]} at ${pad(next.at.getHours())}:${pad(next.at.getMinutes())}` : "None planned"}</strong>
+          {next && <span className="row-sub">{fmtDate(next.date)}{placeName(next.s) ? `, ${placeName(next.s)}` : ""}</span>}
+        </div>
+        {money3 && (
+          <div className="file-card">
+            <span className="muted small">{packLabel(r)}</span>
+            <strong>{leftText(r)}</strong>
+            <span className={"row-sub pay-" + r.status}>{r.fee ? (r.owed > 0 ? owedText(r) : "Paid") : "No price set"}</span>
+          </div>
+        )}
+      </div>
+      <div className="file-sec">
+        <h3 className="today-h">Classes and notes</h3>
+        {money3 && (
+          <div className="log-row">
+            <input id={"log-date-" + r.id} className="inp log-date" type="date" min={r.start || undefined} max={today} aria-label="Class date" value={logDate} onChange={(e) => setLogDate(e.target.value)} />
+            {S.placeOptions.length > 1 && <select id={"log-place-" + r.id} className="inp log-date" aria-label="Where" value={logPlace} onChange={(e) => setLogPlace(e.target.value)}>{S.placeOptions.map((p) => <option key={p} value={p}>{p}</option>)}</select>}
+            <button type="button" className="btn sm" disabled={!logOk} onClick={() => S.logClass(r.id, logDate, logPlace)}><Icon name="plus" size={16} />Log a class</button>
+          </div>
+        )}
+        {money3 && tooEarly && <p className="err small-err" role="alert">That's before {fmtShort(r.start)}, when counting starts. Change "Count from" in Payments to count it.</p>}
+        {logDate > today && <p className="err small-err" role="alert">That day hasn't come yet.</p>}
+        {now.list.length === 0 ? <p className="hint">No classes in this pack yet.</p> : <ClassRows list={now.list} onRemove={S.removeClass} label={now.title} />}
+        {nOld > 0 && (
+          <details className="earlier">
+            <summary>Earlier classes ({nOld})</summary>
+            {older.map((p) => <div key={p.title}><p className="muted small earlier-h">{p.title}</p><ClassRows list={p.list} onRemove={S.removeClass} label={p.title} /></div>)}
+          </details>
+        )}
+      </div>
+      <div className="file-sec">
+        <div className="h-row"><h3 className="today-h">Lessons</h3><button className="btn ghost sm" onClick={() => onGo("lessons", { lessons: { mode: "library", nav: { view: "student", studentId: r.id } } })}>Open list</button></div>
+        <p>{entries.length ? `${entries.filter((e) => e.p.used).length} of ${entries.length} taught.` : "No lessons on the list yet."}{nextE ? ` Next: ${nextE.title}.` : ""}</p>
+      </div>
+    </>
+  );
+}
+
+function FileHomework({ r, lessons, progress, voiceList, hw, vocabOff, flash, onGo }) {
   const { data } = useCourses();
   const words = arr(data && data.wordLists);
-  const courses = data ? data.courses : [];
-  const now = new Date();
-  const next = upcomingClasses(schedule.filter((s) => forGroup(s.group, r.group)), changes, now, 21)[0];
-  const entries = planEntries(plans[r.id], courses);
-  const done = entries.filter((e) => e.p.used).length;
-  const nextE = entries.find((e) => !e.p.used && !e.missing);
   const skills = Object.keys((progress && progress.skills) || {}).length;
-  const m = money && money.ready && records.ready ? studentPack(r, money.fees, records.payments, records.taken, [], (money.rewards || {})[r.id]) : null;
-  const since = addDays(todayISO(), -60);
-  const visits = records.taken.filter((x) => x.studentId === r.id && x.date >= since).map((x) => ({ ...x, kind: "came" }))
-    .concat(records.absent.filter((x) => x.studentId === r.id && x.date >= since).map((x) => ({ ...x, kind: "absent" })))
-    .sort((a, b) => String(b.date).localeCompare(String(a.date)));
   const hwLessons = lessons.filter((l) => l.homework && forGroup(lessonGroups(l), r.group))
     .sort((a, b) => String(b.date || "").localeCompare(String(a.date || ""))).slice(0, 6);
   const voices = voiceList.filter((v) => v.sid === r.id).sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")));
   const replies = (progress && progress.replies) || {};
   const setHw = (lid, v) => hw.set(lid, r.id, v).catch(() => flash("That didn't save. Check your connection and try again."));
   return (
-    <section>
-      <button className="back-link" onClick={onBack}><Icon name="left" />Back</button>
-      <h2 className="h file-name">{r.name}</h2>
-      <p className="muted file-sub">{[r.group && r.group !== r.name ? r.group : null, "code " + r.code, r.level ? levelName(r.level) : null].filter(Boolean).join(", ")}</p>
+    <>
       <TortTeacher r={r} />
-      <div className="file-grid">
-        <div className="file-card">
-          <span className="muted small">Next class</span>
-          <strong>{next ? `${next.date === todayISO() ? "Today" : next.date === addDays(todayISO(), 1) ? "Tomorrow" : DAYS.en[(next.at.getDay() + 6) % 7]} at ${pad(next.at.getHours())}:${pad(next.at.getMinutes())}` : "None planned"}</strong>
-          {next && <span className="row-sub">{fmtDate(next.date)}{placeName(next.s) ? `, ${placeName(next.s)}` : ""}</span>}
-        </div>
-        {m && (
-          <div className="file-card">
-            <span className="muted small">{packLabel(m)}</span>
-            <strong>{leftText(m)}</strong>
-            <span className={"row-sub pay-" + m.status}>{m.fee ? (m.owed > 0 ? owedText(m) : "Paid") : "No price set"}</span>
-          </div>
-        )}
-      </div>
-      <div className="file-sec">
-        <div className="h-row"><h3 className="today-h">Lessons</h3><button className="btn ghost sm" onClick={() => onGo("lessons", { lessons: { mode: "library", nav: { view: "student", studentId: r.id } } })}>Open list</button></div>
-        <p>{entries.length ? `${done} of ${entries.length} taught.` : "No lessons on the list yet."}{nextE ? ` Next: ${nextE.title}.` : ""}</p>
-      </div>
-      <div className="file-sec">
-        <div className="h-row"><h3 className="today-h">What {r.name} can do</h3><button className="btn ghost sm" onClick={() => onGo("lessons", { lessons: { mode: "library", nav: { view: "skills", studentId: r.id } } })}>Update</button></div>
-        <p>{skills ? `${skills} ${skills === 1 ? "thing" : "things"} ticked so far.` : "Nothing ticked yet."}</p>
-      </div>
-      <div className="file-sec">
-        <div className="h-row"><h3 className="today-h">Vocab</h3><button className="btn ghost sm" onClick={() => onGo("lessons", { lessons: { mode: "words", who: "s:" + r.id } })}>Change</button></div>
-        <p>{words.length ? `Sees ${words.filter((w) => !hiddenFor(r, vocabOff).includes(w.id)).length} of ${words.length} word lists.` : "Opening the word lists..."}</p>
-      </div>
-      <div className="file-sec">
-        <h3 className="today-h">Classes and notes</h3>
-        {visits.length === 0 ? <p className="hint">No classes logged in the last two months.</p> : (
-          <ul className="visit-list">
-            {visits.map((x) => (
-              <li key={x.id} className={x.kind === "absent" ? "is-absent" : ""}>
-                <span className="visit-date">{fmtShort(x.date)}</span>
-                <span className="visit-main">
-                  {x.kind === "absent" ? <span className="absent-tag">Absent</span> : noteText(x) ? <span>{noteText(x)}</span> : <span className="muted">Came. No notes.</span>}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
       <div className="file-sec">
         <h3 className="today-h">Homework</h3>
         {hwLessons.length === 0 ? <p className="hint">No homework given yet.</p> : (
@@ -7390,9 +7368,98 @@ function StudentFile({ r, schedule, changes, lessons, plans, progress, voiceList
         )}
       </div>
       <div className="file-sec">
-        <button className="btn ghost sm" onClick={() => onGo("students", { openId: r.id })}><Icon name="wallet" size={15} />Payments, code and report</button>
+        <div className="h-row"><h3 className="today-h">What {r.name} can do</h3><button className="btn ghost sm" onClick={() => onGo("lessons", { lessons: { mode: "library", nav: { view: "skills", studentId: r.id } } })}>Update</button></div>
+        <p>{skills ? `${skills} ${skills === 1 ? "thing" : "things"} ticked so far.` : "Nothing ticked yet."}</p>
       </div>
-    </section>
+      <div className="file-sec">
+        <div className="h-row"><h3 className="today-h">Vocab</h3><button className="btn ghost sm" onClick={() => onGo("lessons", { lessons: { mode: "words", who: "s:" + r.id } })}>Change</button></div>
+        <p>{words.length ? `Sees ${words.filter((w) => !hiddenFor(r, vocabOff).includes(w.id)).length} of ${words.length} word lists.` : "Opening the word lists..."}</p>
+      </div>
+    </>
+  );
+}
+
+function FilePayments({ r, S }) {
+  const today = todayISO();
+  const [startDate, setStartDate] = useState(r.start || "");
+  useEffect(() => { setStartDate(r.start || ""); }, [r.start]);
+  const [allPays, setAllPays] = useState(false);
+  const [amount, setAmount] = useState(r.owed ? String(r.owed) : r.fee ? String(r.fee) : "");
+  const [date, setDate] = useState(today);
+  const valid = Number(amount) > 0 && ISO_DAY.test(date);
+  const payEarly = !!r.start && date < r.start;
+  const save = () => { if (!valid) return; S.addPayment(r.id, Number(amount), date); setAmount(""); };
+  const pays = [...r.pays].reverse();
+  const shownPays = allPays ? pays : pays.slice(0, 4);
+  const payLine = !r.fee ? "No price set. Add one with Edit."
+    : r.status === "paid" ? `Pack ${r.payFor} is paid${r.ahead ? `, and ${fcfa(r.ahead)} ahead` : ""}.`
+    : `${r.finished ? `Next pack (${r.payFor})` : `Pack ${r.payFor}`}: ${fcfa(r.owed)} to pay.`;
+  return (
+    <>
+      <p className={"pay-line " + r.status}>{payLine}</p>
+      <div className="form">
+        <div className="grid2">
+          <Field label="Amount (FCFA)"><input id={"pay-amt-" + r.id} className="inp" type="number" inputMode="numeric" min="0" step="500" value={amount} onChange={(e) => setAmount(e.target.value)} /></Field>
+          <Field label="Date paid"><input id={"pay-date-" + r.id} className="inp" type="date" max={today} value={date} onChange={(e) => setDate(e.target.value)} /></Field>
+        </div>
+        {payEarly && <p className="hint">That's before {fmtShort(r.start)}, when counting starts, so it won't count toward the classes.</p>}
+        <div className="form-actions"><button className="btn" onClick={save} disabled={!valid}>Save payment</button></div>
+      </div>
+      <div className="file-sec">
+        <h3 className="today-h">Payments</h3>
+        {pays.length === 0 ? <p className="hint">Nothing saved yet.</p> : (
+          <ul className="pay-list">
+            {shownPays.map((p) => (
+              <li key={p.id}>
+                <span>{fmtShort(p.date)}</span>
+                <strong>{fcfa(p.amount)}</strong>
+                {r.phone ? <WaButton phone={r.phone} text={receiptText(r, p)} ghost>Receipt</WaButton> : <CopyButton text={receiptText(r, p)} label="Copy the receipt" caption="Copy receipt" />}
+                <ConfirmButton iconOnly label="Delete payment" onConfirm={() => S.removePayment(p.id)} />
+              </li>
+            ))}
+          </ul>
+        )}
+        {pays.length > 4 && <button className="link small" onClick={() => setAllPays((v) => !v)}>{allPays ? "Show fewer" : `Show all ${pays.length} payments`}</button>}
+      </div>
+      <div className="file-sec">
+        <div className="start-row">
+          <Field label="Count from"><input id={"start-" + r.id} className="inp" type="date" max={today} value={startDate} onChange={(e) => setStartDate(e.target.value)} /></Field>
+          <button type="button" className="btn ghost sm" disabled={startDate === (r.start || "")} onClick={() => S.setStart(r.id, startDate)}>Save</button>
+        </div>
+        <p className="hint" style={{ marginTop: 0 }}>{r.start ? `Every ${r.size || DEFAULT_CLASSES} classes from that day make a pack.` : "Pick the day their pack started, or the day they paid for it. Until then every class ever logged counts."}</p>
+      </div>
+      <div className="file-sec">
+        <label className="check"><input id={"rewards-" + r.id} type="checkbox" checked={!!r.rewards} onChange={(e) => { S.change(r.id, { rewards: e.target.checked }); }} />Adult: 3-star homework takes money off</label>
+        {(r.rewards || r.off > 0) && <p className="hint">{r.off > 0 ? `${fcfa(r.off)} won with homework. ${r.owed > 0 ? "Already taken off above." : r.offNow > 0 ? `${fcfa(r.offNow)} comes off the next pack.` : "All used."}` : "When you give 3 stars in Homework, Answers, you pick 500 or 1 000 FCFA."}</p>}
+      </div>
+    </>
+  );
+}
+
+function FileMore({ r, S, money3, roster, lessons, decks, downloads, teacherName, flash, onRemove }) {
+  const [armed, setArmed] = useState(false);
+  useEffect(() => { if (!armed) return undefined; const t = setTimeout(() => setArmed(false), 3000); return () => clearTimeout(t); }, [armed]);
+  const [open, setOpen] = useState("");
+  const newOne = () => { const c = newCode(roster, r.id); S.change(r.id, { code: c }); flash(`New code for ${r.name}: ${c}.`); };
+  return (
+    <>
+      <div className="code-box">
+        <div className="code-main"><span className="muted small">Code</span><span className="code-big sel">{r.code}</span></div>
+        <div className="pay-actions">
+          {r.phone && <WaButton phone={r.phone} text={codeText(r, r.lang)}>Send code</WaButton>}
+          <CopyButton text={codeText(r, r.lang)} label={`Copy a message with the code for ${r.name}`} caption="Copy message" />
+          <button type="button" className="btn ghost sm" onClick={() => { if (armed) { setArmed(false); newOne(); } else setArmed(true); }}>{armed ? "Tap again for a new code" : "New code"}</button>
+        </div>
+      </div>
+      <p className="hint" style={{ marginTop: 0 }}>A new code signs them out on every phone straight away.</p>
+      <div className="more-btns">
+        {money3 && <button className="btn ghost" aria-expanded={open === "report"} onClick={() => setOpen(open === "report" ? "" : "report")}><Icon name="report" size={16} />Report</button>}
+        <button className="btn ghost" aria-expanded={open === "cert"} onClick={() => setOpen(open === "cert" ? "" : "cert")}><Icon name="spark" size={16} />Certificate</button>
+      </div>
+      {open === "report" && <StudentReport r={r} lessons={lessons} decks={decks} />}
+      {open === "cert" && <CertificatePanel r={r} teacherName={teacherName} downloads={downloads} />}
+      <div className="file-sec st-remove"><ConfirmButton label={`Remove ${r.name}`} onConfirm={onRemove} /></div>
+    </>
   );
 }
 
@@ -7599,7 +7666,7 @@ function TodayTeacher({ signups = [], start = null, people, groups, view, record
           <ul className="msg-rows">
             {toPay.map((r) => (
               <li key={r.id}>
-                <button className="row-main link-like" onClick={() => onFile(r.id)}><span className="row-title">{r.name}</span><span className="row-sub">{owedText(r)}</span></button>
+                <button className="row-main link-like" onClick={() => onFile(r.id, "pay")}><span className="row-title">{r.name}</span><span className="row-sub">{owedText(r)}</span></button>
                 {r.phone ? <WaButton phone={r.phone} text={reminderText(r, pay)} ghost>Remind</WaButton> : <CopyButton text={reminderText(r, pay)} label={`Copy a reminder for ${r.name}`} caption="Copy" />}
               </li>
             ))}
@@ -7751,6 +7818,9 @@ function App() {
   const [tab, setTab] = useState(null);
   const [jump, setJump] = useState(null); // where a link from Today or a student's page opens another tab
   const [fileOf, setFileOf] = useState(null); // the student whose page is open
+  const [filePart, setFilePart] = useState("classes"); // and the part of it to open first
+  const [stuMode, setStuMode] = useState("list"); // Students: list, pay or set
+  const backY = useRef(0);
   const [bizOpen, setBizOpen] = useState(false); // Business is its own section, opened from the header
   const [signupStart, setSignupStart] = useState(null); // the trial's sign-up page opens on the level test when asked
   const [openDeck, setOpenDeck] = useState(null);
@@ -7929,8 +7999,9 @@ function App() {
     const f = moneyNow.fees[r.id] || {};
     return { ...r, phone: f.phone || "", lang: f.lang === "fr" ? "fr" : "en" };
   }).sort((x, y) => String(x.name).localeCompare(String(y.name))), [roster, moneyNow.fees]);
-  const goTab = (id, extra = null) => { setFileOf(null); setBizOpen(false); setSignupStart(null); setJump(extra); setTab(id); window.scrollTo(0, 0); };
-  const openFile = (id) => { setBizOpen(false); setFileOf(id); window.scrollTo(0, 0); };
+  const goTab = (id, extra = null) => { setFileOf(null); setStuMode("list"); setBizOpen(false); setSignupStart(null); setJump(extra); setTab(id); window.scrollTo(0, 0); };
+  const openFile = (id, part = "classes") => { backY.current = window.scrollY; setBizOpen(false); setFilePart(part); setFileOf(id); window.scrollTo(0, 0); };
+  const closeFile = () => { setFileOf(null); const y = current === "students" ? backY.current : 0; requestAnimationFrame(() => window.scrollTo(0, y)); };
   const openBusiness = () => { setFileOf(null); setBizOpen(true); window.scrollTo(0, 0); };
 
   const meR = !me ? null : me.id === "guest" ? GUEST : studentRec || null;
@@ -8017,9 +8088,9 @@ function App() {
     );
   } else if (fileR) {
     screen = (
-      <StudentFile r={fileR} schedule={view.schedule} changes={view.changes} lessons={view.lessons} plans={plansH.on ? plansH.plans : {}}
-        progress={progressAll.map[fileR.id]} voiceList={handIns} hw={hwChecks}
-        money={{ ...moneyNow, rewards: rewardsBy }} records={records} flash={flash} onBack={() => { setFileOf(null); window.scrollTo(0, 0); }} onGo={goTab} vocabOff={content.settings.vocabOff} />
+      <StudentFile key={fileR.id + filePart} r={fileR} start={filePart} roster={roster} saveRoster={saveRoster} schedule={view.schedule} changes={view.changes} places={bizH.biz.places} lessons={view.lessons} decks={view.decks}
+        plans={plansH.on ? plansH.plans : {}} progress={progressAll.map[fileR.id]} voiceList={handIns} hw={hwChecks} downloads={downloads} teacherName={bizH.biz.teacher.name || view.pay.accountName}
+        money={{ ...moneyNow, rewards: rewardsBy }} records={records} flash={flash} onBack={closeFile} onGo={goTab} vocabOff={content.settings.vocabOff} />
     );
   } else if (isTeacher) {
     if (current === "today") screen = (
@@ -8038,9 +8109,8 @@ function App() {
     else screen = (
       <>{signups.length > 0 && <button className="btn ghost sm signups-link" onClick={() => goTab("today", { today: "signups", at: Date.now() })}>🙋 Sign-ups and messages ({signups.length})</button>}
       <StudentsTeacher roster={roster} saveRoster={saveRoster} pay={view.pay} savePay={saveContent("pay")}
-        settings={view.settings} saveSettings={saveContent("settings")} lessons={view.lessons} decks={view.decks}
-        schedule={view.schedule} changes={view.changes} places={bizH.biz.places} downloads={downloads} teacherName={bizH.biz.teacher.name || view.pay.accountName}
-        money={{ ...moneyNow, rewards: rewardsBy }} records={records} flash={flash} startOpen={jump && jump.openId} onFile={openFile} key={jump && jump.openId ? "open-" + jump.openId : "students"} /></>
+        settings={view.settings} saveSettings={saveContent("settings")} schedule={view.schedule} changes={view.changes} places={bizH.biz.places}
+        money={{ ...moneyNow, rewards: rewardsBy }} records={records} flash={flash} mode={stuMode} setMode={setStuMode} onFile={openFile} /></>
     );
   } else {
     const st = view.settings.showStatus ? meR.st : null;
