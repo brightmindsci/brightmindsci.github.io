@@ -1,4 +1,4 @@
-// Run by .github/workflows/homework-alert.yml: finds homework answers and sign-ups the teacher hasn't been told about and notifies their phone.
+// Run by .github/workflows/homework-alert.yml: finds homework answers, finished homework games and sign-ups the teacher hasn't been told about and notifies their phone.
 // The log is public, so it must never print a name, a title or anything from the database.
 const crypto = require("crypto");
 const PROJECT = process.env.FB_PROJECT || "brightminds-3a9d6";
@@ -7,6 +7,7 @@ const FCM = process.env.FCM_URL || "https://fcm.googleapis.com";
 const DOCS = `${process.env.FS_URL || "https://firestore.googleapis.com"}/v1/projects/${PROJECT}/databases/(default)/documents`;
 
 const str = (d, k) => ((d.fields || {})[k] || {}).stringValue || "";
+const items = (d, k) => ((((((d || {}).fields || {})[k] || {}).arrayValue || {}).values) || []).map((v) => v.stringValue || "");
 const flag = (d, k) => !!((d.fields || {})[k] || {}).booleanValue;
 let pass = "";
 async function call(url, method = "GET", body) {
@@ -33,8 +34,11 @@ async function main() {
   try { key = JSON.parse(process.env.HOMEWORK); } catch (e) { throw new Error("the secret HOMEWORK is not the text the app copies"); }
   await signIn(key);
   const phones = await query("push", "sid", "EQUAL", "teacher");
-  /* lets the app show that this is running */
-  await call(`${DOCS}/push/robot`, "PATCH", { fields: { sid: { stringValue: "robot" }, at: { stringValue: new Date().toISOString() } } });
+  /* lets the app show that this is running; games: the finished homework games already told, as "code/homework" */
+  const robot = await call(`${DOCS}/push/robot`);
+  let games = items(robot, "games");
+  const mark = () => call(`${DOCS}/push/robot`, "PATCH", { fields: { sid: { stringValue: "robot" }, at: { stringValue: new Date().toISOString() }, games: { arrayValue: { values: games.slice(-400).map((x) => ({ stringValue: x })) } } } });
+  await mark();
   if (!phones.length) return "no phone to tell";
   const since = new Date(Date.now() - 3 * 864e5).toISOString();
   const recent = (await Promise.all(["answers", "voice"].map((c) => query(c, "at", "GREATER_THAN", since)))).flat();
@@ -56,6 +60,7 @@ async function main() {
     if (sent) told++;
     /* marked only once a phone has it, so a failed send is tried again; exists: don't bring back something deleted meanwhile */
     if (sent) await Promise.all(list.map((d) => call(`${DOCS}/${d.name.split("/documents/")[1]}?updateMask.fieldPaths=told&currentDocument.exists=true`, "PATCH", { fields: { told: { booleanValue: true } } }).catch(() => null)));
+    return sent;
   };
   /* sign-ups first: someone is waiting to be called. The phone number stays in the app, off the lock screen. */
   const signups = (await query("signups", "at", "GREATER_THAN", since)).filter((d) => !flag(d, "done") && !flag(d, "told"));
@@ -67,6 +72,16 @@ async function main() {
   for (const [sid, list] of by) {
     const titles = [...new Set(list.map((d) => str(d, "title")).filter(Boolean))];
     await tell(list, { title: `${str(list[0], "name") || "A student"} sent homework`, body: titles.join(", ").slice(0, 200), tag: "ans-" + sid + "-" + list[0].name.split("/").pop(), lang: "en", open: "answers" });
+  }
+  /* a kid who won all the games of a homework: "2027-01/<homework>+games" in their tortoise's record */
+  for (const d of await query("tort", "at", "GREATER_THAN", since)) {
+    const code = d.name.split("/").pop();
+    const fresh = items(d, "sent").filter((k) => k.endsWith("+games")).map((k) => code + "/" + k.split("/").pop()).filter((k) => !games.includes(k));
+    if (!fresh.length) continue;
+    const r = await call(`${DOCS}/students/${code}`);
+    if (!r || !(await tell([], { title: `${str(r, "name") || "A student"} finished the games`, body: "All the homework games are done.", tag: "games-" + fresh[0].replace(/[^a-z0-9]+/gi, "-"), lang: "en", open: "games" }))) continue;
+    games = [...games, ...fresh];
+    await mark();
   }
   return refused.size ? "a phone refused it: " + [...refused].join(", ") : told ? "sent" : "nothing new, " + (recent.some((d) => flag(d, "told")) ? "an alert did go out in the last three days" : recent.length ? "homework was opened in the app before any alert" : "no homework in the last three days");
 }

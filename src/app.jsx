@@ -31,6 +31,8 @@ const fmtShort = (iso, lang = "en") => (iso ? parseISO(iso).toLocaleDateString(L
 const num = (n) => Math.round(Number(n) || 0).toLocaleString("fr-FR");
 const fcfa = (n) => `${num(n)} FCFA`;
 const addMin = (hhmm, mins) => { const [h, m] = (hhmm || "00:00").split(":").map(Number); const t = h * 60 + m + (Number(mins) || 0); return `${pad(Math.floor(t / 60) % 24)}:${pad(t % 60)}`; };
+/* a homework that is only games isn't for students ticked Adult */
+const givenTo = (l, r) => forGroup(lessonGroups(l), r.group) && !(l.onlyPlay && r.rewards);
 const forGroup = (g, mine) => (Array.isArray(g) ? !g.length || g.includes(EVERYONE) || g.includes(mine) : !g || g === EVERYONE || g === mine);
 /* A lesson is for one group (group) or several (groups); group always holds the first, for older copies of the app. */
 const lessonGroups = (l) => (Array.isArray(l.groups) && l.groups.length ? l.groups : [l.group || EVERYONE]);
@@ -176,7 +178,8 @@ const STR = {
     rewTitle: "Your homework money", rewWon: (x) => `You won ${x}!`, rewOwed: (x) => `Left to pay: ${x}`, rewNext: "Comes off your next payment",
     rewCoins: (n) => `${n} homework rewards won`, rewHow: "Do your homework well: 3 stars wins you 500 or 1,000 FCFA off your classes.", rewAll: (x) => `You've won ${x} in all.`, rewLine: (x) => `${x} off your classes.`,
     homework: "Homework", noLessons: "No lessons yet. Notes and homework from your classes will show up here.",
-    due: (d) => `, due ${d}`, markDone: "Mark as done", done: "Done", pastDue: "Past due",
+    due: (d) => `, due ${d}`, hpTitle: "Games to play", hpPlay: "Play", hpRule: "Get 2 stars or more to finish a game.", hpDone: "All done! Your tortoise got 3 leaves 🍃", hpLeft: (n) => (n === 1 ? "1 more game to finish your homework" : `${n} more games to finish your homework`), hpAgain: "Get 2 stars to finish this game. Try again!", hpBack: "Back to my homework", hpName: (l) => `Games: ${l}`,
+    markDone: "Mark as done", done: "Done", pastDue: "Past due",
     myClasses: "My classes", nextClass: "Next class", now: "Happening now", todayAt: (t) => `Today at ${t}`, tomorrowAt: (t) => `Tomorrow at ${t}`,
     dayAt: (d, t) => `${d} at ${t}`, placeNotSet: "Place not set", noClasses: "No classes on the schedule yet.", todayDay: (d) => `Today, ${d}`,
     timeRange: (a, b) => `${a} to ${b}`, joinClass: "Join class", join: "Join", online: "Online",
@@ -218,7 +221,7 @@ const STR = {
     tabDiscover: "Discover", tabSignup: "Sign up", trialTagline: "English classes that keep going at home.",
     discKicker: "English classes in Grand-Bassam", tortNames: ["Egg", "Baby", "Curious", "Scholar", "Queen"], tortNext: (n) => `${n} more ${n === 1 ? "leaf" : "leaves"} to grow`, tortTop: "Fully grown. Amazing!", tortToday: "Play a game to feed your tortoise", tortKeep: "Play today to keep your flame",
     tortPrize: "🎁 Become Queen this month and win 1 free class!", tortPrizeSoon: "🎁 From January, Queen wins 1 free class!", tortWon: (m) => `🎁 You won a free class in ${m}! Your teacher will plan it with you.`, tortMonthly: "A new tortoise starts on the 1st of each month. 2 new games count each day.", tortStreak: (n) => `${n} days in a row`, tortLeaves: (n) => `${n} leaves`, tortGrew: "Your tortoise grew!", tortNow: (n) => `It is now: ${n}. Well done!`, tortGo: "Continue",
-    tortHow: { sent: "Send your homework", stars: "Get 3 stars from the teacher", vocab: "Get 3 stars in a new game", day: "Practice every day" },
+    tortHow: { sent: "Finish your homework", stars: "Get 3 stars from the teacher", vocab: "Get 3 stars in a new game", day: "Practice every day" },
     notifTitle: "Get a notification for new homework", notifText: "Your phone tells you when the teacher adds homework or replies to you.", notifGo: "Turn on", notifWait: "Turning on...", notifOn: "Homework notifications are on.", notifStop: "Turn off",
     notifNo: "Your phone is blocking notifications for Bright Minds. Allow them in your phone's settings, then come back.", notifFail: "That didn't work. Check your connection and try again.",
     notifNew: (n) => `New homework for ${n}`, notifReply: (n) => `Your teacher replied to ${n}`, notifDue: (d) => `for ${d}`, schoolHome: "at school / at home", discTest: "Test your level", discWa: "Message the teacher",
@@ -323,7 +326,8 @@ const STR = {
     rewTitle: "Vos devoirs vous rapportent", rewWon: (x) => `Vous gagnez ${x} !`, rewOwed: (x) => `Reste à payer : ${x}`, rewNext: "En moins sur votre prochain paiement",
     rewCoins: (n) => `${n} récompenses gagnées`, rewHow: "Faites bien vos devoirs : 3 étoiles, c'est 500 ou 1 000 FCFA en moins sur vos cours.", rewAll: (x) => `Vous avez gagné ${x} en tout.`, rewLine: (x) => `${x} en moins sur vos cours.`,
     homework: "Devoirs", noLessons: "Pas encore de leçon. Les notes et les devoirs de vos cours apparaîtront ici.",
-    due: (d) => `, pour le ${d}`, markDone: "Marquer comme fait", done: "Fait", pastDue: "En retard",
+    due: (d) => `, pour le ${d}`, hpTitle: "Jeux à faire", hpPlay: "Jouer", hpRule: "Il faut au moins 2 étoiles pour finir un jeu.", hpDone: "Bravo, tout est fait ! Ta tortue a gagné 3 feuilles 🍃", hpLeft: (n) => (n === 1 ? "Encore 1 jeu pour finir tes devoirs" : `Encore ${n} jeux pour finir tes devoirs`), hpAgain: "Il faut 2 étoiles pour finir ce jeu. Réessaie !", hpBack: "Retour à mes devoirs", hpName: (l) => `Jeux : ${l}`,
+    markDone: "Marquer comme fait", done: "Fait", pastDue: "En retard",
     myClasses: "Mes cours", nextClass: "Prochain cours", now: "En ce moment", todayAt: (t) => `Aujourd'hui à ${t}`, tomorrowAt: (t) => `Demain à ${t}`,
     dayAt: (d, t) => `${cap(d)} à ${t}`, placeNotSet: "Lieu non précisé", noClasses: "Aucun cours n'est encore prévu.", todayDay: (d) => `Aujourd'hui, ${d}`,
     timeRange: (a, b) => `${a} à ${b}`, joinClass: "Rejoindre le cours", join: "Rejoindre", online: "En ligne",
@@ -365,7 +369,7 @@ const STR = {
     tabDiscover: "Découvrir", tabSignup: "S'inscrire", trialTagline: "Des cours d'anglais qui continuent à la maison.",
     discKicker: "Cours d'anglais à Grand-Bassam", tortNames: ["Œuf", "Bébé", "Curieuse", "Savante", "Reine"], tortNext: (n) => `Encore ${n} ${n === 1 ? "feuille" : "feuilles"} pour grandir`, tortTop: "Elle a fini de grandir. Bravo !", tortToday: "Jouez pour nourrir votre tortue", tortKeep: "Jouez aujourd'hui pour garder la flamme",
     tortPrize: "🎁 Devenez Reine ce mois-ci et gagnez 1 cours gratuit !", tortPrizeSoon: "🎁 Dès janvier, la Reine gagne 1 cours gratuit !", tortWon: (m) => `🎁 Vous avez gagné un cours gratuit en ${m} ! Votre professeur le planifie avec vous.`, tortMonthly: "Une nouvelle tortue commence le 1er de chaque mois. 2 nouveaux jeux comptent chaque jour.", tortStreak: (n) => `${n} jours de suite`, tortLeaves: (n) => `${n} feuilles`, tortGrew: "Votre tortue a grandi !", tortNow: (n) => `Nouvelle étape : ${n}. Bravo !`, tortGo: "Continuer",
-    tortHow: { sent: "Envoyer un devoir", stars: "Recevoir 3 étoiles du professeur", vocab: "Avoir 3 étoiles à un nouveau jeu", day: "S'entraîner chaque jour" },
+    tortHow: { sent: "Finir un devoir", stars: "Recevoir 3 étoiles du professeur", vocab: "Avoir 3 étoiles à un nouveau jeu", day: "S'entraîner chaque jour" },
     notifTitle: "Recevoir une notification pour les devoirs", notifText: "Votre téléphone vous prévient quand le professeur ajoute un devoir ou vous répond.", notifGo: "Activer", notifWait: "Activation...", notifOn: "Notifications des devoirs activées.", notifStop: "Désactiver",
     notifNo: "Votre téléphone bloque les notifications de Bright Minds. Autorisez-les dans les réglages du téléphone, puis revenez.", notifFail: "Ça n'a pas marché. Vérifiez votre connexion et réessayez.",
     notifNew: (n) => `Nouveau devoir pour ${n}`, notifReply: (n) => `Votre professeur a répondu à ${n}`, notifDue: (d) => `pour le ${d}`, schoolHome: "à l'école / à domicile", discTest: "Tester votre niveau", discWa: "Écrire au professeur",
@@ -1038,7 +1042,7 @@ function reportText(r, lessons, decks, comment) {
   const from = r.packStart || (r.inPack[0] && r.inPack[0].date) || "";
   const to = r.inPack.length ? r.inPack[r.inPack.length - 1].date : todayISO();
   const dates = r.inPack.map((x) => fmtShort(x.date, lang));
-  const mine = lessons.filter((l) => l.date && (!from || l.date >= from) && l.date <= to && forGroup(lessonGroups(l), r.group)).sort(byDate);
+  const mine = lessons.filter((l) => l.date && (!from || l.date >= from) && l.date <= to && givenTo(l, r)).sort(byDate);
   const hw = mine.filter((l) => l.homework).length;
   const lists = decks.filter((d) => forGroup(d.group, r.group) && d.cards.length);
   const span = from && to && from !== to ? (fr ? ` (du ${fmtShort(from, lang)} au ${fmtShort(to, lang)})` : ` (${fmtShort(from, lang)} to ${fmtShort(to, lang)})`) : "";
@@ -1284,7 +1288,7 @@ async function notifyHomework(userId, lessons, roster) {
   const list = [];
   lessons.forEach((l) => qs.docs.forEach((d) => {
     const p = d.data(), r = roster.find((x) => x.id === p.sid);
-    if (!r || !p.token || !forGroup(lessonGroups(l), r.group)) return;
+    if (!r || !p.token || !givenTo(l, r)) return;
     const T = STR[p.lang === "fr" ? "fr" : "en"];
     list.push({ ref: d.ref, sid: p.sid, token: p.token, data: { title: T.notifNew(r.name), body: l.title + (l.due ? " · " + T.notifDue(fmtDate(l.due, p.lang)) : ""), tag: "hw-" + l.id + "-" + p.sid, lang: p.lang } });
   }));
@@ -2161,6 +2165,7 @@ const wonClass = (score, month) => month > TORT_FIRST && score.stage === 4;
 const tortFresh = (list) => { const from = lastMonth(tortMonth()); return arr(list).filter((k) => tortMonthOf(k) >= from); };
 const SEEN = "seen/"; // "2027-01/seen/3": the stage this student has already been shown, so another phone doesn't show it again
 const isSeen = (k) => k.slice(7).startsWith("/" + SEEN);
+const isMark = (k) => isSeen(k) || k.slice(7).startsWith("/play/"); // notes that give no leaves: a stage shown, a homework game won
 const tortSeen = (x) => x.vocab.filter((k) => isSeen(k) && tortMonthOf(k) === tortMonth()).reduce((a, k) => Math.max(a, Number(k.slice(8 + SEEN.length)) || 0), tortMonth() === TORT_FIRST ? x.seen || 0 : 0);
 let tortWho = null; // the student using this phone now; empty on the teacher's side, where games don't count
 const tortSubs = new Set();
@@ -2173,13 +2178,49 @@ function tortDid(kind, key) {
   if (!tortWho) return;
   const x = tortOf(tortWho), today = todayISO();
   let won = 0;
-  const month = today.slice(0, 7), mine = x[kind].filter((k) => (kind === "sent" || tortMonthOf(k) === month) && !isSeen(k)); // a homework feeds it once, a game once a month
+  const month = today.slice(0, 7), mine = x[kind].filter((k) => (kind === "sent" || tortMonthOf(k) === month) && !isMark(k)); // a homework feeds it once, a game once a month
   const bare = (k) => k.replace(/^20\d\d-\d\d(-\d\d)?\//, "");
   const full = kind === "vocab" && mine.filter((k) => k.startsWith(today + "/")).length >= GAMES_A_DAY;
   if (key && !full && !mine.some((k) => bare(k) === key)) { x[kind].push((kind === "vocab" ? today : month) + "/" + key); won += LEAF[kind]; }
   if (!x.days.includes(today)) { x.days = [...x.days, today]; won += LEAF.day; }
   ls.set(tortKey(tortWho), x);
   tortSubs.forEach((f) => f(won));
+}
+/* ---------- Vocab games as homework, for the kids only (the teacher asked, 30 Dec 2026) ----------
+   lesson.play = { games: [gameId], lists: [{ id, en, fr, g: [gameId] }] }, picked with PlayPicker; onlyPlay when there is nothing else to do.
+   A student ticked Adult never gets them. A game is won with 2 stars: "2027-01/play/<lesson>/<list>~<game>" in the tortoise's vocab
+   (no leaves), and the last one adds "2027-01/<lesson>+games" to sent, which feeds the tortoise like any homework. Both are in
+   tort/{code}, so the teacher sees them; hwGames in App keeps finished ones for good, as the tortoise forgets after two months. */
+const PLAYED = "+games";
+const isAdult = (r) => !!(r && r.rewards);
+const playFor = (l, r) => (l.play && arr(l.play.lists).length && !isAdult(r) ? l.play : null);
+const playSteps = (play) => arr(play && play.lists).flatMap((d) => arr(d.g).map((g) => ({ list: d.id, game: g, key: d.id + "~" + g })));
+function playState(l, x) {
+  const steps = playSteps(l.play), pre = "/play/" + l.id + "/";
+  const won = new Set(arr(x && x.vocab).map((k) => k.slice(7)).filter((k) => k.startsWith(pre)).map((k) => k.slice(pre.length)));
+  const all = arr(x && x.sent).some((k) => k.split("/").pop() === l.id + PLAYED);
+  const ok = new Set(steps.filter((s) => all || won.has(s.key)).map((s) => s.key));
+  return { steps, need: steps.length, got: ok.size, ok, done: steps.length > 0 && ok.size === steps.length };
+}
+function tortPlayed(l, key) {
+  if (!tortWho) return;
+  const x = tortOf(tortWho);
+  if (!playState(l, x).ok.has(key)) {
+    x.vocab.push(tortMonth() + "/play/" + l.id + "/" + key);
+    ls.set(tortKey(tortWho), x);
+    tortSubs.forEach((f) => f(0));
+  }
+  if (playState(l, tortOf(tortWho)).done) tortDid("sent", l.id + PLAYED);
+}
+function useTortLive() {
+  const [, bump] = useState(0);
+  useEffect(() => { const f = () => bump((n) => n + 1); tortSubs.add(f); return () => { tortSubs.delete(f); }; }, []);
+}
+/* what the games say in a message or a list: "Colors, Animals (Race, Balloons, Memory)" */
+function playText(l, lang = "en") {
+  const T = STR[lang], names = arr(l.play.lists).map((d) => (lang === "fr" && d.fr) || d.en).join(", ");
+  const games = GAMES.filter((g) => playSteps(l.play).some((s) => s.game === g.id)).map((g) => T[g.title]).join(", ");
+  return (lang === "fr" ? "Jeux à faire dans l'application : " : "Games to play in the app: ") + `${names} (${games}).`;
 }
 let tortReady = "guest"; // whose online record has been heard from: "it grew" waits for it, as another phone may have shown it
 const TORT_LISTS = ["days", "sent", "vocab"];
@@ -2214,7 +2255,7 @@ function useTortSync(sid, code) {
   }, [sid, code]);
 }
 function tortScore(x, prog, month = tortMonth()) {
-  const mine = (list) => list.filter((k) => tortMonthOf(k) === month && !isSeen(k));
+  const mine = (list) => list.filter((k) => tortMonthOf(k) === month && !isMark(k));
   const lessons = (list) => list.map((k) => k.split("/").pop());
   const replies = Object.values((prog && prog.replies) || {}).filter((r) => r && r.lessonId && (String(r.at || "").slice(0, 7) || TORT_FIRST) === month);
   /* homework the teacher answered counts as sent, unless it was already counted the month before */
@@ -2414,9 +2455,11 @@ function GameEnd({ n, play, onAgain, again, title, praise, children }) {
         <p className="end-pts">{t("ptsN", play.pts)}</p>
         {record ? <p className="new-best">🏆 {t("ptsNew")}</p> : best > 0 && <p className="muted small">{t("ptsBest", best)}</p>}
       </div>
-      <div className="end-go">
-        <button className="btn" onClick={onAgain}>{again || <><Icon name="again" size={16} />{t("playAgain")}</>}</button>
-        {on.next && <button className="btn ghost" onClick={on.go}><span aria-hidden="true">{on.next.pic}</span>{t("nextGame", t(on.next.title))}</button>}
+      {on.hw && <p className={"hp-say" + (on.hw.ok ? " ok" : "")} role="status">{on.hw.done ? "🎉 " + t("hpDone") : on.hw.ok ? "✅ " + t("hpLeft", on.hw.need - on.hw.got) : t("hpAgain")}</p>}
+      <div className={"end-go" + (on.hw && on.hw.ok ? " go-on" : "")}>
+        <button className={"btn" + (on.hw && on.hw.ok ? " ghost" : "")} onClick={onAgain}>{again || <><Icon name="again" size={16} />{t("playAgain")}</>}</button>
+        {on.next && <button className={"btn" + (on.hw && on.hw.ok ? "" : " ghost")} onClick={on.go}><span aria-hidden="true">{on.next.pic}</span>{t("nextGame", t(on.next.title))}</button>}
+        {on.hw && on.hw.done && <button className="btn" onClick={on.back}>{t("hpBack")}</button>}
       </div>
     </>
   );
@@ -2756,6 +2799,102 @@ const GAMES = [
 ];
 const gamesFor = (deck) => GAMES.filter((g) => g.fits(deck));
 
+/* the three games a list starts with; verbs have no pictures, so they get others */
+const PLAY_FIRST = ["race", "pop", "memory", "gap", "match", "quiz", "listen", "spell"];
+const firstGames = (deck) => PLAY_FIRST.filter((id) => gamesFor(deck).some((g) => g.id === id)).slice(0, 3);
+/* pick = { ids: [listId], games: [gameId] or null for the first three }: what the form keeps, and what the lesson saves */
+function buildPlay(pick, data) {
+  const fr = readyLists(data, "fr"), decks = readyLists(data, "en").filter((d) => pick && pick.ids.includes(d.id));
+  const games = (pick && pick.games) || [...new Set(decks.flatMap(firstGames))];
+  const lists = decks.map((d) => {
+    const own = pick.games ? gamesFor(d).map((g) => g.id).filter((id) => games.includes(id)) : [];
+    return { id: d.id, en: d.title, fr: (fr.find((x) => x.id === d.id) || d).title, g: own.length ? own : firstGames(d) };
+  });
+  return { games, lists };
+}
+function PlayPicker({ pick, onChange, kids, adults }) {
+  const { data } = useCourses();
+  if (!kids) return adults.length > 0 ? <p className="hint">Vocab games are for the kids. {adults.length === 1 ? `${adults[0]} is` : "Everyone here is"} ticked Adult.</p> : null;
+  if (!pick) return <button type="button" className="btn ghost play-add" onClick={() => onChange({ ids: [], games: null })}><span aria-hidden="true">🎮</span>Add Vocab games</button>;
+  const decks = readyLists(data, "en"), play = buildPlay(pick, data), steps = playSteps(play).length;
+  const flip = (id) => onChange({ ...pick, ids: pick.ids.includes(id) ? pick.ids.filter((x) => x !== id) : [...pick.ids, id] });
+  const chip = (d) => <button key={d.id} type="button" aria-pressed={pick.ids.includes(d.id)} onClick={() => flip(d.id)}>{d.pictures && <span aria-hidden="true">{d.cards[0].pic}</span>}<span>{d.title}</span></button>;
+  const fits = GAMES.filter((g) => decks.some((d) => pick.ids.includes(d.id) && g.fits(d)));
+  const on = (g) => play.lists.some((d) => d.g.includes(g.id));
+  const flipGame = (g) => { const now = fits.filter(on).map((x) => x.id); const next = now.includes(g.id) ? now.filter((x) => x !== g.id) : [...now, g.id]; if (next.length) onChange({ ...pick, games: next }); };
+  const more = decks.filter((d) => !d.pictures);
+  return (
+    <div className="play-pick">
+      <div className="h-row"><p className="form-title">🎮 Vocab games</p><button type="button" className="link small" onClick={() => onChange(null)}>Take out</button></div>
+      <span className="chip-pick-h">Which words?</span>
+      <div className="chip-pick" role="group" aria-label="Which words">{decks.filter((d) => d.pictures).map(chip)}</div>
+      <details className="earlier" open={more.some((d) => pick.ids.includes(d.id)) || undefined}><summary>Verbs and more</summary><div className="chip-pick" role="group" aria-label="Verbs and more">{more.map(chip)}</div></details>
+      {pick.ids.length > 0 && (
+        <>
+          <span className="chip-pick-h">Which games?</span>
+          <div className="chip-pick" role="group" aria-label="Which games">{fits.map((g) => <button key={g.id} type="button" aria-pressed={on(g)} onClick={() => flipGame(g)}><span aria-hidden="true">{g.pic}</span><span>{STR.en[g.title]}</span></button>)}</div>
+          <p className="hint">{steps === 1 ? "1 game" : `${steps} games`} in all. A game is done with 2 stars or more.{adults.length > 0 ? ` ${adults.join(", ")} won't get the games: ticked Adult.` : ""}</p>
+        </>
+      )}
+    </div>
+  );
+}
+/* under a kid's homework: the games to win, and one big button that goes on with the next one */
+function PlayHomework({ lesson: l, me, onPlay }) {
+  const { t, lang } = useT();
+  const s = playState(l, tortOf(me.id));
+  const next = s.steps.find((x) => !s.ok.has(x.key));
+  return (
+    <div className="hp">
+      <p className="hw-head">{t("hpTitle")}<span className="hp-n">{s.got}/{s.need}</span></p>
+      <div className="hp-bar" role="progressbar" aria-valuemin={0} aria-valuemax={s.need} aria-valuenow={s.got} aria-label={t("xOfY", s.got, s.need)}><i style={{ width: (s.need ? (s.got / s.need) * 100 : 0) + "%" }} /></div>
+      {arr(l.play.lists).map((d) => (
+        <div key={d.id}>
+          <p className="hp-list">{(lang === "fr" && d.fr) || d.en}</p>
+          <ul className="hp-steps">
+            {s.steps.filter((x) => x.list === d.id).map((x) => {
+              const g = GAMES.find((y) => y.id === x.game), ok = s.ok.has(x.key);
+              return g && <li key={x.key}><button className={"tile " + tint(GAMES.indexOf(g) + 1) + (ok ? " is-won" : "")} onClick={() => onPlay(x)} aria-label={t(g.title) + (ok ? ", " + t("done") : "")}><span aria-hidden="true">{ok ? "✅" : g.pic}</span>{t(g.title)}</button></li>;
+            })}
+          </ul>
+        </div>
+      ))}
+      {s.done ? <p className="hp-say ok">🎉 {t("hpDone")}</p> : next && <><button className="btn hp-go" onClick={() => onPlay(next)}><Icon name="play" size={18} />{t("hpPlay")}</button><p className="hint">{t("hpRule")}</p></>}
+    </div>
+  );
+}
+/* one homework game, then the next one that isn't won yet */
+function PlayScreen({ lesson, step, me, onStep, onBack, onDone }) {
+  const { t, lang } = useT();
+  const { status, data } = useCourses();
+  const deck = useMemo(() => readyLists(data, lang).find((d) => d.id === step.list), [data, lang, step.list]);
+  const game = GAMES.find((g) => g.id === step.game);
+  const top = useRef(null);
+  useEffect(() => { loadWordVoice(); }, []);
+  useEffect(() => { if (deck) warmVoice(deck.cards.map((c) => c.en)); }, [deck]);
+  useEffect(() => { if (top.current) window.scrollTo(0, Math.max(0, top.current.getBoundingClientRect().top + window.scrollY - 8)); }, [step.key]);
+  const s = playState(lesson, tortOf(me.id));
+  const at = s.steps.findIndex((x) => x.key === step.key);
+  const goOn = [...s.steps.slice(at + 1), ...s.steps.slice(0, Math.max(0, at))].find((x) => !s.ok.has(x.key));
+  const won = (n) => {
+    saveStars(step.list, step.game, n);
+    if (n < 2) return;
+    tortPlayed(lesson, step.key);
+    if (playState(lesson, tortOf(me.id)).done) onDone();
+  };
+  return (
+    <section ref={top} className="game-screen">
+      <button className="back-link" onClick={onBack}><Icon name="left" />{t("homework")}</button>
+      <h2 className="h">{game ? t(game.title) : ""}</h2>
+      {!deck || !game ? status !== "loading" && <Empty text={t("offline")} /> : (
+        <PlayCtx.Provider value={{ id: deck.id, game: game.id, next: goOn ? GAMES.find((g) => g.id === goOn.game) : null, go: () => onStep(goOn), back: onBack, hw: { ok: s.ok.has(step.key), got: s.got, need: s.need, done: s.done } }}>
+          <game.C key={step.key} deck={deck} onStars={won} />
+        </PlayCtx.Provider>
+      )}
+    </section>
+  );
+}
+
 /* one word list: learn it with cards, then play. The same screen for students, the free trial and the teacher. */
 function Study({ deck, onBack, backLabel, print = null, who = null }) {
   const { t } = useT();
@@ -2979,7 +3118,7 @@ function ListWho({ deck, roster, off, onShow }) {
     </div>
   );
 }
-function WordsTeacher({ openId, setOpenId, roster, saveRoster, settings, saveSettings, startWho = null }) {
+function WordsTeacher({ openId, setOpenId, roster, saveRoster, settings, saveSettings, startWho = null, onGive }) {
   const { data } = useCourses();
   const [folder, setFolder] = useState(null);
   const [who, setWho] = useState(startWho);
@@ -2997,7 +3136,7 @@ function WordsTeacher({ openId, setOpenId, roster, saveRoster, settings, saveSet
     if (!target) saveSettings({ ...settings, vocabOff: change(off) });
   };
   if (who !== null) return <VocabWho lists={lists} roster={roster} off={off} onShow={onShow} start={who} onBack={() => { setWho(null); window.scrollTo(0, 0); }} />;
-  if (deck) return <Study deck={deck} backLabel={STR.en[folderTitle(deck.folder)]} print={deckPrint(deck)} onBack={() => setOpenId(null)} who={<ListWho deck={deck} roster={roster} off={off} onShow={onShow} />} />;
+  if (deck) return <Study deck={deck} backLabel={STR.en[folderTitle(deck.folder)]} print={deckPrint(deck)} onBack={() => setOpenId(null)} who={<><button className="btn ghost play-add" onClick={() => onGive(deck.id)}><span aria-hidden="true">🎮</span>Give these games as homework</button><ListWho deck={deck} roster={roster} off={off} onShow={onShow} /></>} />;
   return (
     <section>
       <VocabFolders lists={lists} folder={folder} setFolder={setFolder} onOpen={open} />
@@ -3039,7 +3178,7 @@ function LessonPages({ lesson }) {
     </div>
   );
 }
-function LessonEntry({ lesson: l, teacher = false, isDone = false, onToggle, onEdit, onDelete, onSaveToLibrary, voice, hwCheck = null }) {
+function LessonEntry({ lesson: l, teacher = false, isDone = false, onToggle, onEdit, onDelete, onSaveToLibrary, voice, hwCheck = null, play = null }) {
   const { t, lang } = useT();
   const [libLevel, setLibLevel] = useState(null);
   const d = l.date ? parseISO(l.date) : null;
@@ -3050,7 +3189,7 @@ function LessonEntry({ lesson: l, teacher = false, isDone = false, onToggle, onE
         {d && <><span className="d-day">{d.getDate()}</span><span className="d-mon">{d.toLocaleDateString(LOCALE[lang], { month: "short" })}</span></>}
       </div>
       <div className="entry-body">
-        <h3>{l.title}{l.sample && <span className="sample-tag">{t("sampleTag")}</span>}</h3>
+        <h3>{l.autoTitle && !teacher ? t("hpName", arr(l.play.lists).map((d) => (lang === "fr" && d.fr) || d.en).join(", ")) : l.title}{l.sample && <span className="sample-tag">{t("sampleTag")}</span>}</h3>
         {teacher && <p className="muted small">For {lessonGroups(l).join(", ")}</p>}
         {l.notes && <p className="notes">{l.notes}</p>}
         {!teacher && <PracticeSay items={practiceItems(l.notes)} />}
@@ -3058,14 +3197,16 @@ function LessonEntry({ lesson: l, teacher = false, isDone = false, onToggle, onE
         {l.homework && (
           <div className="hw">
             <p className="hw-head">{t("homework")}{l.due && <span>{t("due", fmtDate(l.due, lang))}</span>}</p>
-            <p className="hw-text">{l.homework}</p>
-            {!teacher && onToggle && (
+            {!l.onlyPlay && <p className="hw-text">{l.homework}</p>}
+            {teacher && l.play && <p className="hw-text">🎮 {playText(l)}</p>}
+            {!teacher && onToggle && !l.onlyPlay && (
               <button className={"btn sm" + (isDone ? " done" : "")} onClick={onToggle} aria-pressed={isDone}>
                 {isDone ? <><Icon name="check" size={16} />{t("done")}</> : t("markDone")}
               </button>
             )}
             {!teacher && !isDone && pastDue && <p className="late">{t("pastDue")}</p>}
-            {!teacher && voice && <HomeworkAnswer lesson={l} voice={voice} />}
+            {!teacher && voice && !l.onlyPlay && <HomeworkAnswer lesson={l} voice={voice} />}
+            {!teacher && play}
             {teacher && hwCheck}
           </div>
         )}
@@ -3136,7 +3277,13 @@ function LessonsTeacher({ lessons, groups, saveLessons, flash, db, userId, roste
   const [libKey, setLibKey] = useState(0); // tapping Library again goes back to its first page
   const blank = () => ({ id: null, date: todayISO(), groups: [groups[1] || EVERYONE], title: "", notes: "", homework: "", due: "" });
   const upd = (k) => (e) => setForm({ ...form, [k]: e.target.value });
-  const canSave = !!form && !!form.title.trim() && !!(form.homework.trim() || form.notes.trim()) && arr(form.groups).length > 0;
+  const { data } = useCourses();
+  const chosenPeople = form ? studentsIn(arr(form.groups), people) : [];
+  const adults = chosenPeople.filter(isAdult).map((r) => r.name);
+  const kids = !!form && arr(form.groups).length > 0 && (!chosenPeople.length || adults.length < chosenPeople.length);
+  const games = kids && form.play && form.play.ids.length && data ? buildPlay(form.play, data) : null;
+  const onlyPlay = !!games && !form.homework.trim();
+  const canSave = !!form && (!!form.title.trim() || !!games) && !!(form.homework.trim() || form.notes.trim() || games) && arr(form.groups).length > 0;
   /* Claude's whole answer pasted into Homework fills the title too */
   const updHomework = (e) => {
     const m = splitHomework(e.target.value);
@@ -3145,8 +3292,10 @@ function LessonsTeacher({ lessons, groups, saveLessons, flash, db, userId, roste
   const submit = () => {
     const chosen = arr(form.groups).includes(EVERYONE) ? [EVERYONE] : arr(form.groups);
     if (!canSave || !chosen.length) return;
-    const { groups: _old, ...rest } = form;
-    const item = { ...rest, group: chosen[0], title: form.title.trim(), notes: form.notes.trim(), homework: form.homework.trim() };
+    const { groups: _old, play: _play, onlyPlay: _only, autoTitle: _auto, ...rest } = form;
+    const names = games ? games.lists.map((d) => d.en).join(", ") : "";
+    const item = { ...rest, group: chosen[0], title: form.title.trim() || STR.en.hpName(names), notes: form.notes.trim(), homework: onlyPlay ? playText({ play: games }) : form.homework.trim() };
+    if (games) { item.play = games; if (onlyPlay) item.onlyPlay = true; if (!form.title.trim()) item.autoTitle = true; }
     if (chosen.length > 1) item.groups = chosen;
     const saved = saveLessons(form.id ? lessons.map((l) => (l.id === form.id ? item : l)) : [{ ...item, id: uid() }, ...lessons]);
     if (saved === false) return; // the lists are still opening: keep the form so nothing typed is lost
@@ -3182,7 +3331,8 @@ function LessonsTeacher({ lessons, groups, saveLessons, flash, db, userId, roste
           <button aria-pressed={mode === "voice"} onClick={() => { pending.current = null; setMode("voice"); }}>Answers{newVoice ? <span className="seg-count" aria-label={`${newVoice} new`}>{newVoice}</span> : ""}</button>
         </div>
       )}
-      {mode === "words" ? <WordsTeacher openId={openDeck} setOpenId={setOpenDeck} roster={roster} saveRoster={saveRoster} settings={settings} saveSettings={saveSettings} startWho={start && start.who ? start.who : null} />
+      {mode === "words" ? <WordsTeacher openId={openDeck} setOpenId={setOpenDeck} roster={roster} saveRoster={saveRoster} settings={settings} saveSettings={saveSettings} startWho={start && start.who ? start.who : null}
+        onGive={(id) => { pending.current = null; setOpenDeck(null); setMode("lessons"); setForm({ ...blank(), play: { ids: [id], games: null } }); window.scrollTo(0, 0); }} />
         : mode === "voice" ? <VoiceInbox notes={voiceNotes} progressMap={progressMap} roster={roster} flash={flash} /> : mode === "library" ? (
         <div className="library">
           <CourseLibrary key={libKey} startNav={libKey === 0 && start ? start.nav : null} progressMap={progressMap} saved={lib.items} onUse={usePlan} flash={flash} roster={roster} plansH={plansH}
@@ -3192,10 +3342,11 @@ function LessonsTeacher({ lessons, groups, saveLessons, flash, db, userId, roste
         <>
           {form && (
             <div className="form">
-              {!form.id && <HomeworkPrompt />}
-              <Field label="Title"><input id="lesson-title" className="inp" value={form.title} placeholder="Telling the time" onChange={upd("title")} /></Field>
               <GroupPicker id="lesson-for" groups={groups} roster={roster} value={arr(form.groups)} onChange={(gs) => setForm({ ...form, groups: gs })} />
-              <Field label="Homework"><textarea id="lesson-hw" className="inp" rows={5} value={form.homework} placeholder="Write 5 sentences with the new words." onChange={updHomework} /></Field>
+              <PlayPicker pick={form.play || null} onChange={(play) => setForm({ ...form, play })} kids={kids} adults={adults} />
+              {!form.id && <HomeworkPrompt />}
+              <Field label={games ? "Title (optional)" : "Title"}><input id="lesson-title" className="inp" value={form.title} placeholder={games ? STR.en.hpName(games.lists.map((d) => d.en).join(", ")) : "Telling the time"} onChange={upd("title")} /></Field>
+              <Field label={games ? "Other homework (optional)" : "Homework"}><textarea id="lesson-hw" className="inp" rows={5} value={form.homework} placeholder="Write 5 sentences with the new words." onChange={updHomework} /></Field>
               <Field label="Notes to help them (optional)"><textarea id="lesson-notes" className="inp" value={form.notes} placeholder="New words, a short dialogue..." onChange={upd("notes")} /></Field>
               <div className="grid2">
                 <Field label="Date"><input id="lesson-date" className="inp" type="date" value={form.date} onChange={upd("date")} /></Field>
@@ -3210,7 +3361,7 @@ function LessonsTeacher({ lessons, groups, saveLessons, flash, db, userId, roste
           {sorted.length === 0 && !people.length ? (!form && <Empty text="No homework yet. Tap New homework, or open Library to give one of your lessons." />) : (
             <HomeworkByStudent lessons={sorted} people={people} hw={hw} voiceList={voiceList} progressMap={progressMap} flash={flash}
               onNew={(g) => { setForm({ ...blank(), groups: [g] }); window.scrollTo(0, 0); }}
-              onEdit={(l) => { setForm({ ...l, groups: lessonGroups(l) }); window.scrollTo(0, 0); }}
+              onEdit={(l) => { setForm({ ...l, groups: lessonGroups(l), title: l.autoTitle ? "" : l.title, homework: l.onlyPlay ? "" : l.homework, play: l.play ? { ids: arr(l.play.lists).map((d) => d.id), games: arr(l.play.games) } : null }); window.scrollTo(0, 0); }}
               onDelete={(l) => saveLessons(lessons.filter((x) => x.id !== l.id))}
               onSaveToLibrary={lib.on ? saveToLib : null} />
           )}
@@ -3227,10 +3378,10 @@ function HomeworkByStudent({ lessons, people, hw, voiceList, progressMap, flash,
   const [openId, setOpenId] = useState(null);
   const checks = (hw && hw.checks) || {};
   const folders = people.map((r) => {
-    const mine = lessons.filter((l) => forGroup(lessonGroups(l), r.group));
+    const mine = lessons.filter((l) => givenTo(l, r));
     return { id: r.id, r, name: r.name, mine, open: mine.filter((l) => l.homework && !handedIn(hwStatus(l, r, checks, voiceList))).length };
   }).sort((a, b) => String(a.name).localeCompare(String(b.name)));
-  const lost = lessons.filter((l) => !people.some((r) => forGroup(lessonGroups(l), r.group)));
+  const lost = lessons.filter((l) => !people.some((r) => givenTo(l, r)));
   if (lost.length) folders.push({ id: "none", r: null, name: "No student", mine: lost, open: 0 });
   return (
     <ul className="folders ans-folders">
@@ -3256,13 +3407,13 @@ function HomeworkByStudent({ lessons, people, hw, voiceList, progressMap, flash,
                     const isOpen = openId === l.id;
                     const st = p.r && l.homework ? hwStatus(l, p.r, checks, voiceList) : null;
                     const sent = p.r ? voiceList.filter((v) => v.lessonId === l.id && v.sid === p.id).sort((a, b) => String(b.at || "").localeCompare(String(a.at || ""))) : [];
-                    const others = p.r ? studentsIn(lessonGroups(l), people).filter((x) => x.id !== p.id).map((x) => x.name) : [];
+                    const others = p.r ? people.filter((x) => givenTo(l, x) && x.id !== p.id).map((x) => x.name) : [];
                     return (
                       <li key={l.id}>
                         <button className="row-btn" aria-expanded={isOpen} onClick={() => setOpenId(isOpen ? null : l.id)}>
                           <span className="row-main">
                             <span className="row-title">{l.title}{sent.some((v) => !v.heard) && <span className="new-chip">New answer</span>}</span>
-                            <span className="row-sub">{l.due ? `Due ${fmtDate(l.due)}` : "No due date"}{st !== null && <>. <span className={"hw-st " + (st || "open")}>{HW_STATE[st]}</span></>}</span>
+                            <span className="row-sub">{l.due ? `Due ${fmtDate(l.due)}` : "No due date"}{st !== null && <>. <span className={"hw-st " + (st || "open")}>{hwLabel(l, p.r, checks, st)}</span></>}</span>
                           </span>
                           <Icon name={isOpen ? "x" : "clipboard"} size={16} />
                         </button>
@@ -3271,7 +3422,7 @@ function HomeworkByStudent({ lessons, people, hw, voiceList, progressMap, flash,
                             {sent.length > 0 && <><p className="sub-h">{p.name}'s {sent.length > 1 ? "answers" : "answer"}</p><AnswerRows items={sent} progressMap={progressMap} student={p.r} flash={flash} dated /></>}
                             <ol className="entries">
                               <LessonEntry lesson={l} teacher onEdit={() => onEdit(l)} onDelete={() => onDelete(l)}
-                                onSaveToLibrary={onSaveToLibrary ? (level) => onSaveToLibrary(l, level) : null}
+                                onSaveToLibrary={onSaveToLibrary && !l.onlyPlay ? (level) => onSaveToLibrary(l, level) : null}
                                 hwCheck={l.homework && p.r && hw && hw.on ? <HomeworkCheck lesson={l} people={[p.r]} hw={hw} voiceList={voiceList} flash={flash} /> : null} />
                             </ol>
                             {others.length > 0 && <p className="hint">Also given to {others.join(", ")}. If you edit or delete it, it changes for them too.</p>}
@@ -3645,7 +3796,15 @@ function HomeworkStudent({ lessons, me, st = null, done, onToggle, prog, voiceSe
   const { t } = useT();
   const replies = Object.values((prog && prog.replies) || {});
   const replyFor = (id) => replies.filter((r) => r.lessonId === id).sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")))[0];
-  const list = lessons.filter((l) => forGroup(lessonGroups(l), me.group)).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  const list = lessons.filter((l) => givenTo(l, me)).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  useTortLive();
+  const [play, setPlay] = useState(null); // the homework game on screen: { id: lesson, step }
+  const y = useRef(0);
+  const played = play && list.find((l) => l.id === play.id && playFor(l, me));
+  if (played) {
+    return <PlayScreen lesson={played} step={play.step} me={me} onStep={(step) => setPlay({ id: played.id, step })}
+      onBack={() => { setPlay(null); requestAnimationFrame(() => window.scrollTo(0, y.current)); }} onDone={() => { if (played.onlyPlay && !done[played.id]) onToggle(played.id); }} />;
+  }
   return (
     <section>
       <h2 className="h">{t("homework")}</h2>
@@ -3654,7 +3813,8 @@ function HomeworkStudent({ lessons, me, st = null, done, onToggle, prog, voiceSe
       {list.length === 0 ? <Empty text={t("noLessons")} /> : (
         <ol className="entries">
           {list.map((l) => (
-            <LessonEntry key={l.id} lesson={l} isDone={!!done[l.id]} onToggle={() => onToggle(l.id)}
+            <LessonEntry key={l.id} lesson={l} isDone={!!done[l.id] || (!!l.onlyPlay && playState(l, tortOf(me.id)).done)} onToggle={() => onToggle(l.id)}
+              play={playFor(l, me) && <PlayHomework lesson={l} me={me} onPlay={(step) => { y.current = window.scrollY; setPlay({ id: l.id, step }); }} />}
               voice={l.sample ? { trial: true } : me && me.id !== "guest" ? { me, sent: arr(voiceSent[l.id]), reply: replyFor(l.id), onSent: (x) => onVoiceSent(l.id, x), written: arr(written[l.id]), onWritten: (x) => onWritten(l.id, x) } : null} />
           ))}
         </ol>
@@ -6886,12 +7046,14 @@ function absentText(r, date, lessonTitle) {
   if (fr) return `Bonjour ! ${r.name} n'était pas au cours d'anglais ${when}.` + (lessonTitle ? ` Nous avons travaillé sur : ${lessonTitle}.` : "") + " Les notes et les devoirs sont dans l'application Bright Minds, onglet Devoirs. À bientôt !";
   return `Hello! ${r.name} missed English class ${when}.` + (lessonTitle ? ` We worked on: ${lessonTitle}.` : "") + " The notes and homework are in the Bright Minds app, under Homework. See you soon!";
 }
-function hwReminderText(r, l) {
+function hwReminderText(r, l, end = "") {
   const fr = r.lang === "fr";
   const due = l.due ? (fr ? ` pour ${longDate(l.due, "fr")}` : ` for ${longDate(l.due, "en")}`) : "";
-  return fr
-    ? `Bonjour ! Petit rappel pour ${r.name} : les devoirs d'anglais « ${l.title} »${due}.\n${l.homework}\nOn peut aussi envoyer un message vocal dans l'application Bright Minds, onglet Devoirs. Merci !`
-    : `Hello! A quick reminder for ${r.name}: the English homework "${l.title}"${due}.\n${l.homework}\nYou can also send a voice note in the Bright Minds app, under Homework. Thank you!`;
+  const what = [l.onlyPlay ? "" : l.homework, playFor(l, r) ? playText(l, fr ? "fr" : "en") : ""].filter(Boolean).join("\n");
+  const title = l.autoTitle ? "" : fr ? ` « ${l.title} »` : ` "${l.title}"`;
+  const how = l.onlyPlay ? (fr ? "C'est dans l'application Bright Minds, onglet Devoirs. Merci !" : "It's in the Bright Minds app, under Homework. Thank you!")
+    : fr ? "On peut aussi envoyer un message vocal dans l'application Bright Minds, onglet Devoirs. Merci !" : "You can also send a voice note in the Bright Minds app, under Homework. Thank you!";
+  return (fr ? `Bonjour ! Petit rappel pour ${r.name} : les devoirs d'anglais${title}${due}.` : `Hello! A quick reminder for ${r.name}: the English homework${title}${due}.`) + `\n${what}\n${how}${end}`;
 }
 function classWhen(o, lang) {
   const fr = lang === "fr";
@@ -6937,7 +7099,7 @@ function ClassLog({ occ, people, att, lessons = [], flash, onClose }) {
         <p className="hint">A short message in their language, with what the class worked on.</p>
         <ul className="msg-rows">
           {missed.map((r) => {
-            const l = lessons.find((x) => x.date === occ.date && forGroup(lessonGroups(x), r.group));
+            const l = lessons.find((x) => x.date === occ.date && givenTo(x, r));
             const text = absentText(r, occ.date, l ? l.title : "");
             return (
               <li key={r.id}>
@@ -6987,6 +7149,7 @@ function ClassLog({ occ, people, att, lessons = [], flash, onClose }) {
 function useHomeworkChecks(db, userId) {
   const path = db && userId ? "data/users/" + userId + "/homework" : "";
   const [checks, setChecks] = useState({});
+  const [ready, setReady] = useState(false);
   const cur = useRef({});
   useEffect(() => {
     if (!path) return undefined;
@@ -6995,7 +7158,7 @@ function useHomeworkChecks(db, userId) {
       un = db.doc(path).onSnapshot((s) => {
         const d = s.exists ? s.data() : null;
         const c = d && d.checks && typeof d.checks === "object" ? d.checks : {};
-        cur.current = c; setChecks(c);
+        cur.current = c; setChecks(c); setReady(true);
       }, () => {});
     } catch (e) { /* unavailable */ }
     return () => un();
@@ -7009,24 +7172,47 @@ function useHomeworkChecks(db, userId) {
     cur.current = next; setChecks(next);
     return queuedSet(db.doc(path), { checks: next });
   };
-  return { on: !!path, checks, set };
+  /* runs by itself: it only adds its own entries, as another phone may have newer marks than this one, and never writes
+     the same entry twice, so it can't go round in circles if the answer comes back without it */
+  const kept = useRef(new Set());
+  const keep = (list) => {
+    const todo = list.filter(([lessonId, key]) => !kept.current.has(lessonId + "/" + key));
+    if (!todo.length) return Promise.resolve();
+    const next = { ...cur.current }, mine = {};
+    todo.forEach(([lessonId, key]) => {
+      kept.current.add(lessonId + "/" + key);
+      next[lessonId] = { ...next[lessonId], [key]: "all" };
+      mine[lessonId] = { ...mine[lessonId], [key]: "all" };
+    });
+    cur.current = next; setChecks(next);
+    return db.doc(path).set({ checks: mine }, { merge: true });
+  };
+  return { on: !!path, ready, checks, set, keep, wasKept: (lessonId, key) => kept.current.has(lessonId + "/" + key) };
 }
-const HW_STATE = { done: "Done", missing: "Not done", voice: "Sent a voice note", written: "Wrote an answer", "": "Not checked yet" };
+const HW_STATE = { done: "Done", missing: "Not done", voice: "Sent a voice note", written: "Wrote an answer", played: "Played all the games", "": "Not checked yet" };
+/* checks[lesson]["g:<student>"] is how many homework games they won (hwGames in App) */
+const gamesWon = (l, r, checks) => Number((checks[l.id] || {})["g:" + r.id]) || 0;
+function hwLabel(l, r, checks, st) {
+  if (!playFor(l, r)) return HW_STATE[st];
+  const got = gamesWon(l, r, checks), need = playSteps(l.play).length, n = `${got} of ${need} ${need === 1 ? "game" : "games"} played`;
+  return l.onlyPlay ? (st ? HW_STATE[st] : got ? n : "Not played yet") : `${HW_STATE[st]}, ${n}`;
+}
 /* a voice note or written answer for that homework counts as handed in, unless the teacher marked it otherwise */
 function hwStatus(l, r, checks, voiceList) {
   const c = (checks[l.id] || {})[r.id];
   if (c) return c;
+  if (l.onlyPlay && playFor(l, r) && gamesWon(l, r, checks) >= playSteps(l.play).length) return "played";
   const mine = voiceList.filter((v) => v.lessonId === l.id && v.sid === r.id);
   return mine.some((v) => v.kind === "text") ? "written" : mine.length ? "voice" : "";
 }
-const handedIn = (st) => st === "done" || st === "voice" || st === "written";
+const handedIn = (st) => st === "done" || st === "played" || st === "voice" || st === "written";
 function hwTally(l, people, checks, voiceList) {
-  const who = studentsIn(lessonGroups(l), people);
+  const who = people.filter((r) => givenTo(l, r));
   const st = who.map((r) => hwStatus(l, r, checks, voiceList));
   return { total: who.length, open: st.filter((x) => !x).length, done: st.filter(handedIn).length, missing: st.filter((x) => x === "missing").length };
 }
 function HomeworkCheck({ lesson, people, hw, voiceList, flash }) {
-  const who = studentsIn(lessonGroups(lesson), people);
+  const who = people.filter((r) => givenTo(lesson, r));
   if (!who.length) return <p className="hint">No students in {lessonGroups(lesson).join(", ")} yet.</p>;
   const mine = hw.checks[lesson.id] || {};
   const set = (sid, v) => hw.set(lesson.id, sid, v).catch(() => flash("That didn't save. Check your connection and try again."));
@@ -7039,12 +7225,12 @@ function HomeworkCheck({ lesson, people, hw, voiceList, flash }) {
           <li key={r.id}>
             <div className="row-main">
               <span className="row-title">{r.name}</span>
-              <span className={"row-sub hw-st " + (st || "open")}>{HW_STATE[st]}</span>
+              <span className={"row-sub hw-st " + (st || "open")}>{hwLabel(lesson, r, hw.checks, st)}</span>
             </div>
             <div className="hw-btns">
               <button type="button" className="btn sm ghost yes" aria-pressed={c === "done"} aria-label={`${r.name} did it`} onClick={() => set(r.id, c === "done" ? null : "done")}><Icon name="check" size={15} />Done</button>
               <button type="button" className="btn sm ghost no" aria-pressed={c === "missing"} aria-label={`${r.name} didn't do it`} onClick={() => set(r.id, c === "missing" ? null : "missing")}>Not done</button>
-              {st !== "done" && st !== "voice" && r.phone && <WaButton phone={r.phone} text={hwReminderText(r, lesson)} ghost>Remind</WaButton>}
+              {!handedIn(st) && r.phone && <WaButton phone={r.phone} text={hwReminderText(r, lesson)} ghost>Remind</WaButton>}
             </div>
           </li>
         );
@@ -7112,9 +7298,7 @@ function familyText(kind, fam, ctx) {
   }
   const l = ctx.homeworkOf(fam.group);
   if (!l) return "";
-  const due = l.due ? (fr ? ` pour ${longDate(l.due, "fr")}` : ` for ${longDate(l.due, "en")}`) : "";
-  return fr ? `Bonjour ! Petit rappel pour ${names} : les devoirs d'anglais « ${l.title} »${due}.\n${l.homework}\nOn peut aussi envoyer un message vocal dans l'application Bright Minds, onglet Devoirs. Merci !${end}`
-    : `Hello! A quick reminder for ${names}: the English homework "${l.title}"${due}.\n${l.homework}\nYou can also send a voice note in the Bright Minds app, under Homework. Thank you!${end}`;
+  return hwReminderText({ name: names, lang: fr ? "fr" : "en", rewards: fam.people.every(isAdult) }, l, end);
 }
 /* Students who share one WhatsApp number (brothers and sisters) get one message. */
 function familiesOf(list) {
@@ -7146,7 +7330,7 @@ function FamilyMessages({ people, groups, schedule, changes, lessons, hw, voiceL
     if (kind !== "homework" || !hw) return false;
     const l = ctx.homeworkOf(r.group);
     if (!l) return false;
-    return handedIn(hwStatus(l, r, hw.checks, voiceList));
+    return !givenTo(l, r) || handedIn(hwStatus(l, r, hw.checks, voiceList));
   };
   const who = people.filter((r) => forGroup(chosen, r.group));
   const already = who.filter(didIt);
@@ -7320,7 +7504,7 @@ function FileHomework({ r, lessons, progress, voiceList, hw, vocabOff, flash, on
   const { data } = useCourses();
   const words = arr(data && data.wordLists);
   const skills = Object.keys((progress && progress.skills) || {}).length;
-  const hwLessons = lessons.filter((l) => l.homework && forGroup(lessonGroups(l), r.group))
+  const hwLessons = lessons.filter((l) => l.homework && givenTo(l, r))
     .sort((a, b) => String(b.date || "").localeCompare(String(a.date || ""))).slice(0, 6);
   const voices = voiceList.filter((v) => v.sid === r.id).sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")));
   const replies = (progress && progress.replies) || {};
@@ -7339,7 +7523,7 @@ function FileHomework({ r, lessons, progress, voiceList, hw, vocabOff, flash, on
                 <li key={l.id}>
                   <div className="row-main">
                     <span className="row-title">{l.title}</span>
-                    <span className={"row-sub hw-st " + (st || "open")}>{HW_STATE[st]}{l.due ? `. Due ${fmtShort(l.due)}` : ""}</span>
+                    <span className={"row-sub hw-st " + (st || "open")}>{hwLabel(l, r, hw.checks, st)}{l.due ? `. Due ${fmtShort(l.due)}` : ""}</span>
                   </div>
                   <div className="hw-btns">
                     <button type="button" className="btn sm ghost yes" aria-pressed={c === "done"} aria-label={`Done: ${l.title}`} onClick={() => setHw(l.id, c === "done" ? null : "done")}><Icon name="check" size={15} />Done</button>
@@ -7526,7 +7710,7 @@ function TodayTeacher({ signups = [], start = null, people, groups, view, record
     .filter((o) => { const rec = recordsOf(attFor(o.date), o.key, o.date); return !rec.taken.length && !rec.absent.length && attFor(o.date).ready; });
   const skip = (o) => { const next = [...skipped, o.key + "|" + o.date].slice(-40); setSkipped(next); ls.set("bm:skipLog", next); };
   const newVoice = voiceList.filter((v) => !v.heard).length;
-  const hwWaiting = lessons.filter((l) => l.homework && l.date && l.date <= today && l.date >= addDays(today, -21))
+  const hwWaiting = lessons.filter((l) => l.homework && !l.onlyPlay && l.date && l.date <= today && l.date >= addDays(today, -21))
     .map((l) => ({ l, t: hwTally(l, people, hw.checks, voiceList) })).filter((x) => x.t.total && x.t.open)
     .sort((a, b) => String(a.l.due || a.l.date).localeCompare(String(b.l.due || b.l.date)));
   const rows = money.ready && records.ready ? people.map((r) => ({ ...r, ...studentPack(r, money.fees, records.payments, records.taken, [], (money.rewards || {})[r.id]) })) : [];
@@ -7803,7 +7987,7 @@ function Notice({ text }) {
   );
 }
 
-const NOTIFY_OPENS = ["homework", "answers", "signups"];
+const NOTIFY_OPENS = ["homework", "answers", "signups", "games"];
 
 /* ---------- app ---------- */
 function App() {
@@ -7838,7 +8022,7 @@ function App() {
   const records = useRecords(isTeacher ? db : null, userId);
   const attToday = records.forMonth(thisMonth);
   const plansH = usePlans(isTeacher ? db : null, userId);
-  const hwChecks = useHomeworkChecks(isTeacher ? db : null, userId);
+  const hwSaved = useHomeworkChecks(isTeacher ? db : null, userId);
   const moneyNow = useMoney(isTeacher ? db : null, userId, thisMonth);
   const bizH = useBiz(isTeacher ? db : null, userId);
   const progressAll = useCollectionMap("progress", isTeacher, "updated");
@@ -7874,7 +8058,7 @@ function App() {
     const go = (what) => {
       if ((ls.get("bm:role") === "teacher") !== (what !== "homework")) return;
       if (what === "signups") { setFileOf(null); setBizOpen(false); setJump({ today: "signups", at: Date.now() }); setTab("today"); window.scrollTo(0, 0); return; }
-      if (what === "answers") { setFileOf(null); setBizOpen(false); setJump({ lessons: { mode: "voice" }, at: Date.now() }); setTab("lessons"); } else setTab("homework");
+      if (what === "answers") { setFileOf(null); setBizOpen(false); setJump({ lessons: { mode: "voice" }, at: Date.now() }); setTab("lessons"); } else if (what === "games") { setFileOf(null); setBizOpen(false); setJump({ lessons: { mode: "lessons" }, at: Date.now() }); setTab("lessons"); } else setTab("homework");
       window.scrollTo(0, 0);
     };
     const hash = window.location.hash.slice(1);
@@ -7999,6 +8183,18 @@ function App() {
     const f = moneyNow.fees[r.id] || {};
     return { ...r, phone: f.phone || "", lang: f.lang === "fr" ? "fr" : "en" };
   }).sort((x, y) => String(x.name).localeCompare(String(y.name))), [roster, moneyNow.fees]);
+  /* homework games: how many each kid has won, from their tortoise's record; finished ones are kept with the checked homework */
+  const hwGames = useMemo(() => {
+    const checks = { ...hwSaved.checks }, fresh = [];
+    if (isTeacher) arr(view && view.lessons).filter((l) => l.play).forEach((l) => roster.filter((r) => givenTo(l, r) && playFor(l, r)).forEach((r) => {
+      const key = "g:" + r.id, s = playState(l, tortAll.map[r.code]), kept = (hwSaved.checks[l.id] || {})[key] === "all" || hwSaved.wasKept(l.id, key);
+      if (s.done && !kept) fresh.push([l.id, key]);
+      checks[l.id] = { ...checks[l.id], [key]: kept ? s.need : s.got };
+    }));
+    return { checks, fresh };
+  }, [isTeacher, hwSaved.checks, view && view.lessons, roster, tortAll.map]);
+  useEffect(() => { if (hwSaved.on && hwSaved.ready && hwGames.fresh.length) hwSaved.keep(hwGames.fresh).catch(() => {}); }, [hwSaved.on, hwSaved.ready, hwGames]);
+  const hwChecks = { ...hwSaved, checks: hwGames.checks };
   const goTab = (id, extra = null) => { setFileOf(null); setStuMode("list"); setBizOpen(false); setSignupStart(null); setJump(extra); setTab(id); window.scrollTo(0, 0); };
   const openFile = (id, part = "classes") => { backY.current = window.scrollY; setBizOpen(false); setFilePart(part); setFileOf(id); window.scrollTo(0, 0); };
   const closeFile = () => { setFileOf(null); const y = current === "students" ? backY.current : 0; requestAnimationFrame(() => window.scrollTo(0, y)); };
@@ -8130,7 +8326,7 @@ function App() {
 
   const today = todayISO();
   const voiceNew = isTeacher ? handIns.filter((v) => !v.heard).length : 0;
-  const hwCount = isTeacher ? 0 : (trialOn ? [trialLesson(lang), ...view.lessons] : view.lessons).filter((l) => l.homework && forGroup(lessonGroups(l), meR.group) && !done[l.id] && (!l.due || l.due >= today)).length;
+  const hwCount = isTeacher ? 0 : (trialOn ? [trialLesson(lang), ...view.lessons] : view.lessons).filter((l) => l.homework && givenTo(l, meR) && !(l.onlyPlay && playState(l, tortOf(meR.id)).done) && !done[l.id] && (!l.due || l.due >= today)).length;
   const fresh = isTeacher && rosterH.ready && roster.length === 0 && !view.lessons.length && !view.schedule.length;
 
   return (
