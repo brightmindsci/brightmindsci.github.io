@@ -2812,6 +2812,43 @@ var __rest = (this && this.__rest) || function (s, e) {
                         s.before.leaves))),
             React.createElement(FreeClass, { r: r })));
     }
+    /* all the students' tortoises on one screen, the biggest first (asked on 1 Jan 2027: "I want to be able to see my students turtles").
+       They start again as eggs on the 1st, so last month's are one tap away, and shown first until someone has practiced. */
+    function TurtlesTeacher({ roster, onFile }) {
+        const f = useContext(TortCtx);
+        const now = tortMonth(), last = lastMonth(now);
+        const all = f ? roster.map((r) => ({ r, s: f(r) })) : [];
+        const fresh = !all.some((x) => x.s.leaves > 0) && all.some((x) => x.s.before.leaves > 0);
+        const [pick, setPick] = useState(null);
+        const month = pick || (fresh ? last : now);
+        const names = STR.en.tortNames, short = (m) => monthLabel(m).split(" ")[0];
+        const list = all.map(({ r, s }) => ({ r, s, x: month === now ? s : s.before })).sort((a, b) => b.x.leaves - a.x.leaves || b.s.streak - a.s.streak || String(a.r.name).localeCompare(String(b.r.name)));
+        if (!roster.length)
+            return React.createElement(Empty, { text: "Add your students first. Each one gets a turtle." });
+        return (React.createElement(React.Fragment, null,
+            React.createElement("div", { className: "seg turtle-months" }, [now, last].map((m) => React.createElement("button", { key: m, "aria-pressed": month === m, onClick: () => setPick(m) }, short(m)))),
+            React.createElement("p", { className: "hint turtle-hint" }, month === now ? "New eggs on the 1st of each month. Homework and games make them grow." : `How they finished ${short(last)}.`),
+            React.createElement("ul", { className: "turtles" }, list.map(({ r, s, x }, k) => {
+                const next = x.at[x.stage + 1], from = x.at[x.stage];
+                return (React.createElement("li", { key: r.id },
+                    React.createElement("button", { className: "turtle tint-" + (k % 6), onClick: () => onFile(r.id, "homework") },
+                        React.createElement("span", { className: "turtle-pic" },
+                            React.createElement(TortPic, { stage: x.stage, size: [78, 80, 96, 112, 122][x.stage], close: true })),
+                        React.createElement("strong", null, r.name),
+                        React.createElement("span", { className: "turtle-stage" },
+                            names[x.stage],
+                            freeOwed(s).includes(month) ? " 🎁" : ""),
+                        React.createElement("span", { className: "tort-bar" },
+                            React.createElement("i", { style: { width: (next ? Math.round(((x.leaves - from) / (next - from)) * 100) : 100) + "%" } })),
+                        React.createElement("span", { className: "turtle-n" },
+                            month === now && React.createElement("span", { className: "tort-flame" + (s.streak ? " on" : ""), "aria-label": `${s.streak} days in a row` },
+                                "\uD83D\uDD25 ",
+                                s.streak),
+                            React.createElement("span", { "aria-label": `${x.leaves} leaves` },
+                                "\uD83C\uDF43 ",
+                                x.leaves)))));
+            }))));
+    }
     function Tortoise({ me, prog = null }) {
         const { t, lang } = useT();
         const [, bump] = useState(0);
@@ -5041,6 +5078,7 @@ var __rest = (this && this.__rest) || function (s, e) {
             !moneyOn && (React.createElement("p", { className: "note" }, money.enabled ? "Payments can't be loaded right now. Reload the page to try again." : "Sign in as the teacher to track fees and payments.")),
             React.createElement("div", { className: "seg seg-lessons" },
                 React.createElement("button", { "aria-pressed": mode === "list", onClick: () => pick("list") }, "Students"),
+                React.createElement("button", { "aria-pressed": mode === "turtles", onClick: () => pick("turtles") }, "Turtles"),
                 moneyOn && React.createElement("button", { "aria-pressed": mode === "pay", onClick: () => pick("pay") },
                     "Payments",
                     ready && toPay.length > 0 && React.createElement("span", { className: "seg-count", "aria-label": `${toPay.length} to pay` }, toPay.length)),
@@ -5084,6 +5122,7 @@ var __rest = (this && this.__rest) || function (s, e) {
                                     money3 && React.createElement("span", { className: "left-line" + (r.finished || (r.size > 0 && r.left <= 0) ? " out" : r.size > 0 && r.left <= 2 ? " low" : "") }, r.size <= 0 ? leftText(r) : r.finished ? "Pack finished" : `${r.left} of ${r.size} left`)),
                                 money3 && React.createElement(PayPill, { r: r })))))))));
                 }))),
+            mode === "turtles" && React.createElement(TurtlesTeacher, { roster: roster, onFile: onFile }),
             mode === "pay" && moneyOn && (React.createElement(React.Fragment, null,
                 React.createElement("div", { className: "sum" },
                     React.createElement("p", { className: "muted small" },
@@ -8598,7 +8637,7 @@ Homework: (the task)`;
         const [jump, setJump] = useState(null); // where a link from Today or a student's page opens another tab
         const [fileOf, setFileOf] = useState(null); // the student whose page is open
         const [filePart, setFilePart] = useState("classes"); // and the part of it to open first
-        const [stuMode, setStuMode] = useState("list"); // Students: list, pay or set
+        const [stuMode, setStuMode] = useState("list"); // Students: list, turtles, pay or set
         const backY = useRef(0);
         const [bizOpen, setBizOpen] = useState(false); // Business is its own section, opened from the header
         const [signupStart, setSignupStart] = useState(null); // the trial's sign-up page opens on the level test when asked

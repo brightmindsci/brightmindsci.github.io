@@ -2315,6 +2315,43 @@ function TortTeacher({ r }) {
     </div><FreeClass r={r} /></div>
   );
 }
+/* all the students' tortoises on one screen, the biggest first (asked on 1 Jan 2027: "I want to be able to see my students turtles").
+   They start again as eggs on the 1st, so last month's are one tap away, and shown first until someone has practiced. */
+function TurtlesTeacher({ roster, onFile }) {
+  const f = useContext(TortCtx);
+  const now = tortMonth(), last = lastMonth(now);
+  const all = f ? roster.map((r) => ({ r, s: f(r) })) : [];
+  const fresh = !all.some((x) => x.s.leaves > 0) && all.some((x) => x.s.before.leaves > 0);
+  const [pick, setPick] = useState(null);
+  const month = pick || (fresh ? last : now);
+  const names = STR.en.tortNames, short = (m) => monthLabel(m).split(" ")[0];
+  const list = all.map(({ r, s }) => ({ r, s, x: month === now ? s : s.before })).sort((a, b) => b.x.leaves - a.x.leaves || b.s.streak - a.s.streak || String(a.r.name).localeCompare(String(b.r.name)));
+  if (!roster.length) return <Empty text="Add your students first. Each one gets a turtle." />;
+  return (
+    <>
+      <div className="seg turtle-months">
+        {[now, last].map((m) => <button key={m} aria-pressed={month === m} onClick={() => setPick(m)}>{short(m)}</button>)}
+      </div>
+      <p className="hint turtle-hint">{month === now ? "New eggs on the 1st of each month. Homework and games make them grow." : `How they finished ${short(last)}.`}</p>
+      <ul className="turtles">
+        {list.map(({ r, s, x }, k) => {
+          const next = x.at[x.stage + 1], from = x.at[x.stage];
+          return (
+            <li key={r.id}>
+              <button className={"turtle tint-" + (k % 6)} onClick={() => onFile(r.id, "homework")}>
+                <span className="turtle-pic"><TortPic stage={x.stage} size={[78, 80, 96, 112, 122][x.stage]} close /></span>
+                <strong>{r.name}</strong>
+                <span className="turtle-stage">{names[x.stage]}{freeOwed(s).includes(month) ? " 🎁" : ""}</span>
+                <span className="tort-bar"><i style={{ width: (next ? Math.round(((x.leaves - from) / (next - from)) * 100) : 100) + "%" }} /></span>
+                <span className="turtle-n">{month === now && <span className={"tort-flame" + (s.streak ? " on" : "")} aria-label={`${s.streak} days in a row`}>🔥 {s.streak}</span>}<span aria-label={`${x.leaves} leaves`}>🍃 {x.leaves}</span></span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </>
+  );
+}
 function Tortoise({ me, prog = null }) {
   const { t, lang } = useT();
   const [, bump] = useState(0);
@@ -4478,6 +4515,7 @@ function StudentsTeacher({ roster, saveRoster, pay, savePay, settings, saveSetti
       )}
       <div className="seg seg-lessons">
         <button aria-pressed={mode === "list"} onClick={() => pick("list")}>Students</button>
+        <button aria-pressed={mode === "turtles"} onClick={() => pick("turtles")}>Turtles</button>
         {moneyOn && <button aria-pressed={mode === "pay"} onClick={() => pick("pay")}>Payments{ready && toPay.length > 0 && <span className="seg-count" aria-label={`${toPay.length} to pay`}>{toPay.length}</span>}</button>}
         <button aria-pressed={mode === "set"} onClick={() => pick("set")}>Settings{short > 0 && <span className="seg-count" aria-label={`${short} codes to change`}>{short}</span>}</button>
       </div>
@@ -4524,6 +4562,8 @@ function StudentsTeacher({ roster, saveRoster, pay, savePay, settings, saveSetti
           })}
         </>
       )}
+
+      {mode === "turtles" && <TurtlesTeacher roster={roster} onFile={onFile} />}
 
       {mode === "pay" && moneyOn && (
         <>
@@ -8003,7 +8043,7 @@ function App() {
   const [jump, setJump] = useState(null); // where a link from Today or a student's page opens another tab
   const [fileOf, setFileOf] = useState(null); // the student whose page is open
   const [filePart, setFilePart] = useState("classes"); // and the part of it to open first
-  const [stuMode, setStuMode] = useState("list"); // Students: list, pay or set
+  const [stuMode, setStuMode] = useState("list"); // Students: list, turtles, pay or set
   const backY = useRef(0);
   const [bizOpen, setBizOpen] = useState(false); // Business is its own section, opened from the header
   const [signupStart, setSignupStart] = useState(null); // the trial's sign-up page opens on the level test when asked
